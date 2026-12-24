@@ -128,8 +128,9 @@ const sound=(()=>{let k=null,nb=null,next=0,bars=null,bh=0;const V=()=>quiet?0:e
     ray(){if(get()){const t=T();k.thump(t,.8,220);k.slide(900,60,t,.4,.3,'sawtooth')}if(get())Glitch.play('blast',{d:.4,v:.42,r:1.7,to:.6});Music.bug&&Music.bug.stutter(.07,3)},
     flash(){if(get()){const t=T();[0,7,12,19].forEach((n,i)=>k.bell(n+3,t+i*.03,.07,0));k.air(t,.5,.3,6000,900,.003,.6);k.slide(700,90,t+.1,.6,.22,'sawtooth')}zap(.12,.2,.6)},
     dead(){if(get()){const t=T();for(let i=0;i<9;i++){const u=t+i*.075;k.blip(-9,u,.2,.05);}k.slide(180,24,t+.7,1.4,.6,'sawtooth');k.thump(t+1.5,1,160);k.pad([-36,-35,-30],t+1.5,2.4,.24,500)}zap(.5,.4,.5)},
-    /* the song: skips, drop-outs, a bent tape, and grit that grows as it comes closer */
-    song(real,p){const B=Music.bug;if(!B)return;if(on&&!scene&&!end)Glitch.bed(p*p*.16,.8+p*.3);B.grit(p*.55);B.wow(.006+p*.017);next-=real;if(next<0){next=rnd(.5,2.6)*(1.25-p*.8);const r=Math.random();if(r<.27)B.stutter(rnd(.045,.15),1+Math.random()*5|0);else if(r<.4){const l=rnd(.04,.12);B.stutter(l,rnd(.7,1.6)/l|0);next+=1.4}else if(r<.52)B.drop(rnd(.05,.3));else if(r<.8){const q=rnd(1.2,3);B.sag(rnd(.48,.78),q);next+=q*.7}else B.bend(rnd(.7,1.18),rnd(.2,.7));if(p>.35&&Math.random()<.5)zap(rnd(.03,.09),.05+p*.1,rnd(.6,2))}
+    /* the song never stops: it skips, gets crushed, rings like metal and shakes, harder as it comes closer */
+    song(real,p){const B=Music.bug;if(!B)return;if(on&&!scene&&!end)Glitch.bed(p*p*.16,.8+p*.3);B.grit(.18+p*.6);B.wow(.006+p*.017);next-=real;if(next<0){next=rnd(.4,1.7)*(1.25-p*.8);const r=Math.random(),hit=()=>{if(get()){k.thump(T(),.35+p*.45,150);zap(rnd(.05,.14),.08+p*.14,rnd(.45,1.6))}};
+      if(r<.25)B.stutter(rnd(.045,.15),2+Math.random()*6|0);else if(r<.38){const l=rnd(.04,.11);B.stutter(l,rnd(.6,1.4)/l|0);B.smash(rnd(.3,.7));hit();next+=1}else if(r<.75){B.smash(rnd(.25,.9));hit()}else{B.stutter(rnd(.02,.05),rnd(8,20)|0);B.smash(rnd(.15,.45));hit()}}
       bh-=real;if(bh<0){bh=rnd(.05,.32);const r=Math.random();bars=r<.45*p+.12?[...Music.bars].map((v,i,a)=>r<.05+.1*p?(i%3?0:1):a[(i*7+5)%a.length]):r<.7*p?[...Music.bars]:null}if(bars)Music.bars.set(bars)}}})();
 
 /* ---------- the opening film: about seven seconds, a tap skips it ---------- */
@@ -144,7 +145,7 @@ function start(again,done){if(!on)return;scene={t:0,r:again?1.35:1,done,k:-1};se
 function skip(){if(end){if(end.t>2.1&&!end.go){end.go=1;env.again()}return true}if(!scene)return false;if(scene.t>.4&&scene.t<CUT[6])finish(true);return true}
 function finish(cut){const s=scene;if(!s)return;scene=null;if(!seen){seen=true;env.paint()}F=START;eye.open=1;eye.big=1;gcd=6;Music.bug&&Music.bug.reset();if(cut){Crash.stop();burst(.7);sound.zap(.12,.2,1)}s.done()}
 function film(real,b){const s=scene;s.t+=Math.min(real,.05)*s.r;const t=s.t;let k=-1;while(k<CUT.length-1&&t>=CUT[k+1])k++;
-  while(s.k<k){s.k++;switch(s.k){case 0:burst(.28);sound.zap(.07,.22,1.3);Music.bug?.drop(.12);break;case 1:burst(.85);sound.zap(.2,.3,.8);hang(.62,.5,{text:'ILLEGAL INSTRUCTION'});sound.drone();break;case 2:Music.bug?.bend(.6,1.6);sound.zap(.3,.12,.4);break;case 3:sound.lid();break;case 4:burst(.5);sound.zap(.1,.3,1.5);break;case 5:burst(1);sound.slam();seen=true;env.paint();Music.bug?.stutter(.12,5);break;case 6:burst(.8);sound.zap(.16,.28,.9);break;case 7:finish()}}
+  while(s.k<k){s.k++;switch(s.k){case 0:burst(.28);sound.zap(.07,.22,1.3);Music.bug?.smash(.2);break;case 1:burst(.85);sound.zap(.2,.3,.8);hang(.62,.5,{text:'ILLEGAL INSTRUCTION'});sound.drone();break;case 2:Music.bug?.bend(.6,1.6);sound.zap(.3,.12,.4);break;case 3:sound.lid();break;case 4:burst(.5);sound.zap(.1,.3,1.5);break;case 5:burst(1);sound.slam();seen=true;env.paint();Music.bug?.stutter(.12,5);break;case 6:burst(.8);sound.zap(.16,.28,.9);break;case 7:finish()}}
   if(!scene)return;F=t<CUT[2]?-190:mix(-190,START+4,sm(sg(t,CUT[2],CUT[3]+.5)));
   const o=sg(t,CUT[3],CUT[3]+.32);eye.open=o*(t<CUT[4]?.62:1)*(t>CUT[3]+.62&&t<CUT[3]+.72?0:1);const g=t-CUT[3];if(t<CUT[4]){eye.lx=g<.45?-1:g<.8?1:0;eye.ly=g<.8?0:-.4}else aimEye(b,real,30)}
 const aimEye=(b,real,k=9)=>{const X=b.x-eye.x,Y=b.y-eye.y,l=Math.hypot(X,Y)||1,e=1-Math.exp(-real*k);eye.lx+=(X/l-eye.lx)*e;eye.ly+=(Y/l-eye.ly)*e};
@@ -171,7 +172,7 @@ function over(x,W,H,say,b){
 
 /* once per drawn frame, on real time */
 function frame(real,b,st){if(!on){if(power||full){power=full=0;strips=[]}return}if(real<=0)return;now+=real;acc+=real*12;while(acc>=1){acc--;tick++}white=Math.max(0,white-real*2.4);
-  if(end){end.t+=real;if(end.hung===1&&!Crash.on){end.hung=2;if(end.did)end.t=1.7;Music.bug?.drop(1.1);sound.off()}if(end.t>.3&&!end.hung){end.hung=1;hang(3.2,1,{hard:1,steps:6,text:'ILLEGAL INSTRUCTION'});end.did=Crash.on}F+=real*(end.t<1.4?240:0);power=1;if(end.t<1.7)full=Math.max(full,.55);else full*=.5;sound.song(real,1);eye.lx*=.9;return}
+  if(end){end.t+=real;if(end.hung===1&&!Crash.on){end.hung=2;if(end.did)end.t=1.7;sound.off()}if(end.t>.3&&!end.hung){end.hung=1;hang(3.2,1,{hard:1,steps:6,text:'ILLEGAL INSTRUCTION'});end.did=Crash.on}F+=real*(end.t<1.4?240:0);power=1;if(end.t<1.7)full=Math.max(full,.55);else full*=.5;sound.song(real,1);eye.lx*=.9;return}
   if(!scene&&st!=='win')hitch(real,st,power);
   if(scene){film(real,b);power=scene?sg(scene.t,CUT[1],CUT[3])*.6:power;return}
   const p=place(F-24),e=1-Math.exp(-real*7),d=Math.hypot(b.x-eye.x,b.y-eye.y);eye.x+=(p[0]-eye.x)*e;eye.y+=(p[1]-eye.y)*e;if(!calm&&Math.random()<real*1.6){eye.gx=rnd(-18,18);eye.gy=rnd(-12,12)}else if(Math.random()<real*12)eye.gx=eye.gy=0;

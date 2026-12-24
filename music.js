@@ -29,12 +29,18 @@ async function go(i){ // change song: short fade, then swap
   const fresh=cur!==i;cur=i;next=-1;el.src=u;R.warm=3;R.init=true;fade=1;if(wantPlay)el.play().catch(()=>{});if(fresh)shown(TR[i]);load((i+1)%TR.length);
 }
 /* the song breaking down: a short delay line that can be frozen (a skipping disc), a gate (drop-outs), playback speed (a bent tape), a rough shaper (grit) */
-const bug=(()=>{let ac,dry,din,dl,fb,wet,cr,rough,wowD,wowG,until=0,on=false,sagT;const set=(p,v,t)=>{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,.002)};
+const bug=(()=>{let ac,dry,din,dl,fb,wet,cr,rough,wowD,wowG,mash,ring,warpG,carrier,until=0,on=false,sagT;const set=(p,v,t)=>{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,.002)};
   return{out:null,build(a){ac=a;const G=v=>{const g=a.createGain();g.gain.value=v;return g},inp=G(1);bug.out=G(1);dry=G(1);din=G(1);dl=a.createDelay(.5);fb=G(0);wet=G(0);cr=a.createWaveShaper();rough=G(0);const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const v=i/(n-1)*2-1;c[i]=Math.round(Math.tanh(v*3.4)*5)/5*.42}cr.curve=c;
     /* a worn tape: the whole song runs through a delay whose length sways, slowly and then with a flutter */
     const raw=G(1);wowD=a.createDelay(.2);wowD.delayTime.value=0;wowG=G(0);for(const[f,v]of[[.43,1],[1.15,.42],[5.7,.035]]){const o=a.createOscillator(),q=G(v);o.frequency.value=f;o.connect(q).connect(wowG);o.start()}wowG.connect(wowD.delayTime);raw.connect(wowD).connect(inp);
-    inp.connect(dry).connect(bug.out);inp.connect(din).connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(bug.out);inp.connect(cr).connect(rough).connect(bug.out);return raw},
-  stutter(len,n){if(!ac||ac.currentTime<until)return;on=true;const t=ac.currentTime+.01,e=t+len*(n+1);until=e+.05;dl.delayTime.setValueAtTime(len,t);for(const[g,a,b]of[[din,0,1],[fb,1,0],[dry,0,1],[wet,1,0]]){g.gain.setTargetAtTime(a,t+len*.98,.002);g.gain.setTargetAtTime(b,e,.002)}},
+    inp.connect(dry).connect(bug.out);inp.connect(din).connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(bug.out);inp.connect(cr).connect(rough).connect(bug.out);
+    /* heavy damage laid over the song, never in place of it: a bit-crusher, a metal ring and a fast pitch shake */
+    const hard=a.createWaveShaper(),h=new Float32Array(n);for(let i=0;i<n;i++){const v=i/(n-1)*2-1;h[i]=Math.round(Math.max(-1,Math.min(1,v*7))*3)/3*.34}hard.curve=h;mash=G(0);inp.connect(hard).connect(mash).connect(bug.out);
+    const rm=G(0);ring=G(0);carrier=a.createOscillator();carrier.type='square';carrier.frequency.value=55;carrier.connect(rm.gain);carrier.start();inp.connect(rm).connect(ring).connect(bug.out);
+    const lfo=a.createOscillator();warpG=G(0);lfo.type='triangle';lfo.frequency.value=13;lfo.connect(warpG).connect(wowD.delayTime);lfo.start();return raw},
+  smash(len){if(!ac)return;on=true;const t=ac.currentTime+.005,e=t+len,q=Math.random();carrier.frequency.setValueAtTime(28+Math.random()*150,t);if(q>.5)carrier.frequency.setValueAtTime(28+Math.random()*320,t+len*.5);
+    for(const[g,v]of[[mash,1],[ring,q<.7?.85:0],[warpG,q>.35?.0042:0],[dry,.6]]){const p=g.gain;p.cancelScheduledValues(t);p.setTargetAtTime(v,t,.003);p.setTargetAtTime(g===dry?1:0,e,.012)}},
+  stutter(len,n){if(!ac||ac.currentTime<until)return;on=true;const t=ac.currentTime+.01,e=t+len*(n+1);until=e+.05;dl.delayTime.setValueAtTime(len,t);for(const[g,a,b]of[[din,0,1],[fb,1,0],[dry,.35,1],[wet,1.15,0]]){g.gain.setTargetAtTime(a,t+len*.98,.002);g.gain.setTargetAtTime(b,e,.002)}},
   drop(len){if(!ac||ac.currentTime<until)return;on=true;const t=ac.currentTime+.01;until=t+len+.03;dry.gain.setTargetAtTime(0,t,.002);dry.gain.setTargetAtTime(1,t+len,.002)},
   bend(r,len){if(!el)return;on=true;el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=false;el.playbackRate=r;clearTimeout(bug.tm);bug.tm=setTimeout(()=>{el.playbackRate=1},len*1000)},
   grit(v){if(ac&&Math.abs(v-(bug.g||0))>.02){on=true;bug.g=v;rough.gain.setTargetAtTime(v,ac.currentTime,.08)}},
@@ -42,8 +48,8 @@ const bug=(()=>{let ac,dry,din,dl,fb,wet,cr,rough,wowD,wowG,until=0,on=false,sag
   /* the motor gives up and slowly finds its speed again */
   sag(low,len){if(!el)return;on=true;clearInterval(sagT);clearTimeout(bug.tm);el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=false;const t0=performance.now();sagT=setInterval(()=>{const u=(performance.now()-t0)/len/1000;if(u>=1){clearInterval(sagT);el.playbackRate=1;return}el.playbackRate=1-(1-low)*Math.sin(Math.PI*Math.min(1,u))**.7},60)},
   /* the chip hangs: the last few hundredths of a second, over and over, for as long as the picture stands still. cuts = [length, from second] */
-  jam(dur,cuts=[[.09,0]]){if(!ac)return;on=true;const t=ac.currentTime+.004,e=t+dur;until=e+.05;for(const g of[din,fb,dry,wet])g.gain.cancelScheduledValues(t);dl.delayTime.cancelScheduledValues(t);for(const[l,s]of cuts)dl.delayTime.setValueAtTime(l,t+s);for(const[g,a,b]of[[din,0,1],[fb,1,0],[dry,0,1],[wet,1.25,0]]){g.gain.setTargetAtTime(a,t,.0015);g.gain.setTargetAtTime(b,e,.002)}},
-  reset(){clearInterval(sagT);if(!ac||!on)return;on=false;until=0;bug.g=0;clearTimeout(bug.tm);el.playbackRate=1;const t=ac.currentTime;set(dry.gain,1,t);set(din.gain,1,t);set(fb.gain,0,t);set(wet.gain,0,t);set(rough.gain,0,t);bug.w=0;set(wowG.gain,0,t);set(wowD.delayTime,0,t)}}})();
+  jam(dur,cuts=[[.09,0]]){if(!ac)return;on=true;const t=ac.currentTime+.004,e=t+dur;until=e+.05;for(const g of[din,fb,dry,wet])g.gain.cancelScheduledValues(t);dl.delayTime.cancelScheduledValues(t);for(const[l,s]of cuts)dl.delayTime.setValueAtTime(l,t+s);for(const[g,a,b]of[[din,0,1],[fb,1,0],[dry,.3,1],[wet,1.25,0]]){g.gain.setTargetAtTime(a,t,.0015);g.gain.setTargetAtTime(b,e,.002)}},
+  reset(){clearInterval(sagT);if(!ac||!on)return;on=false;until=0;bug.g=0;clearTimeout(bug.tm);el.playbackRate=1;const t=ac.currentTime;set(dry.gain,1,t);set(din.gain,1,t);set(fb.gain,0,t);set(wet.gain,0,t);set(rough.gain,0,t);bug.w=0;set(wowG.gain,0,t);set(mash.gain,0,t);set(ring.gain,0,t);set(warpG.gain,0,t);set(wowD.delayTime,0,t)}}})();
 const api={bug,TR,N,bars,slow,env:0,hit:0,get now(){return cur>=0?TR[cur]:null},get playing(){return!!el&&!el.paused&&cur>=0},get sfx(){return bus.sfx},
   setup(settings,onShow){S=settings;shown=onShow;if(S.track!=='all'&&!TR.some(t=>t.id===S.track))S.track='all';first=Math.floor(Math.random()*TR.length);load(S.track==='all'?first:Math.max(0,TR.findIndex(t=>t.id===S.track)))},
   /* call inside a tap: browsers only allow sound after one */
