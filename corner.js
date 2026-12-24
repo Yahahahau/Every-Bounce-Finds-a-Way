@@ -8,7 +8,7 @@
    working), each corner may have its own radius, thin outlines are a ring cut from the same curve, and in a tight space the
    smoothing eases off instead of bending the arc. */
 const Corner=(()=>{
-const S=.6,SEL='.solid,.line,.tile,#pv,.seg,.seg>i,#np,.cov,#info,#shg button',root=document.documentElement,sup=v=>{try{return CSS.supports(...v)}catch{return false}};
+const S=.6,SEL='.solid,.line,.tile,#pv,.seg,.seg>i,#np,.cov,#info,#shg button,.toc button,.ck button,.nt,.ch6 button,.ch6 img',root=document.documentElement,sup=v=>{try{return CSS.supports(...v)}catch{return false}};
 const mode=window.CORNER||(sup(['corner-shape','superellipse(1.78)'])?'native':window.ResizeObserver&&(sup(['clip-path','path("M0 0L9 0L9 9Z")'])||(()=>{const d=document.createElement('i');d.style.clipPath='path("M0 0L9 0L9 9Z")';return!!d.style.clipPath})())?'clip':'round');
 root.classList.add('ck-'+mode);
 const f=v=>+v.toFixed(2),rad=d=>d*Math.PI/180;

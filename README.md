@@ -59,4 +59,4 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 
 Game, Blue and EyE by Nooby4. Rounded corners adapted from [cornerKit](https://github.com/bejarcode/cornerKit) (see `cornerkit-license.txt`). System font in the error windows: "MS Sans Serif" by lou, CC BY-SA 3.0 (see `winfont-license.txt`). 
 
-Music: *Jazz Hop*, *Upbeat Jazz*, *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game. The handbook plays *bee.* by GroovyDominoes52.
+Music: *Jazz Hop*, *Upbeat Jazz*, *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game. The handbook plays *bee.* by GroovyDominoes52. Its page-turn sound is by c_janine (Pixabay).
