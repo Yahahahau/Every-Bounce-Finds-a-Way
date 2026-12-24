@@ -38,8 +38,10 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `music.js`, `songs.js` | Beat follower and mixer, song list |
 | `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |
 | `chapters.js`, `intro.js` | Chapter films and the opening |
-| `tools/make_audio.py` | Makes the songs, covers and glitch sound in this repo |
+| `tools/make_glitch.py` | Makes the glitch sound |
 
 ## Credits
 
-Game, Blue and EyE by Nooby4. Rounded corners adapted from [cornerKit](https://github.com/bejarcode/cornerKit) (see `cornerkit-license.txt`). The songs in this repo were made for it with `tools/make_audio.py`.
+Game, Blue and EyE by Nooby4. Rounded corners adapted from [cornerKit](https://github.com/bejarcode/cornerKit) (see `cornerkit-license.txt`). 
+
+Music: *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game.

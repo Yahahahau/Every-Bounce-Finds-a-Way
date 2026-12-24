@@ -1,4 +1,4 @@
 # songs and covers that belong to other people stay out of the public repo
 music/*
-!music/paper.*
-!music/slingshot.*
+!music/chill.*
+!music/jazzy.*

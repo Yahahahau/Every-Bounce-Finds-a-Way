@@ -6,6 +6,8 @@ const TR=window.SONGS;
 const FOCUS={even:{m:1,s:1,duck:1,eq:-3},music:{m:1.2,s:.6,duck:.3,eq:0},fx:{m:.6,s:1.2,duck:1.5,eq:-5}}; // who gives way to whom
 const HIT={win:.6,boom:.6,splat:.5,bass:.45,whistle:.45,fall:.4,dash:.25,spring:.14,ping:.09};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),k=(dt,tau)=>1-Math.exp(-dt/tau);
+/* a song that was edited can shift its beat on the way: cue = [[from second, off], ...] */
+const offAt=(q,t)=>{let o=q.off;for(const c of q.cue||[])if(t>=c[0])o=c[1];return o};
 const blobs={},EMPTY='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 let S=null,ac=null,el=null,an=null,db=null,bus={},cur=-1,on=false,duckV=0,muffled=false,fade=1,hushed=false,hushK=1,next=-1,wantPlay=false,first=0,shown=()=>{};
 const N=28,bars=new Float32Array(N),slow=new Float32Array(N),hi=new Float32Array(N).fill(-60);
@@ -65,7 +67,7 @@ const api={bug,TR,N,bars,slow,env:0,hit:0,get now(){return cur>=0?TR[cur]:null},
       let sw=0,sp=0;const a=Math.max(1,Math.round(40/hz)),z=Math.round(220/hz);for(let i=a;i<=z;i++){const w=.5-.5*Math.cos(2*Math.PI*(i-a+.5)/(z-a+1)),q=Math.pow(10,Math.max(-120,db[i])/20);sp+=w*q*q;sw+=w}const x=20*Math.log10(Math.sqrt(sp/sw)+1e-6);
       if(R.init){R.hi=R.lo=R.slow=x;R.init=false}const w=R.warm>0;R.warm=Math.max(0,R.warm-dt);R.hi+=(x-R.hi)*k(dt,x>R.hi?.04:w?1.2:7);R.lo+=(x-R.lo)*k(dt,x<R.lo?.04:w?1.8:9);
       const range=Math.max(R.hi-R.lo,9),norm=cl((x-R.lo)/range,0,1);R.slow+=(x-R.slow)*k(dt,.16);R.trans=R.hi<-95?0:cl((x-R.slow)/(range*.26),0,1);drive=cl(.4*Math.pow(norm,1.5)+.85*R.trans,0,1);loud+=(norm-loud)*k(dt,norm>loud?.05:1.2);
-      const q=TR[cur],n=Math.floor((el.currentTime-q.off+.012)*q.bpm/60);if(n!==beatN){if(n===beatN+1&&n>=0)hit=q.w[n%4]*(.35+.65*loud);beatN=n}
+      const q=TR[cur],n=Math.floor((el.currentTime-offAt(q,el.currentTime)+.012)*q.bpm/60);if(n!==beatN){if(n===beatN+1&&n>=0)hit=q.w[n%4]*(.35+.65*loud);beatN=n}
     }else for(let b=0;b<N;b++){bars[b]*=1-k(dt,.18);slow[b]*=1-k(dt,.3)}
     R.env+=(drive-R.env)*k(dt,drive>R.env?.025:.17);if(R.env<.0005)R.env=0;api.env=R.env;api.hit=hit;
   }};
