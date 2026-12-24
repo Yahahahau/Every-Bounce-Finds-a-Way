@@ -37,6 +37,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `eye.js`, `crash.js`, `rot.js` | EyE, the console-style crashes, the decaying results screen |
 | `imps.js`, `talk.js`, `drop.js` | EyE's three minions and how they get deleted, the conversation with Blue and its liquid bubble |
 | `blue.js`, `coin.js`, `skins.js` | Blue, the 3D vector coin, skins and trails |
+| `star.js` | The immortal core: ten seconds of breaking everything, its clock and Blue's card. Motion after pieces from uiverse-io/galaxy (MIT) by csemszepp, mobinkakei, yaroslavas2001, 0xnihilism and SelfMadeSystem |
 | `dye.js` | The colour wheel in the shop (new colour 10 coins, recent colour 5) |
 | `music.js`, `songs.js` | Beat follower and mixer, song list |
 | `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |

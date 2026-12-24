@@ -22,7 +22,7 @@ const reset=()=>{shots=[];chain=0;for(const e of list){e.x=e.hx;e.y=e.hy;e.s='id
 /* ---- behaviour, on game time ---- */
 function hurt(b,x,y,r){return Math.hypot(b.x-x,b.y-y)<r+b.r*.8}
 function step(dt,b){
-  if(!on)return null;const v=Math.hypot(b.vx,b.vy),armed=env.pow()&&v>FAST;let bad=null;grace-=dt;
+  if(!on)return null;const v=Math.hypot(b.vx,b.vy),god=!!(env.god&&env.god()),armed=env.pow()&&v>FAST;let bad=null;grace-=dt;
   for(const e of list){if(e.gone)continue;const X=b.x-e.x,Y=b.y-e.y,d=Math.hypot(X,Y)||1;e.t+=dt;if(d<900){e.lx+=(X/d-e.lx)*Math.min(1,dt*9);e.ly+=(Y/d-e.ly)*Math.min(1,dt*9)}
     const see=d<(e.k==='spit'?540:e.k==='static'?430:360)&&(e.sc=(e.sc||0)-dt)<0?(e.sc=.08,e.sv=env.clear(e.x,e.y,b.x,b.y)):d<540&&e.sv;
     if(e.k==='blink'){
@@ -34,8 +34,8 @@ function step(dt,b){
       if(e.s==='idle'){if(see&&e.t>.45){const l=Math.min(92,Math.max(0,d-8)),x=e.x+X/d*l,y=e.y+Y/d*l;if(Math.hypot(x-e.hx,y-e.hy)<430&&openAt(L,x,y)&&env.clear(e.x,e.y,x,y)){e.s='mark';e.t=0;e.tx=x;e.ty=y}else e.t=0}else if(!see&&e.t>1.6&&Math.hypot(e.x-e.hx,e.y-e.hy)>10){e.x=e.hx;e.y=e.hy;e.t=0}}
       else if(e.t>.34){e.ox=e.x;e.oy=e.y;e.x=e.tx;e.y=e.ty;e.s='idle';e.t=0;e.jump=1;env.snd('hop')}}
     else{if(e.s==='idle'){if(see&&e.t>1.5){e.s='wake';e.t=0}}else if(e.t>.62){e.s='idle';e.t=0;shots.push({x:e.x+X/d*26,y:e.y+Y/d*26,vx:X/d*255,vy:Y/d*255,t:0});env.snd('spit')}}
-    if(hurt(b,e.x,e.y,e.r)){if(armed){del(e,b);continue}bad={k:'imp',by:e.k}}}
-  for(const s of shots){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.t>4||!openAt(L,s.x,s.y)){s.dead=1;puff(s.x,s.y,5)}else if(hurt(b,s.x,s.y,8)){s.dead=1;if(armed){puff(s.x,s.y,8);env.snd('pop')}else bad={k:'imp',by:'spit'}}}
+    if(hurt(b,e.x,e.y,e.r+(god?8:0))){if(god){if(e.k==='static'){e.gone=1;for(let i=0;i<4;i++)puff(e.x+rnd(-20,20),e.y+rnd(-20,20),6);env.broke();return null}del(e,b);continue}if(armed){del(e,b);continue}bad={k:'imp',by:e.k}}}
+  for(const s of shots){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.t>4||!openAt(L,s.x,s.y)){s.dead=1;puff(s.x,s.y,5)}else if(hurt(b,s.x,s.y,8)){s.dead=1;if(armed||god){puff(s.x,s.y,8);env.snd('pop')}else bad={k:'imp',by:'spit'}}}
   if(shots.some(s=>s.dead))shots=shots.filter(s=>!s.dead);return grace>0?null:bad}
 const puff=(x,y,n)=>{for(let i=0;i<n;i++)bytes.push({x,y,vx:rnd(-120,120),vy:rnd(-150,60),t:rnd(.2,.5),c:'#000',s:6})};
 
@@ -73,7 +73,7 @@ function draw(x,real,b,dark,vis){
     if(e.k==='static'&&e.s==='mark'){x.globalAlpha=.35+.3*(tick%2);x.strokeStyle='#ff2850';x.lineWidth=3;x.strokeRect(Math.round(e.tx-24),Math.round(e.ty-24),48,48);x.globalAlpha=1}
     if(e.jump>0){e.jump-=real*4;x.globalAlpha=Math.max(0,e.jump)*.6;x.drawImage(c,e.ox-z/2,e.oy-z/2,z,z);x.drawImage(c,(e.ox+e.x)/2-z/2,(e.oy+e.y)/2-z/2,z,z);x.globalAlpha=1}
     if(e.k==='blink'&&e.s==='dash')for(let i=3;i>0;i--){x.globalAlpha=.16*(4-i);x.drawImage(c,e.x-e.ux*i*24-z/2,e.y-e.uy*i*24-z/2,z,z)}x.globalAlpha=1;
-    x.drawImage(c,Math.round((e.x+j)/P)*P-z/2,Math.round(e.y/P)*P-z/2+(e.k==='blink'?Math.round(Math.sin(now*2.2+e.i)*2)*P*.6:0),z,z);if(e.s!=='idle'&&!e.gone)tag(x,NAME[e.k],e.x,e.y-52)}
+    x.drawImage(c,Math.round((e.x+j)/P)*P-z/2,Math.round(e.y/P)*P-z/2+(e.k==='blink'?Math.round(Math.sin(now*2.2+e.i)*2)*P*.6:0),z,z);if(env.god&&env.god()&&e.k==='static'&&!e.gone){const r=40+(tick%3)*4;x.strokeStyle='#ff2850';x.lineWidth=4;x.setLineDash([14,8]);x.lineDashOffset=-now*60;x.strokeRect(e.x-r,e.y-r,r*2,r*2);x.setLineDash([]);tag(x,'! DO NOT TOUCH',e.x,e.y-r-14,'#ff2850')}else if(e.s!=='idle'&&!e.gone)tag(x,NAME[e.k],e.x,e.y-52)}
   for(const s of shots){const q=tick%2?9:11;x.fillStyle=dark?'#000':'#fff';x.fillRect(s.x-q-2,s.y-q-2,q*2+4,q*2+4);x.fillStyle='#000';x.fillRect(s.x-q,s.y-q,q*2,q*2);x.fillStyle='#ff2850';x.fillRect(s.x-4,s.y-4,8,8);x.fillStyle='#000';x.globalAlpha=.4;for(let i=1;i<4;i++)x.fillRect(s.x-s.vx*.03*i-5,s.y-s.vy*.03*i-5,10-i*2,10-i*2);x.globalAlpha=1}
   for(const q of dels){q.t+=real;const t=q.t,s=78,k=cl((t-.14)/.26,0,1);if(!q.d){march(x,q.x-s/2,q.y-s/2,s,s);tag(x,'DELETE '+NAME[q.e.k]+'?',q.x,q.y-60,'#3a5fff');x.fillStyle='#000';x.fillRect(q.x-46,q.y+48,92,14);x.fillStyle='#fff';x.fillRect(q.x-43,q.y+51,86*k,8);arrow(x,q.x+cl(60-t*280,16,60),q.y+cl(90-t*200,30,90));if(t>.42)shred(q)}
     else if(t<1.5){const u=cl((t-.42)/1.08,0,1);x.globalAlpha=1-u*u;tag(x,NAME[q.e.k]+' DELETED',q.x,q.y-60-u*22);if(q.n>1)tag(x,'x'+q.n,q.x,q.y-84-u*22,'#3a5fff');x.globalAlpha=1}}dels=dels.filter(q=>q.t<1.5);

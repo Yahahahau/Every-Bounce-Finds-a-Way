@@ -16,7 +16,9 @@ const hop=(y0,y1,h,u)=>{const D=y1-y0;h=Math.max(h,-D+U*.03);const b=2*h+2*Math.
 function hero(x,y,r,dt,cons,col){
   const k=130/U/Math.max(dt,.004);if(ball.x!==null&&dt>0){ball.vx=(x-ball.x)*k*2;ball.vy=(y-ball.y)*k*2}ball.x=x;ball.y=y;
   for(let q=dt;q>0;q-=1/240){const h=Math.min(q,1/240);ball.hold-=h;springBall(ball,h,A.F)}
-  const s=ball.dr/ball.r,R=r*s,[sx,sy]=seat(ball);B=[x,y];tracePts(o,contour(sx-ball.nx*ball.sz*R,sy-ball.ny*ball.sz*R,R,ball.ea,ball.eb,cons||[],72));fill(col)}
+  const s=ball.dr/ball.r,R=r*s,[sx,sy]=seat(ball);B=[x,y];tracePts(o,contour(sx-ball.nx*ball.sz*R,sy-ball.ny*ball.sz*R,R,ball.ea,ball.eb,cons||[],72));fill(col);
+  /* a ball that has a face keeps it in the films too: it cheers on the way up, gasps on the way down, winces when it lands */
+  if(A.face&&R>9){const vx=ball.vx||0,vy=ball.vy||0,l=Math.hypot(vx,vy)||1,q=1-Math.exp(-dt*12),f=hero.f||(hero.f={x:0,y:0,up:0,fly:0}),m=Math.min(1,l/900);f.x+=(vx/l*m-f.x)*q;f.y+=(vy/l*m-f.y)*q;f.up+=(Math.max(0,-vy)/900-f.up)*q;f.fly+=(Math.max(0,vy)/900-f.fly)*q;f.hit=ball.hold>0?ball.hf:0;const X1=sx-ball.nx*ball.sz*R,Y1=sy-ball.ny*ball.sz*R,P=contour(X1,Y1,R,ball.ea,ball.eb,cons||[],72);A.face(o,X1,Y1,R,()=>tracePts(o,P),ball.ea,ball.eb,f)}}
 const jump=()=>{ball.x=null;past=[]},floorAt=(y,r)=>[wallCon({ax:0,ay:y,ux:1,uy:0,nx:0,ny:-1,l:W},0,r)];
 function trail(x,y,r,col,a=.32){past.push([t,x,y]);while(past.length&&t-past[0][0]>.17)past.shift();const n=past.length;if(n<3)return;const L=[],R=[];for(let i=0;i<n-1;i++){const a=past[i],b=past[i+1],dx=b[1]-a[1],dy=b[2]-a[2],l=Math.hypot(dx,dy);if(l<.01)continue;const w=r*.85*(i/n);L.push([a[1]-dy/l*w,a[2]+dx/l*w]);R.unshift([a[1]+dy/l*w,a[2]-dx/l*w])}if(L.length<2)return;o.beginPath();for(const q of L.concat(R))o.lineTo(...q);o.closePath();fill(rgba(col,a))}
 /* colour runs out of a point as a polygon, a bright rim first */

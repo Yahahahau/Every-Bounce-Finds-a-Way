@@ -1,6 +1,8 @@
 /* Two languages. Thai is the source text; EN maps each Thai string to English. say() translates while a screen is being
    built, walk() switches text that is already on the page. */
 const EN={
+'หยุดก่อน! นั่นมัน แกนอมตะ!':'Wait! Is that an immortal core?','ฉันนึกว่า EyE กินไปหมดแล้ว ก้อนนี้คงซ่อนเก่งมาก':'I thought EyE had eaten them all. This one must be good at hiding.','อ่านนี่ก่อน เดี๋ยวฉันถือให้':'Read this first. I will hold it for you.','จำไว้นะ ตัวที่มันซ่า ๆ อย่าไปแตะเด็ดขาด':'Remember, never touch the one that crackles.','มีเวลาแค่สิบวิ ไปพังมันให้เกลี้ยงเลย!':'You only get ten seconds. Go and break everything!',
+'แกนอมตะ':'Immortal Core','วินาที':'seconds','อมตะ':'Immortal','พลังเออร์เรอร์':'Shield error','เข้าใจแล้ว':'Got it','พังทุกอย่างที่ขวาง':'Break what is in the way','หนาม เลื่อย เลเซอร์ หลุมดำ แม้แต่ประตูล็อก':'Spikes, saws, lasers, black holes, even locked doors','ลบลูกน้องได้ทันที':'Delete processes at once','แค่แตะ BLINK กับ SPIT ก็หาย ไม่ต้องพุ่งแรง':'One touch deletes BLINK and SPIT, at any speed','อย่าแตะ STATIC':'Do not touch STATIC','มันซ่าจนพลังเออร์เรอร์ แล้วเกราะจะหายไปเลย':'It crackles until the shield fails, and the shield is gone',
 'สี':'Colour','สุ่ม':'Spin','สีตามด่าน':'Level colour','ตามด่าน':'Auto','เปลี่ยนไปตามแต่ละด่าน':'Changes with every level','ใช้สีตามด่าน':'Use the level colour','ฟรี':'Free','สีล่าสุด':'Last colours','ย้อมลูกเดิม หน้ายิ้ม และหางที่ใช้สีลูก':'Dyes the classic ball, the smiley and tails that follow the ball',
 'แตะแฟลชหยุด EyE พุ่งชนลูกน้องแรง ๆ เพื่อลบ':'Touch a flash to stop EyE. Hit its processes hard to delete them',
 'ข้าม':'Skip','พุ่งใส่':'dashes','วาร์ปตาม':'skips after you','ยิงจากกำแพง':'fires from walls',

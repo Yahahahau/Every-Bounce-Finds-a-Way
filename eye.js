@@ -140,7 +140,7 @@ function film(real,b){const s=scene;s.t+=Math.min(real,.05)*s.r;const t=s.t;let 
   const o=sg(t,CUT[3],CUT[3]+.32);eye.open=o*(t<CUT[4]?.62:1)*(t>CUT[3]+.62&&t<CUT[3]+.72?0:1);const g=t-CUT[3];if(t<CUT[4]){eye.lx=g<.45?-1:g<.8?1:0;eye.ly=g<.8?0:-.4}else aimEye(b,real,30)}
 const aimEye=(b,real,k=9)=>{const X=b.x-eye.x,Y=b.y-eye.y,l=Math.hypot(X,Y)||1,e=1-Math.exp(-real*k);eye.lx+=(X/l-eye.lx)*e;eye.ly+=(Y/l-eye.ly)*e};
 /* where the camera should be: [x,y,zoom,speed], or nothing */
-function cam(b){if(scene){const t=scene.t,z=Math.min(1.9,1);if(t<CUT[1])return[b.x,b.y,1,5];if(t<CUT[4])return[mix(b.x,eye.x,.8),mix(b.y,eye.y,.8),1.75*z,3.2];if(t<CUT[6])return[eye.x,eye.y,2.7,9];return[b.x,b.y,1,7]}if(end)return[end.x,end.y,1.45,end.t<1.4?2.5:0];return null}
+function cam(b){if(scene){const t=scene.t,z=Math.min(1.9,1);if(t<CUT[1])return[b.x,b.y,1,5];if(t<CUT[4])return[mix(b.x,eye.x,.6),mix(b.y,eye.y,.6),1.45*z,3.2];if(t<CUT[6])return[eye.x,eye.y,2.7,9];return[b.x,b.y,1,7]}if(end)return[end.x,end.y,1.45,end.t<1.4?2.5:0];return null}
 
 /* ---------- caught: the ball hangs, repeats itself, and the picture is taken away ---------- */
 function caught(b,snap){if(end)return;end={t:0,x:b.x,y:b.y,vx:b.vx,vy:b.vy,snap,box:[]};gaze=null;burst(1);sound.dead();}
@@ -176,5 +176,5 @@ function rip(x,cv,D,W,H,cx,cy,R,real,p){power=p;if(Math.random()<real*p*2.4)burs
 /* what a deleted process costs it */
 function hurt(n){if(!on||end)return;stun=Math.max(stun,.7+.2*n);F-=60+20*Math.min(3,n);burst(.35);eye.gx=rnd(-26,26)}
 let hushed=false;
-return{hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get at(){return eye},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
+return{hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,get at(){return eye},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
 })();
