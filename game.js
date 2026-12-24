@@ -562,7 +562,7 @@ function drawLiq(now){
 const seg3=window.Intl&&Intl.Segmenter?new Intl.Segmenter('th',{granularity:'grapheme'}):null;
 function roll(id,t){const el=$(id);el.setAttribute('aria-label',t);if(calm){el.textContent=t;return}el.replaceChildren(...(seg3?[...seg3.segment(t)].map(q=>q.segment):[t]).map((c,i)=>{const e=document.createElement('span');e.className='ch';e.style.setProperty('--index',i);e.textContent=c;e.ariaHidden='true';return e}))}
 function bye(id){const e=$(id);if(e.hidden)return;if(!calm){const c=e.cloneNode(true);c.classList.add('bye');c.removeAttribute('aria-live');c.removeAttribute('id');c.id=id+'x';c.setAttribute('aria-hidden','true');c.inert=true;if((id==='shop'||id==='set')&&W>=900)c.style.display='none';e.after(c);setTimeout(()=>c.remove(),260)}e.hidden=true}
-const from=(e,b)=>{const q=(b||e.currentTarget).getBoundingClientRect();return e&&e.clientX?[e.clientX,e.clientY]:[q.x+q.width/2,q.y+q.height/2]};
+const from=(e,b)=>{const q=(b||e.currentTarget||e.target).getBoundingClientRect();return e&&e.clientX?[e.clientX,e.clientY]:[q.x+q.width/2,q.y+q.height/2]};
 const enter=id=>{const e=$(id);e.classList.remove('enter');void e.offsetWidth;e.classList.add('enter')};
 /* the first level of a chapter opens with that chapter's film: always when arriving from the level before, otherwise only once */
 const cineA={audio:()=>AC,out:()=>Music.sfx,vol:()=>sv.set.mute?0:sv.set.vol*1.05};
@@ -761,6 +761,14 @@ $('chs').onclick=e=>{const b=e.target.closest('button');if(b){sv.ch=+b.dataset.c
 $('grid').onclick=e=>{const b=e.target.closest('.tile');if(b){wake();goLevel(+b.dataset.i,e,b)}};
 const goFree=(e,b)=>{const l=proven(0);deep={n:0,lives:3,next:l};wipe(...from(e,b),l.c,()=>playDeep(1))};
 $('go').onclick=e=>{wake();goLevel(at(sv.last),e)};$('free').onclick=e=>{wake();goFree(e)};
+/* the handbook, from the menu and from the pause screen */
+const openBook=(e,at)=>{if(wiping||Book.on)return;wake();const h=$('home').hidden,hands=new Image();hands.src='cursor/hand.png';Book.open({from:from(e),audio:()=>AC,out:()=>Music.mix,sfx:()=>Music.sfx,vol:()=>sv.set.mute?0:sv.set.mus*sv.set.mus*1.45,fx:()=>sv.set.mute?0:sv.set.vol,play,lang:()=>LANG,say,chapters:CH,coin:COIN,pow:()=>!!sv.pow,
+  seen:()=>!!sv.book,wasOpen(){sv.book=1;$('bk1').classList.remove('nw');save()},saw(i){sv.page=i},last:()=>sv.page||0,marks:()=>sv.marks||[],mark(m){sv.marks=m;save()},
+  ball(g,X,Y,r,m,ea,c,skin){const t=performance.now()/1000,w=ea||0,tr=()=>{g.beginPath();g.ellipse(X,Y,r*Math.exp(w),r*Math.exp(-w),0,0,TAU)},M=MOOD[m]||{},a=t*1.3+r,z=Skins.tint;Skins.tint=null;const s=skin||(['ball'].includes(sv.skin)?'smile':sv.skin);tr();g.fillStyle=c;g.fill();
+    Skins.paint(g,s,X,Y,r,tr,w,0,{t,look:[Math.sin(a)*.5,Math.cos(a*.8)*.3],aim:false,beat:0,spin:t*.7,face:{...newFace(),...M,tt:t*.8%100,x:M.shake?Math.sin(t*41)*.15:Math.sin(a)*.5,y:Math.cos(a*.8)*.3}},'#15152b');Skins.tint=z;if(r>9){tr();g.strokeStyle='#15152b';g.lineWidth=Math.max(2.5,r*.1);g.stroke()}},
+  hand(g,X,Y,s){if(hands.naturalWidth)g.drawImage(hands,X-s*.42,Y-s*.06,s,s)},
+  closed(f){save();if(f)f();else if(AC)Music.start(AC)},level(i){$('pau').hidden=true;wipe(W/2,H/2,LV[i].c,()=>playLevel(i))},deep(){goFree(null,{getBoundingClientRect:()=>({x:W/2,y:H/2,width:0,height:0})})},start(){if(h){if(paused)pz()}else goLevel(at(sv.last),null,{getBoundingClientRect:()=>({x:W/2,y:H/2,width:0,height:0})})}},at)};
+$('bk1').onclick=e=>openBook(e);$('bk2').onclick=e=>openBook(e);if(!sv.book)$('bk1').classList.add('nw');
 $('back').onclick=goHome;$('rl').onclick=()=>{if(!(vx&&vx.fly))goHome()};
 const again=()=>{$('pau').hidden=true;paused=false;if(AC)play('dash',.45,.9);if(deep){const n=cfg;begin(n,'ready');hudText();Hint.show(1);hudL=null;if(--deep.lives<=0){st='lose';overT=.1}}else playLevel(lv);wave(0,0,8,300)};
 /* restarting a long level by accident would hurt: hold the button until its ring closes */
@@ -770,7 +778,7 @@ let toastT;const toast=s=>{Hint.set(s);Hint.show();clearTimeout(toastT);toastT=s
 $('rn').onclick=e=>{if(deep)goFree(e);else if(st==='win'&&lv<LV.length-1){const n=lv+1;if(n%6===0)goLevel(n,e);else fly(fateOf(n),()=>{lv=n;deep=null},arriveAt,()=>playLevel(n))}else if(st==='win'&&lv===LV.length-1){$('res').hidden=true;ending(home,e)}else playLevel(lv)};
 const pz=()=>{if(st==='win'||st==='lose'||st==='demo'||wiping)return;paused=!paused;aim=null;$('pau').hidden=!paused;if(AC)play('tick',.45,paused?.7:1.1)};$('pz').onclick=$('pgo').onclick=pz;$('pre').onclick=again;$('pse').onclick=()=>openSet();$('pau').onclick=e=>{if(e.target===$('pau'))pz()};
 $('gear').onclick=$('gear2').onclick=()=>{wake();$('set').hidden?openSet():closeSet()};$('sc').onclick=closeSet;
-addEventListener('keydown',e=>{if(Intro.on||Talk.on||Tale.on)return;if(Cine.on){if(!wiping)Cine.skip();return}if(wiping||jr||vx&&vx.fly||$('hud').hidden||e.target.getAttribute?.('role')||!$('set').hidden)return;if(e.code==='Space'&&!e.target.closest?.('button')){e.preventDefault();pz()}if(e.code==='KeyR')again();if(e.code==='Escape')pz();if(e.code==='KeyM'){sv.set.mute=!sv.set.mute;save()}});
+addEventListener('keydown',e=>{if(Book.on||Intro.on||Talk.on||Tale.on)return;if(Cine.on){if(!wiping)Cine.skip();return}if(wiping||jr||vx&&vx.fly||$('hud').hidden||e.target.getAttribute?.('role')||!$('set').hidden)return;if(e.code==='Space'&&!e.target.closest?.('button')){e.preventDefault();pz()}if(e.code==='KeyR')again();if(e.code==='Escape')pz();if(e.code==='KeyM'){sv.set.mute=!sv.set.mute;save()}});
 addEventListener('visibilitychange',()=>{Music.visible(!document.hidden);if(document.hidden&&st==='play'&&!paused)pz()});
 addEventListener('resize',()=>{size();Cine.resize(W,H);Tale.resize(W,H);Intro.resize(W,H);for(const i of['list','res','set','shop'])slosh(i)});
 
@@ -792,7 +800,7 @@ function clock(now){
 let rest=0,restT=0;
 /* loop */function loop(now){
   requestAnimationFrame(loop);const real=clock(now);
-  Music.muffle(paused&&$('set').hidden&&!Cine.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark);Music.frame(real);if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
+  Music.muffle(paused&&$('set').hidden&&!Cine.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Book.on||Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark);Music.frame(real);if(Book.on){Book.frame(real);if(!calm)Coin.frame(real);return}if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
   if(Music.hit)beatS.v+=5.5+9*Music.hit;for(let q=real;q>0;q-=1/240){const h=Math.min(q,1/240);beatS.v+=(620*(Music.env*.22-beatS.x)-25*beatS.v)*h;beatS.x+=beatS.v*h}
   if(st==='demo'&&!calm)$('title').style.transform=`scale(${(1+beatS.x*.055*sv.set.punch).toFixed(4)})`;
   if(Intro.on){Intro.frame(real);if(!Intro.open)return}
@@ -831,5 +839,5 @@ else{const bar=document.querySelector('meta[name=theme-color]'),H1=$('title'),HM
     done(){H1.style.visibility='';HM.inert=false;wake()}})}
 requestAnimationFrame(loop);setTimeout(()=>Warp.make(),1500);
 
-window.EB={core(){const i=Star.item;if(i){ball.x=i.x;ball.y=i.y;ball.vx=ball.vy=0}return i},faceNow:()=>({...FC}),eye(i,seed){fate[i]=EyE.level(LV[i],i,seed);playLevel(i)},prove(i,seed,lag=0,max=14000){const l=EyE.level(LV[i],i,seed);sim=true;const S=FX;FX=SD;let f=0,wait=0;try{lv=i;begin(l,'play');pilot.stuck=pilot.fail=0;pilot.go=null;for(;f<max&&st==='play'&&!pilot.stuck;f++){const go=pilot.go;tick(1/60,1/60);if(wait>0){wait-=1/60;ball.vx=ball.vy=0}else{pilot.think();if(go&&pilot.go!==go){wait=lag*(.5+Math.random());if(wait){pilot.go=null;ball.vx=ball.vy=0}}}}}catch(e){console.log(e.stack)}FX=S;sim=false;const r=[st,deaths,Math.round(f/60),lastHit,Math.round(EyE.dbg.F),L.F.line.at(-1)[2]|0];return r},LV,playLevel,playDeep,film:c=>{Cine.start(c,{W,H,...cineA,calm,F:sv.set,name:say(CH[c]),next:say(LV[c*6].name)},()=>Cine.stop())},dbg:()=>({ball,L,st,deaths,gemsGot,front,leg:pilot.leg,cam,deep,time}),auto(on){EB.robot=on;pilot.go=null;pilot.path=null;pilot.leg=0},set(k,v){if(k==='ball')Object.assign(ball,v);else sv[k]=v},go:l=>{begin(l||cfg,'play')},shop:openShop,fpos,home,stop:()=>Cine.stop(),mood:null};
+window.EB={book:at=>openBook({currentTarget:$('bk1')},at),core(){const i=Star.item;if(i){ball.x=i.x;ball.y=i.y;ball.vx=ball.vy=0}return i},faceNow:()=>({...FC}),eye(i,seed){fate[i]=EyE.level(LV[i],i,seed);playLevel(i)},prove(i,seed,lag=0,max=14000){const l=EyE.level(LV[i],i,seed);sim=true;const S=FX;FX=SD;let f=0,wait=0;try{lv=i;begin(l,'play');pilot.stuck=pilot.fail=0;pilot.go=null;for(;f<max&&st==='play'&&!pilot.stuck;f++){const go=pilot.go;tick(1/60,1/60);if(wait>0){wait-=1/60;ball.vx=ball.vy=0}else{pilot.think();if(go&&pilot.go!==go){wait=lag*(.5+Math.random());if(wait){pilot.go=null;ball.vx=ball.vy=0}}}}}catch(e){console.log(e.stack)}FX=S;sim=false;const r=[st,deaths,Math.round(f/60),lastHit,Math.round(EyE.dbg.F),L.F.line.at(-1)[2]|0];return r},LV,playLevel,playDeep,film:c=>{Cine.start(c,{W,H,...cineA,calm,F:sv.set,name:say(CH[c]),next:say(LV[c*6].name)},()=>Cine.stop())},dbg:()=>({ball,L,st,deaths,gemsGot,front,leg:pilot.leg,cam,deep,time}),auto(on){EB.robot=on;pilot.go=null;pilot.path=null;pilot.leg=0},set(k,v){if(k==='ball')Object.assign(ball,v);else sv[k]=v},go:l=>{begin(l||cfg,'play')},shop:openShop,fpos,home,stop:()=>Cine.stop(),mood:null};
 }

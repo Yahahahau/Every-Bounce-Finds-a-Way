@@ -50,6 +50,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `bounce.js`, `bouncesounds.js` | The voice of the ball: one recording split into tap, body and thud, mixed again for every hit by speed, angle, material and space |
 | `hole.js` | Black holes: the lens that bends the picture, the tide on the ball, the spiral in and the rebirth |
 | `music.js`, `songs.js` | Beat follower and mixer, song list |
+| `book.js`, `bookdata.js`, `book.css`, `book/` | The handbook: page turning, its words in two languages, and films recorded from the game |
 | `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |
 | `chapters.js`, `intro.js` | Chapter films and the opening |
 | `tools/make_glitch.py` | Makes the glitch sound |
@@ -58,4 +59,4 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 
 Game, Blue and EyE by Nooby4. Rounded corners adapted from [cornerKit](https://github.com/bejarcode/cornerKit) (see `cornerkit-license.txt`). System font in the error windows: "MS Sans Serif" by lou, CC BY-SA 3.0 (see `winfont-license.txt`). 
 
-Music: *Jazz Hop*, *Upbeat Jazz*, *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game.
+Music: *Jazz Hop*, *Upbeat Jazz*, *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game. The handbook plays *bee.* by GroovyDominoes52.
