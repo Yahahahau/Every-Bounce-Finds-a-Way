@@ -24,7 +24,7 @@ function play(k,vol=1,rate=1){
 }
 /* hit = impact speed, r = ball size, x = place across the screen (-1 to 1), o = what it hit and where (see bounce.js) */
 function squish(hit,r,x,vol=1,o){
-  if(!AC||sim||sv.set.vol<.01)return;Bounce.play(Music.sfx||AC.destination,{mat:'soft',tune:false,...o,hit:clamp((hit-60)/1050,0,1),size:r,x:x||0,vol:vol*sv.set.vol*1.15,scale:Music.playing&&sv.set.mus>0&&Music.now?Music.now.scale:null});Music.duck('ping',vol)}
+  if(!AC||sim||sv.set.vol<.01)return;Bounce.play(Music.sfx||AC.destination,{mat:'soft',tune:false,...o,hit:clamp((hit-60)/1050,0,1),size:r,x:x||0,vol:vol*sv.set.vol*1.15,scale:Music.playing&&sv.set.mus>0&&Music.now?Music.now.scale:null});Music.duck('spring',vol)}
 function ping(n,hit){
   if(!AC||AC.currentTime-lastPing<.035)return;lastPing=AC.currentTime;
   const m=(n-3)%28,i=m<15?m:28-m,tune=Music.playing&&sv.set.mus>0&&Music.now,semi=(tune?tune.scale:[0,2,4,7,9])[i%5]+12*(i/5|0)-(tune?24.75:19); // with music on, every bounce is a note of the song's key
