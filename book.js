@@ -20,7 +20,7 @@ const ringSvg='<svg class="fr2" aria-hidden="true"><path class="a"/><path class=
 const live=(k,w,h,c='')=>`<canvas class="lv ${c}" data-l="${k}" width="${w*2}" height="${h*2}" style="width:${w}px;height:${h}px"></canvas>`;
 function html(i){const p=P[i],s=p.sec<0?{n:6,c:'#3a5fff',i:'#fff'}:SEC[p.sec],f=`<footer>${i%2||!wide?'<span></span>':''}<em>${i+1}</em></footer>`;
   if(p.toc)return`<h2>${tr(p.t)}</h2><div class="toc">${SEC.map((q,j)=>`<button data-go="${FIRST[j]}" style="--c:${q.c};--k:${q.i};--i:${j}">${pol(q.n,q.i,q.n||'∞',q.c)}<span><b>${tr(q.t)}</b><small>${tr(q.d)}</small></span></button>`).join('')}</div>${f}`;
-  if(p.open){const items=P.map((x,j)=>[x,j]).filter(([x])=>x.s===p.s&&!x.open);return`<div class="big">${live('gon:'+p.s,400,300)}</div><h1>${tr(s.t)}</h1><p class="ld">${tr(s.d)}</p><div class="lst">${items.map(([x,j])=>`<button data-go="${j}">${tr(x.t)}</button>`).join('')}</div>${f}`}
+  if(p.open){const items=P.map((x,j)=>[x,j]).filter(([x])=>x.s===p.s&&!x.open&&!x.nl);return`<div class="big">${live('gon:'+p.s,400,300)}</div><h1>${tr(s.t)}</h1><p class="ld">${tr(s.d)}</p><div class="lst">${items.map(([x,j])=>`<button data-go="${j}">${tr(x.t)}</button>`).join('')}</div>${f}`}
   const H2=`<h2>${p.live?live(p.live,62,62,'hd'):''}<span>${tr(p.t)}</span></h2>`,tx=p.p?`<p>${mk(p.p)}</p>`:'';let m='',e='';
   if(p.v)m=vid(p.v,p.v2?'has2':'')+(p.v2?`<button class="sw2" data-a="${p.v}" data-b="${p.v2}">${tr(T.swap)}</button>`:'');
   if(p.img)m=`<div class="im ${p.sq?'sq':''}"><div class="vin"><img src="${DIR}${p.img}.jpg" alt="" draggable="false"></div>${ringSvg}${p.hud?p.hud.map(([x,y],j)=>`<b style="left:${x}%;top:${y}%;--i:${j}">${j+1}</b>`).join(''):''}</div>`;
@@ -28,7 +28,7 @@ function html(i){const p=P[i],s=p.sec<0?{n:6,c:'#3a5fff',i:'#fff'}:SEC[p.sec],f=
   if(p.poly)e+=live('count',352,56);if(p.core)e+=live('core',352,62);if(p.coins)e+=live('coins',352,44);
   if(p.hud)return H2+m+`<ol class="hl">${p.l.map((x,j)=>`<li><b>${j+1}</b><span>${mk(x)}</span></li>`).join('')}</ol>`+f;
   if(p.keys)return H2+tx+live('drag',352,170)+`<div class="ky2">${p.k.map(([a,b])=>`<div><kbd>${a}</kbd><span>${tr(b)}</span></div>`).join('')}</div>`+pts(p.l,s)+f;
-  if(p.steps)return H2+`<div class="stp">${p.steps.map((x,j)=>`<div style="--i:${j}">${pol(j+3,s.c,j+1,s.i)}<span><b>${x[L]}</b><em>${mk(x[2])}</em></span></div>`).join('')}</div><div class="nt">${live('blue:talk',74,84)}${tx}</div>`+f;
+  if(p.steps)return H2+`<div class="stp">${p.steps.map((x,j)=>`<div style="--i:${j}">${pol(j+3,p.sec===4?'#ff2850':s.c,j+1,s.i)}<span><b>${x[L]}</b><em>${mk(x[2])}</em></span></div>`).join('')}</div><div class="nt">${live('blue:talk',74,84)}${tx}</div>`+f;
   if(p.keyring)return`${H2}${live('keys',352,260)}${tx}<div class="soon">${tr(p.k)}</div>${f}`;
   if(p.moods)return H2+tx+`<div class="mo">${p.m.map(([k,n])=>`<div>${live('mood:'+k,100,92)}<b>${tr(n)}</b></div>`).join('')}</div>`+pts(p.l,s)+f;
   if(p.foes)return H2+`<div class="fo">${p.foes.map(([k,n])=>`<button data-go="${P.findIndex(x=>x.live==='imp:'+k)}">${live('imp:'+k,62,62)}<span><b>${k.toUpperCase()}</b>${tr(n)}</span></button>`).join('')}</div>${tx}${f}`;
@@ -38,6 +38,7 @@ function html(i){const p=P[i],s=p.sec<0?{n:6,c:'#3a5fff',i:'#fff'}:SEC[p.sec],f=
   if(p.skins)return H2+m+tx+`<div class="sk6">${p.skins.map(k=>live('skin:'+k,54,54)).join('')}</div>`+f;
   if(p.end)return`<div class="end">${live('end',352,300)}<h1>${tr(p.t)}</h1>${tx}<button class="go2" data-end="1">${tr(T.go)}</button><small>${tr(T.music)}: bee. — GroovyDominoes52</small></div>${f}`;
   const can=p.deep||p.lv!==undefined&&!(p.sec===4&&p.live&&p.live!=='eye'&&!env.pow());
+  if(p.time)e+=`<div class="tl">${p.time.map(([n,x],j)=>`<div style="--i:${j}"><b>${n}</b><span>${tr(x)}</span></div>`).join('')}</div>`;if(p.secret)m+=`<div class="sec2">${tr(T.secret)}</div>`;
   return H2+m+tx+e+pts(p.l,s)+(can?`<button class="try" data-${p.deep?'deep="1"':`lv="${p.lv}"`}><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>${tr(p.deep?T.deep:T.try)}</button>`:'')+f}
 function page(i){if(i<0||i>=N)return null;let e=els.get(i);if(e)return e;const p=P[i],s=p.sec<0?{n:6,c:'#3a5fff',i:'#fff'}:SEC[p.sec];e=$('article');e.className=`pag ${i%2?'r':'l'}${p.open?' op':''}${p.sec===4&&!p.open?' dk':''}${p.end?' en':''}`;e.style.setProperty('--c',s.c);e.style.setProperty('--k',s.i);e.innerHTML='<div class="in2">'+html(i)+'</div><div class="sh"></div>';e.dataset.i=i;els.set(i,e);return e}
 /* words that need more room, in either language, get it: the type steps down until the page holds */
@@ -134,7 +135,7 @@ let blue=null,ec=null;const imp={},K={
    /* the ball runs along the edge, bouncing at every corner */const m=n||40,u=t*(n?1.1:6)%m,i=u|0,k=n?io(cl((u-i)*1.35)):u-i,V=j=>{const a=-Math.PI/2+j*TAU/m;return[w/2+Math.cos(a)*(r+31),h/2+6+Math.sin(a)*(r+31)]},a=V(i),b=V(i+1);env.ball(g,mix(a[0],b[0],k),mix(a[1],b[1],k),13,'joy',0,'#fffdf5')},
  mood(g,w,h,k){env.ball(g,w/2,h/2+2,34,k,.05*Math.sin(t*4+k.length),'#ffd23f')},
  skin(g,w,h,k){env.ball(g,w/2,h/2,21,'joy',.06*Math.sin(t*3+k.length),'#ffd23f',k)},
- blue(g,w,h,k){blue=blue||Rig.make('blue');const T0=Math.floor(t*12)/12;blue.draw(g,w/2,h-5,h*.29,k==='talk'?Rig.clip('talk',T0):Rig.clip('wave',T0),{seed:3,tick:t*12|0})},
+ blue(g,w,h,k){blue=blue||Rig.make('blue');const z=Math.max(1,Math.min(w*2/31|0,h*2/33|0));blue.draw(g,w/2,h-2,9,Rig.play(k,t),{z})},
  eye(g,w,h){if(!ec){ec=$('canvas');ec.width=ec.height=44;ec.g=ec.getContext('2d',{willReadFrequently:true})}ec.g.clearRect(0,0,44,44);const bl=t%3.4<.16?.05:1;EyE.lids(ec.g,22,22,21,bl,Math.sin(t*.9)*.8,Math.cos(t*1.3)*.4,'#000','#fff');EyE.crisp(ec.g,44,44);g.imageSmoothingEnabled=false;g.fillStyle='#fffdf5';g.beginPath();g.arc(w/2,h/2,w/2-1,0,TAU);g.fill();g.drawImage(ec,3,3,w-6,h-6)},
  imp(g,w,h,k){const e=imp[k]||(imp[k]=Object.assign(Imps.make({k,x:0,y:0,nx:0,ny:-1},2),{open:1})),c=t%4;e.lx=Math.sin(t*1.3);e.ly=Math.cos(t*.9)*.6;e.t=.3;e.s=k==='blink'?c<1?'idle':c<2?'wake':'dash':k==='leak'?(e.n=c*2|0,'fill'):k==='lag'?'run':'idle';e.open=1;const G=Imps.sprite(e),M=Imps.N,z=Math.floor(w*2/M)/2,o=(w-M*z)/2;g.fillStyle='#fffdf5';g.beginPath();g.roundRect(0,0,w,h,16);g.fill();for(let y=0;y<M;y++)for(let x=0;x<M;x++){const v=G[y*M+x];if(v){g.fillStyle=v===2?'#fff':v===3?'#ff2850':'#000';g.fillRect(o+x*z,o+y*z,z,z)}}},
  /* one round of a trap, straight from the function that moves it in the game */

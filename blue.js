@@ -5,19 +5,22 @@ const Blue=(()=>{
 const GW=48,GH=46,CX=24,BY=43,PX=2.5,FPS=12; // grid, his middle, the row he stands on, world units per pixel
 const C={b:'#3a5fff',k:'#000000',w:'#ffffff',y:'#ffd23f',r:'#ff5468',c:'#7fd8ff',e:'#6b5a86',E:'#9a86b8'};
 const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;const g=cv.getContext('2d');let G=[];
-const set=(x,y,c)=>{x+=CX;y=BY-y;if(x>=0&&x<GW&&y>=0&&y<GH)G[y*GW+x]=c},box=(x0,y0,x1,y1,c)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)set(x,y,c)};
-const art=(x,y,rows,m=1)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.')set(x+i*m,y+rows.length-1-j,c)}));
+const set=(x,y,c)=>{x+=CX;y=BY-y;if(x>=0&&x<GW&&y>=0&&y<GH)G[y*GW+x]=c},stamp=put=>(x,y,rows)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.')put(x+i,y+rows.length-1-j,c)})),art=stamp(set);
 
 /* ---- one pose. y counts up from the ground; dy lifts him, sq squashes (1) or stretches (-1), lean tips the body, u walks him sideways ---- */
 const POSE={dy:0,sq:0,lean:0,eye:'o',lx:0,ly:0,L:'rest',R:'rest',prop:'',leg:0,u:0};
 const HAND={rest:[12,6],out:[13,11],up:[12,17],hi:[11,23],face:[13,15],push:[8,24]},FIST=['.bbb.','bbbbb','bbbbb','bbbbb','.bbb.']; // a hand is a loose ball, never joined to the body
 const EYE={o:['.kk.','kkkk','kkkk','.kk.'],O:['....','.kk.','.kk.','....'],'^':['....','.kk.','k..k','....'],'-':['....','....','kkkk','....'],x:['k...','.kk.','.kk.','k...'],X:['...k','.kk.','.kk.','...k']};
-function render(f,fx){
-  G=[];const o=f.dy<0?Math.round(f.dy*1.4):f.dy,s=f.sq,ln=f.lean,rx=9+(s>0?.9:s<0?-.6:0),ry=9-(s>0?.9:s<0?-.9:0),cy=12.5+o-(s>0?2:s<0?-1:0);
-  const a=f.leg>0?1:0,b=f.leg<0?1:0;box(-5,o+a,-4,8+o,'b');box(3,o+b,4,8+o,'b');
-  for(let y=-10;y<=10;y++)for(let x=-10;x<=9;x++){const Y=cy+y+(cy%1?.5:0),dx=(x+.5)/rx,dy=(Y-cy)/ry;if(dx*dx+dy*dy<=1.01)set(x+ln,Math.round(Y),'b')}
+/* the figure itself. This is the only place that knows what he looks like: the mazes, the talks, the films (rig.js) and the handbook all come through here.
+   L and R are a name from HAND or [across, up] in pixels; leg lifts a foot by one, feet:[[across,up],[across,up]] sets them freely */
+function figure(f,put){
+  const art=stamp(put),box=(x0,y0,x1,y1)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)put(x,y,'b')},o=f.dy<0?Math.round(f.dy*1.4):f.dy,s=f.sq,ln=f.lean,rx=9+(s>0?.9:s<0?-.6:0),ry=9-(s>0?.9:s<0?-.9:0),cy=12.5+o-(s>0?2:s<0?-1:0),[A,B]=f.feet||[[0,f.leg>0?1:0],[0,f.leg<0?1:0]];
+  box(-5+A[0],o+A[1],-4+A[0],8+o);box(3+B[0],o+B[1],4+B[0],8+o);
+  for(let y=-10;y<=10;y++)for(let x=-10;x<=9;x++){const Y=cy+y+(cy%1?.5:0),dx=(x+.5)/rx,dy=(Y-cy)/ry;if(dx*dx+dy*dy<=1.01)put(x+ln,Math.round(Y),'b')}
   const ey=Math.round(cy+.5)+f.ly;art(-6+ln+f.lx,ey,EYE[f.eye]);art(2+ln+f.lx,ey,EYE[f.eye==='x'?'X':f.eye]);
-  const hand=(k,m)=>{if(k==='gone')return;const[hx,hy]=HAND[k];art((m>0?hx-2:-hx-3)+(hy>7?ln:0),hy-2+o-(s>0?1:0),FIST)};hand(f.L,-1);hand(f.R,1);
+  const hand=(k,m)=>{if(!k||k==='gone')return;const free=Array.isArray(k),[X,hy]=free?k:HAND[k],hx=Math.abs(X);if(free)m=X<0?-1:1;art((m>0?hx-2:-hx-3)+(hy>7?ln:0),hy-2+o-(s>0?1:0),FIST)};hand(f.L,-1);hand(f.R,1);return o}
+function render(f,fx){
+  G=[];const o=figure(f,set);
   if(f.prop==='spike')art(-5,24+o,['....r....','...rrr...','...rrr...','..rrrrr..','.rrrrrrr.','rrrrrrrrr']);
   for(const p of fx){if(p.a)art(Math.round(p.x),Math.round(p.y),p.a);else set(Math.round(p.x),Math.round(p.y),p.c)}
   g.clearRect(0,0,GW,GH);for(let i=0;i<GW*GH;i++)if(G[i]){g.fillStyle=C[G[i]];g.fillRect(i%GW,i/GW|0,1,1)}
@@ -111,5 +114,5 @@ function draw(x){
   if(spot&&script){x.save();x.imageSmoothingEnabled=false;x.translate(spot.x,spot.y);x.rotate(Math.atan2(spot.nx,-spot.ny));
     x.drawImage(cv,(F.u-CX)*PX,-BY*PX,GW*PX,GH*PX);x.restore()}
   for(const q of tools){const[X,Y]=q.b||trapAt(q.e),k=q.i<=q.n?q.i/q.n:2-q.i/q.n,px=q.a[0]+(X-q.a[0])*k,py=q.a[1]+(Y-q.a[1])*k-Math.sin(k*Math.PI)*34,z=PX*1.25;x.save();x.translate(px-2.5*z,py-2.5*z);x.fillStyle=C.b;x.fillRect(z,0,3*z,5*z);x.fillRect(0,z,5*z,3*z);x.restore()}}
-return{best,begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
+return{figure,C,HAND,EYE,best,begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
 })();
