@@ -13,7 +13,7 @@ const SEEDS=[[1,3,4],[1,3,4],[1,2,3],[2,3,4],[1,2,3],[1,3,4],[1,2,3],[1,2,3],[1,
 function level(l,i,seed){
   const s=l.spec,sp={ch:s.ch,i:s.i,seed:seed||SEEDS[i][Math.random()*SEEDS[i].length|0],n:13+Math.round(s.ch*.8+s.i*.3),d:.12+s.ch*.07+s.i*.02,g:['spikes','pops','mines',...EXTRA[s.ch]],p:[],water:s.water,chase:0,eye:1};
   const maze=growLevel(sp);maze.eye=1;let k=0;for(const e of maze.ents){if(e.k==='sp'&&e.per&&++k%3)e.ink=1;if(e.k==='mine')e.lid=1}maze.F=field(maze);
-  return{...l,eye:1,how:'หนีเมือกดำของ EyE แตะแฟลชเพื่อหยุดมัน',maze,dark:dusk(l.c)}}
+  return{...l,eye:1,how:'แตะแฟลชหยุด EyE พุ่งชนลูกน้องแรง ๆ เพื่อลบ',maze,dark:dusk(l.c)}}
 /* the level's own strongest colour on paper, everything else ink */
 function dusk(c){const H=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hx=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
   /* same hue, strong and mid-dark, so the ball stands out from both the paper and the slime */
@@ -158,12 +158,15 @@ function frame(real,b,st){if(!on){if(power||full){power=full=0;strips=[]}return}
   if(!scene&&st!=='win')hitch(real,st,power);
   if(scene){film(real,b);power=scene?sg(scene.t,CUT[1],CUT[3])*.6:power;return}
   const p=place(F-24),e=1-Math.exp(-real*7),d=Math.hypot(b.x-eye.x,b.y-eye.y);eye.x+=(p[0]-eye.x)*e;eye.y+=(p[1]-eye.y)*e;if(!calm&&Math.random()<real*1.6){eye.gx=rnd(-18,18);eye.gy=rnd(-12,12)}else if(Math.random()<real*12)eye.gx=eye.gy=0;
-  const near=cl(1.12-(distOf(b)-F)/820,0,1),want=st==='win'?0:.2+.8*near;power+=(want-power)*(1-Math.exp(-real*4));if(st!=='win')sound.song(real,power*.9);else sound.off();
-  aimEye(b,real);eye.nb-=real;if(eye.nb<0){eye.nb=rnd(1.6,4.5);eye.blink=.16}eye.blink-=real;const o=stun>0?(stun>.5?0:.4):eye.blink>0?0:gaze?(gaze.t<1.15?.55:1.15):.86+.14*near;eye.open+=(o-eye.open)*(1-Math.exp(-real*26));eye.big+=((gaze?1.16:stun>0?.88:1+.08*near)-eye.big)*(1-Math.exp(-real*9))}
+  const near=cl(1.12-(distOf(b)-F)/820,0,1),want=st==='win'?0:hushed?.05:.2+.8*near;power+=(want-power)*(1-Math.exp(-real*4));if(st!=='win')sound.song(real,power*.9);else sound.off();
+  aimEye(b,real);eye.nb-=real;if(eye.nb<0){eye.nb=rnd(1.6,4.5);eye.blink=.16}eye.blink-=real;const o=hushed?0:stun>0?(stun>.5?0:.4):eye.blink>0?0:gaze?(gaze.t<1.15?.55:1.15):.86+.14*near;eye.open+=(o-eye.open)*(1-Math.exp(-real*26));eye.big+=((gaze?1.16:stun>0?.88:1+.08*near)-eye.big)*(1-Math.exp(-real*9))}
 /* a maze it has finished with, seen from far away: nothing left but its shape in black, and eyes */
 function eaten(x,m){const f=m.F;if(!f)return;if(!f.pic||tick-f.at>1){f.at=tick;const c=f.pic||(f.pic=document.createElement('canvas'));c.width=f.w;c.height=f.h;const g=c.getContext('2d'),im=g.createImageData(f.w,f.h),u=new Uint32Array(im.data.buffer),k=tick>>1;for(let j=0;j<f.h;j++)for(let i=0;i<f.w;i++){const v=f.G[j*f.w+i];if(v>1e5)continue;const D=f.G[j*f.w+Math.max(0,i-6)]>1e5||f.G[j*f.w+Math.min(f.w-1,i+6)]>1e5||f.G[Math.max(0,j-6)*f.w+i]>1e5||f.G[Math.min(f.h-1,j+6)*f.w+i]>1e5,a=h2(i>>3,j>>1,k);if(a>(D?.62:.985))continue;const s=a<.035?(h2(j>>2,k,5)-.5)*60|0:0,I=i+s;if(I>=0&&I<f.w)u[j*f.w+I]=0xff000000}g.putImageData(im,0,0)}
   x.save();x.imageSmoothingEnabled=false;x.drawImage(f.pic,f.x0,f.y0,f.w*Q,f.h*Q);for(let i=3,n=0;i<f.line.length;i+=Math.max(8,f.line.length/9|0),n++){const p=f.line[i|0],r=74;if(h2(n,tick>>3,3)>.85)continue;x.fillStyle='#fff';for(let a=-r;a<r;a+=12){const h=r*.55*(1-(a/r)**2);x.fillRect(p[0]+a,p[1]-h,12,h*2)}x.fillStyle='#000';x.fillRect(p[0]-26,p[1]-30,52,60)}x.restore()}
 /* the same tearing for screens that are not its own */
 function rip(x,cv,D,W,H,cx,cy,R,real,p){power=p;if(Math.random()<real*p*2.4)burst(p*.8);tear(x,cv,D,W,H,cx,cy,R,real)}
-return{eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get at(){return eye},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
+/* what a deleted process costs it */
+function hurt(n){if(!on||end)return;stun=Math.max(stun,.7+.2*n);F-=60+20*Math.min(3,n);burst(.35);eye.gx=rnd(-26,26)}
+let hushed=false;
+return{hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get at(){return eye},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
 })();

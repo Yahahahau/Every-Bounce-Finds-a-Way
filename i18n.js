@@ -1,7 +1,20 @@
 /* Two languages. Thai is the source text; EN maps each Thai string to English. say() translates while a screen is being
    built, walk() switches text that is already on the page. */
 const EN={
-'หนีเมือกดำของ EyE แตะแฟลชเพื่อหยุดมัน':'Outrun the black slime of EyE. Touch a flash to stop it','เกมโอเวอร์':'Game over','แตะเพื่อเริ่มใหม่ตั้งแต่ต้น':'Tap to start again from the beginning','หนี EyE พ้นแล้ว!':'You escaped EyE!','ภาพฉีกของ EyE':'EyE picture tearing',
+'แตะแฟลชหยุด EyE พุ่งชนลูกน้องแรง ๆ เพื่อลบ':'Touch a flash to stop EyE. Hit its processes hard to delete them',
+'ข้าม':'Skip','พุ่งใส่':'dashes','วาร์ปตาม':'skips after you','ยิงจากกำแพง':'fires from walls',
+'เฮ้! ทางนี้! อย่าเพิ่งขยับ มันกำลังหานายอยู่':'Hey! Over here! Do not move, it is looking for you.',
+'ฉันชื่อ Blue อยู่ในกำแพงพวกนี้มานานแล้ว':'I am Blue. I have lived in these walls for a long time.',
+'ไอ้ตานั่นมันคืออะไร':'What is that eye?','เรากำลังจะตายใช่ไหม':'Are we going to die?',
+'มันชื่อ EyE มันกินด่านทีละด่าน กินเสร็จก็ไม่เหลือแม้แต่ชื่อไฟล์':'That is EyE. It eats one level at a time and does not even leave the file name.',
+'ถ้ายืนเฉย ๆ ก็ใช่ แต่ฉันมีแผน':'If we stand still, yes. But I have a plan.',
+'มันไม่ได้มาคนเดียว มันทิ้งลูกน้องไว้ดักนายข้างหน้า':'It did not come alone. It left its processes waiting for you up ahead.',
+'เ จ อ แ ล้ ว':'F O U N D  Y O U',
+'มันได้ยินเรา! ไม่มีเวลาแล้ว เอามือฉันไป!':'It heard us! No time left. Take my hand!',
+'พุ่งชนพวกมันแรง ๆ แล้วระบบจะลบมันทิ้ง แต่ถ้านายช้า มันจะเล่นงานนายแทน':'Hit them hard and the system deletes them. Go slow and they get you instead.',
+'ลบติดกัน 3 ตัว จะลบทั้งจอ และทุกครั้งที่ลบ EyE จะถอย':'Delete 3 in a row to wipe the whole screen. Every delete pushes EyE back.',
+'ไปเลย! อย่าหันกลับมามอง':'Go! Do not look back.',
+'ลูกน้องมันรออยู่ข้างหน้า พุ่งใส่เลย!':'They are waiting ahead. Hit them hard!','ช้าคือตาย เร็วคือลบ':'Slow is dead. Fast is delete.','ติดกัน 3 ตัวนะ อย่าลืม!':'Three in a row, remember!','มันโกรธกว่าเดิมอีก ดีมาก!':'It is even angrier now. Good!','ฉันดูต้นทางให้ ลุย!':'I will keep watch. Go!','เกมโอเวอร์':'Game over','แตะเพื่อเริ่มใหม่ตั้งแต่ต้น':'Tap to start again from the beginning','หนี EyE พ้นแล้ว!':'You escaped EyE!','ภาพฉีกของ EyE':'EyE picture tearing',
 'สนามเด้งลูกบอล':'Bounce arena','เล่นต่อ':'Continue','โหมดอิสระ':'Free play','ตั้งค่า':'Settings','เลือกด่าน':'Levels','ฉากเปิดบท':'Chapter film','กลับหน้าเลือกด่าน':'Back to levels','เริ่มใหม่':'Restart','หยุดชั่วคราว':'Pause','+ ลูก':'+ Ball','ปรับแต่ง':'Tune','เสร็จแล้ว':'Done','ตัวอย่างลูกบอลเด้งบนพื้นตรง โดม แอ่ง และลูกบอลอีกลูก':'Preview of the ball bouncing on a floor, a dome, a bowl and another ball',
 'แอนิเมชั่นลูกบอล':'Ball animation','เกม':'Game','คุณภาพภาพ':'Picture quality','เลื่อนสุดแล้วยืด':'Stretch at the end of a scroll','ภาษา':'Language',
 'นุ่มนิ่ม':'Soft','ลูกยาง':'Rubber','เยลลี่':'Jelly','การ์ตูน':'Cartoon','ลูกแก้ว':'Marble',

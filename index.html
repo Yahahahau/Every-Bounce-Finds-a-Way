@@ -232,6 +232,7 @@ body:has(#set:not([hidden])) #pau{display:none}
  #set{height:auto}#hud:has(~#set:not([hidden])) #hint{right:380px}#hud:has(~#set:not([hidden])) #top{right:390px}#shop,#set{left:auto;top:0;width:380px;max-height:none;background:var(--ink);animation:none;padding-top:22px}
  #list>.liq,#shop>.liq,#set>.liq{display:none}
 }
+#talk{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:min(620px,calc(100% - 24px));transform:translateX(-50%);z-index:60;display:flex;gap:14px;align-items:center;background:#0b0b10;color:#fff;border:4px solid #3a5fff;padding:12px 16px;min-height:112px;animation:tk .28s steps(4) backwards;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}#talk[hidden]{display:none}@keyframes tk{from{transform:translate(-50%,130%)}}#talk canvas{flex:none;width:96px;height:92px;image-rendering:pixelated;background:#e9edff}#talk>div{flex:1;min-width:0}#talk b{display:inline-block;background:#3a5fff;padding:1px 9px;font-size:15px;margin-bottom:5px}#talk p{margin:0;font-size:18px;line-height:1.5;font-weight:500;min-height:2.6em}#talk .ask{display:flex;flex-wrap:wrap;gap:8px}#talk .ask:not(:empty){margin-top:8px}#talk .ask button{background:#fff;color:#0b0b10;border:0;border-radius:0;padding:9px 13px;font-size:16px;font-weight:600;min-height:44px}#talk .skp{position:absolute;right:-4px;top:-40px;background:#0b0b10;color:#fff;border:0;border-radius:0;font-size:14px;padding:6px 14px;min-height:36px}#talk.wait:after{content:'';position:absolute;right:14px;bottom:12px;border:7px solid transparent;border-top-color:#fff;border-bottom:0;animation:tw .7s steps(2) infinite}@keyframes tw{50%{transform:translateY(5px)}}#talk.bad{border-color:#fff}#talk.bad b{background:#fff;color:#000}#talk.bad p{font-size:26px;font-weight:700}#talk.mini{pointer-events:none;min-height:0;width:min(430px,calc(100% - 24px));padding:7px 12px;border-width:3px}#talk.mini canvas{width:54px;height:52px}#talk.mini p{font-size:16px;min-height:0}#talk.mini b,#talk.mini .skp{display:none}
 #rot{position:fixed;left:0;top:0;z-index:900;pointer-events:none;image-rendering:pixelated}#boot{position:fixed;inset:0;z-index:950;background:#000;padding:max(24px,env(safe-area-inset-top)) 22px 22px;overflow:hidden;cursor:none}#boot pre{margin:0;font:500 clamp(11px,3.1vw,17px)/1.65 ui-monospace,Menlo,Consolas,monospace;color:#e8e6e1;white-space:pre}
 </style>
 <section id="res" class="card" hidden aria-live="polite"><svg class="liq" aria-hidden="true"><path/></svg>
@@ -274,7 +275,7 @@ body:has(#set:not([hidden])) #pau{display:none}
 <script src="synth.js"></script>
 <script src="chapters.js"></script>
 <script src="intro.js"></script>
-<script src="hint.js"></script><script src="blue.js"></script><script src="coin.js"></script><script src="glitch-sound.js"></script><script src="glitch.js"></script><script src="crash.js"></script><script src="eye.js"></script><script src="rot.js"></script>
+<script src="hint.js"></script><script src="blue.js"></script><script src="coin.js"></script><script src="glitch-sound.js"></script><script src="glitch.js"></script><script src="crash.js"></script><script src="eye.js"></script><script src="rot.js"></script><script src="imps.js"></script><script src="talk.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

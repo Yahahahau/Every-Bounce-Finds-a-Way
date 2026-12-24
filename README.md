@@ -12,6 +12,7 @@ Hold anywhere to aim (time slows down), pull back, let go. Short pulls go gently
 - Coins, skins and trails
 - **Blue**, a small pixel friend who helps when a trap keeps beating you
 - **EyE**, who owns the last level of every chapter and sometimes turns up elsewhere. Do not leave the results screen open too long.
+- **BLINK, STATIC and SPIT**, its minions. After Blue gives you his power, hit them hard to delete them; three in a row clears the screen.
 
 The EyE scenes flash and tear the picture. Turn that off in Settings → Picture, or use your system's reduced motion setting.
 
@@ -34,6 +35,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `game.js` | Main loop, drawing, menus, settings |
 | `world.js` | Maze generation and the automatic level checker |
 | `eye.js`, `crash.js`, `rot.js` | EyE, the console-style crashes, the decaying results screen |
+| `imps.js`, `talk.js` | EyE's three minions and how they get deleted, the conversation with Blue |
 | `blue.js`, `coin.js`, `skins.js` | Blue, the 3D vector coin, skins and trails |
 | `music.js`, `songs.js` | Beat follower and mixer, song list |
 | `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |

@@ -111,5 +111,5 @@ function draw(x){
   if(spot&&script){x.save();x.imageSmoothingEnabled=false;x.translate(spot.x,spot.y);x.rotate(Math.atan2(spot.nx,-spot.ny));
     x.drawImage(cv,(F.u-CX)*PX,-BY*PX,GW*PX,GH*PX);x.restore()}
   for(const q of tools){const[X,Y]=q.b||trapAt(q.e),k=q.i<=q.n?q.i/q.n:2-q.i/q.n,px=q.a[0]+(X-q.a[0])*k,py=q.a[1]+(Y-q.a[1])*k-Math.sin(k*Math.PI)*34,z=PX*1.25;x.save();x.translate(px-2.5*z,py-2.5*z);x.fillStyle=C.b;x.fillRect(z,0,3*z,5*z);x.fillRect(0,z,5*z,3*z);x.restore()}}
-return{begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
+return{best,begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
 })();
