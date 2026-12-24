@@ -68,10 +68,10 @@ const T=[
 ];
 const of=(L,id)=>L.find(q=>q.id===id)||L[0];
 /* trace(): puts the ball's outline on g as the current path */
-function paint(g,id,X,Y,r,trace,ea,eb,q,rim){
-  const k=of(S,id);if(!k.d){if(!tint)return false;trace();f(g,tint);g.strokeStyle=rim;g.lineWidth=Math.max(1.4,r*.13);g.stroke();return true}const m=Math.hypot(ea,eb),a=Math.atan2(eb,ea)/2;const put=()=>{g.translate(X,Y);g.rotate(a);g.scale(r*Math.exp(m),r*Math.exp(-m));g.rotate(-a)};
+function paint(g,id,X,Y,r,trace,ea,eb,q,rim,units){const lw=units?r*.13:Math.max(1.4,r*.13);
+  const k=of(S,id);if(!k.d){if(!tint)return false;trace();f(g,tint);g.strokeStyle=rim;g.lineWidth=lw;g.stroke();return true}const m=Math.hypot(ea,eb),a=Math.atan2(eb,ea)/2;const put=()=>{g.translate(X,Y);g.rotate(a);g.scale(r*Math.exp(m),r*Math.exp(-m));g.rotate(-a)};
   if(k.out){g.save();put();k.out(g,q);g.restore()}
-  trace();g.save();g.clip();put();if(k.roll)g.rotate(q.spin||0);g.lineCap='round';k.d(g,q);g.restore();trace();g.strokeStyle=rim;g.lineWidth=Math.max(1.4,r*.13);g.stroke();
+  trace();g.save();g.clip();put();if(k.roll)g.rotate(q.spin||0);g.lineCap='round';k.d(g,q);g.restore();trace();g.strokeStyle=rim;g.lineWidth=lw;g.stroke();
   if(k.over){g.save();put();k.over(g,q);g.restore()}return true}
 return{S,T,of,paint,get tint(){return tint},set tint(v){tint=v||null},/* the colour of the tail */tail:(id,plain)=>{const k=of(S,id);return tint||(k.d?k.k:plain)}};
 })();

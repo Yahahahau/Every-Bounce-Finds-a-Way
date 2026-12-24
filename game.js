@@ -584,7 +584,7 @@ const chDone=c=>LV.filter(l=>l.ch===c&&sv.done[l.id]).length;
 function grid(){
   $('chs').innerHTML=CH.map((t,i)=>`<button data-c="${i}" aria-pressed="${i===sv.ch}"><b>${i+1}. ${say(t)}</b><small>${chDone(i)}/6</small></button>`).join('');
   $('grid').innerHTML=LV.map((l,i)=>l.ch===sv.ch?`<button class="tile" data-i="${i}" style="${vars(l.c)};--index:${i%6}" aria-label="${LANG==='en'?'Level':'ด่าน'} ${i+1} ${say(l.name)}${sv.done[l.id]?(LANG==='en'?', cleared':', ผ่านแล้ว'):''}">${art(l)}<b>${say(l.name)}</b>${sv.done[l.id]?TICK:''}</button>`:'').join('');
-  const b=$('chs').children[sv.ch];$('chs').scrollLeft=b.offsetLeft-$('chs').clientWidth/2+b.offsetWidth/2;enter('grid');
+  $('movie2').hidden=sv.ch!==5;const b=$('chs').children[sv.ch];$('chs').scrollLeft=b.offsetLeft-$('chs').clientWidth/2+b.offsetWidth/2;enter('grid');
 }
 function homeText(){
   const en=LANG==='en',l=LV[at(sv.last)];
@@ -644,7 +644,7 @@ function proven(n){for(let k=0;k<24;k++){const l={id:'deep',name:'',how:'',c:PAL
 function playDeep(keepRun){lv=-1;if(!keepRun||!deep)deep={n:0,lives:3};const l=deep.next||proven(deep.n);deep.next=null;theme(l.c);hud();begin(l,'ready');hudText();Hint.show(1)}
 function showRes(){
   const en=LANG==='en';if(deep){$('rh').textContent=say('จบการดำดิ่ง');$('rp').textContent=en?`You reached depth ${deep.n+1}. Deepest: ${Math.max(sv.deep||0,deep.n)} cleared`:`ไปถึงชั้นที่ ${deep.n+1} ผ่านมากสุด ${Math.max(sv.deep||0,deep.n)} ชั้น`;$('rn').textContent=say('ดำใหม่')}
-  else{$('rh').textContent=say(cfg.eye?'หนี EyE พ้นแล้ว!':'ผ่านแล้ว!');$('rp').textContent=en?`${why.first?'First clear':'Clear'} bonus ${why.bonus}, balance ${sv.coins}`:`โบนัส${why.first?'ผ่านครั้งแรก':'ผ่านด่าน'} ${why.bonus} เหรียญ ยอดรวม ${sv.coins}`;$('rn').textContent=say(lv<LV.length-1?'ด่านต่อไป':'เล่นอีกครั้ง')}
+  else{$('rh').textContent=say(cfg.eye?'หนี EyE พ้นแล้ว!':'ผ่านแล้ว!');$('rp').textContent=en?`${why.first?'First clear':'Clear'} bonus ${why.bonus}, balance ${sv.coins}`:`โบนัส${why.first?'ผ่านครั้งแรก':'ผ่านด่าน'} ${why.bonus} เหรียญ ยอดรวม ${sv.coins}`;$('rn').textContent=say(lv<LV.length-1?'ด่านต่อไป':'ดูฉากจบอีกครั้ง')}
   $('rs').innerHTML=COIN+'<b>+0</b>';const n=deep?deep.sum=(deep.sum||0)+runCoins:runCoins,b=$('rs').lastChild,t0=performance.now();const up=()=>{const u=calm?1:Math.min(1,(performance.now()-t0-250)/900);if(u>0)b.textContent='+'+Math.round(n*(1-(1-u)**3));if(u<1)requestAnimationFrame(up)};up();$('res').hidden=false;slosh('res');
   /* get the next maze ready while you read this */if(!deep&&lv<LV.length-1)setTimeout(()=>{if(!$('res').hidden)try{mazeOf(fateOf(lv+1))}catch{}},700);
 }
@@ -747,6 +747,10 @@ function preview(dt){ // a ball hopping flat floor -> dome -> bowl -> another ba
   g.fillStyle=acc;tracePts(g,contour(mate.x,mate.y-0*B.sz,r,B.ea,B.eb,dm<r*2.2?[flat,wallCon({ax:mate.x,ay:my,ux:1,uy:0,nx:0,ny:1,l:1},0,r)]:[flat],56));g.fill();
   tracePts(g,contour(b.x,y,r,b.ea,b.eb,cons,56));g.fill();
 }
+/* the film after the last level. It comes by itself the first time; later from the results or from the last chapter's page */
+const taleEnv=()=>({W,H,...cineA,say:s=>say(s),mood:MOOD,newFace,ball(g,X,Y,r,trace,ea,eb,f,spin){if(!Skins.paint(g,sv.skin,X,Y,r,trace,ea,eb,{t:performance.now()/1000,look:[f.x,f.y],aim:false,beat:0,spin,face:f},'#15152b',1)){trace();g.fillStyle=Skins.tint||'#ffd23f';g.fill();g.strokeStyle='#15152b';g.lineWidth=.055;g.stroke()}}});
+function ending(then,e){wake();wipe(...(e?from(e,null):[W/2,H/2]),['#4b3bb3','#f6f1e4','#ffd23f'],()=>{sv.tale=1;save();Tale.start(taleEnv(),()=>wipe(W/2,H/2,cfg.c,()=>{Tale.stop();then()}))})}
+$('movie2').onclick=e=>ending(()=>{},e);
 $('movie').onclick=e=>{wake();film(sv.ch,e,null,(px,py)=>{const l=LV[at(sv.last)],ch=sv.ch;wipe(px,py,l.c,()=>{Cine.stop();sv.ch=ch;home()},true)})};
 $('chs').onclick=e=>{const b=e.target.closest('button');if(b){sv.ch=+b.dataset.c;save();grid()}};
 $('grid').onclick=e=>{const b=e.target.closest('.tile');if(b){wake();goLevel(+b.dataset.i,e,b)}};
@@ -758,12 +762,12 @@ const again=()=>{$('pau').hidden=true;paused=false;if(AC)play('dash',.45,.9);if(
 {const b=$('re');let tm=0,fired=false;const off=e=>{if(!b.classList.contains('hold'))return;b.classList.remove('hold');clearTimeout(tm);if(!fired&&e.type==='pointerup')toast(say('กดค้างเพื่อเริ่มใหม่'))};
   b.addEventListener('pointerdown',e=>{if(st==='win'||st==='lose'||wiping)return;fired=false;b.classList.add('hold');if(AC)play('tick',.4,.7);tm=setTimeout(()=>{fired=true;b.classList.remove('hold');again()},560)});for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,off);b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{if(!e.detail)again()})}
 let toastT;const toast=s=>{Hint.set(s);Hint.show();clearTimeout(toastT);toastT=setTimeout(()=>{if(st==='ready')hudText();else Hint.hide()},1300)};
-$('rn').onclick=e=>{if(deep)goFree(e);else if(st==='win'&&lv<LV.length-1){const n=lv+1;if(n%6===0)goLevel(n,e);else fly(fateOf(n),()=>{lv=n;deep=null},arriveAt,()=>playLevel(n))}else playLevel(lv)};
+$('rn').onclick=e=>{if(deep)goFree(e);else if(st==='win'&&lv<LV.length-1){const n=lv+1;if(n%6===0)goLevel(n,e);else fly(fateOf(n),()=>{lv=n;deep=null},arriveAt,()=>playLevel(n))}else if(st==='win'&&lv===LV.length-1){$('res').hidden=true;ending(showRes,e)}else playLevel(lv)};
 const pz=()=>{if(st==='win'||st==='lose'||st==='demo'||wiping)return;paused=!paused;aim=null;$('pau').hidden=!paused;if(AC)play('tick',.45,paused?.7:1.1)};$('pz').onclick=$('pgo').onclick=pz;$('pre').onclick=again;$('pse').onclick=()=>openSet();$('pau').onclick=e=>{if(e.target===$('pau'))pz()};
 $('gear').onclick=$('gear2').onclick=()=>{wake();$('set').hidden?openSet():closeSet()};$('sc').onclick=closeSet;
-addEventListener('keydown',e=>{if(Intro.on||Talk.on)return;if(Cine.on){if(!wiping)Cine.skip();return}if(wiping||jr||vx&&vx.fly||$('hud').hidden||e.target.getAttribute?.('role')||!$('set').hidden)return;if(e.code==='Space'&&!e.target.closest?.('button')){e.preventDefault();pz()}if(e.code==='KeyR')again();if(e.code==='Escape')pz();if(e.code==='KeyM'){sv.set.mute=!sv.set.mute;save()}});
+addEventListener('keydown',e=>{if(Intro.on||Talk.on||Tale.on)return;if(Cine.on){if(!wiping)Cine.skip();return}if(wiping||jr||vx&&vx.fly||$('hud').hidden||e.target.getAttribute?.('role')||!$('set').hidden)return;if(e.code==='Space'&&!e.target.closest?.('button')){e.preventDefault();pz()}if(e.code==='KeyR')again();if(e.code==='Escape')pz();if(e.code==='KeyM'){sv.set.mute=!sv.set.mute;save()}});
 addEventListener('visibilitychange',()=>{Music.visible(!document.hidden);if(document.hidden&&st==='play'&&!paused)pz()});
-addEventListener('resize',()=>{size();Cine.resize(W,H);Intro.resize(W,H);for(const i of['list','res','set','shop'])slosh(i)});
+addEventListener('resize',()=>{size();Cine.resize(W,H);Tale.resize(W,H);Intro.resize(W,H);for(const i of['list','res','set','shop'])slosh(i)});
 
 /* title scrambles in, like the clip */
 function scramble(){const t='Every Bounce Finds a Way',el=$('title'),ch='aBcdeHkPqSuWZ0123456789';el.setAttribute('aria-label',t);if(calm)return;let i=0;const f=setInterval(()=>{i+=.7;el.textContent=t.slice(0,i)+[...t.slice(i)].map(c=>c===' '?' ':ch[rnd(ch.length)|0]).join('');if(i>=t.length){clearInterval(f);el.textContent=t}},35)}
@@ -783,12 +787,13 @@ function clock(now){
 let rest=0,restT=0;
 /* loop */function loop(now){
   requestAnimationFrame(loop);const real=clock(now);
-  Music.muffle(paused&&$('set').hidden&&!Cine.on||st==='lose'&&!$('res').hidden);Music.hush(Cine.on&&!Cine.leaving||Rot.dark);Music.frame(real);if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
+  Music.muffle(paused&&$('set').hidden&&!Cine.on||st==='lose'&&!$('res').hidden);Music.hush(Cine.on&&!Cine.leaving||Tale.on&&!Tale.leaving||Rot.dark);Music.frame(real);if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
   if(Music.hit)beatS.v+=5.5+9*Music.hit;for(let q=real;q>0;q-=1/240){const h=Math.min(q,1/240);beatS.v+=(620*(Music.env*.22-beatS.x)-25*beatS.v)*h;beatS.x+=beatS.v*h}
   if(st==='demo'&&!calm)$('title').style.transform=`scale(${(1+beatS.x*.055*sv.set.punch).toFixed(4)})`;
   if(Intro.on){Intro.frame(real);if(!Intro.open)return}
+  if(Tale.on){Tale.frame(real);drawWipe(now);return}
   if(Cine.on){Cine.frame(real);drawWipe(now);return}
-  flyStep(real);if(!paused&&!jr&&!Crash.on){Talk.step(real);if(Talk.on)restShape(real)}if(!paused&&!jr&&!(vx&&vx.fly)&&!Crash.on&&!Talk.on&&(st==='demo'?Pix.k<1:Pix.k<.12)){const slow=(aim&&!dead?(sv.set.slow?.1:.4):1)*(calm?1:Imps.slow*Star.slow);tick(real*slow,real);if((st==='win'||st==='lose')&&overT>0&&(overT-=real)<=0){if(deep&&st==='win'){deep.sum=(deep.sum||0)+runCoins;const l=proven(deep.n);deep.next=l;st='win';fly(l,()=>{lv=-1;deep.next=null},()=>arriveAt(),()=>playDeep(1))}else showRes()}}
+  flyStep(real);if(!paused&&!jr&&!Crash.on){Talk.step(real);if(Talk.on)restShape(real)}if(!paused&&!jr&&!(vx&&vx.fly)&&!Crash.on&&!Talk.on&&(st==='demo'?Pix.k<1:Pix.k<.12)){const slow=(aim&&!dead?(sv.set.slow?.1:.4):1)*(calm?1:Imps.slow*Star.slow);tick(real*slow,real);if((st==='win'||st==='lose')&&overT>0&&(overT-=real)<=0){if(deep&&st==='win'){deep.sum=(deep.sum||0)+runCoins;const l=proven(deep.n);deep.next=l;st='win';fly(l,()=>{lv=-1;deep.next=null},()=>arriveAt(),()=>playDeep(1))}else if(st==='win'&&!deep&&lv===LV.length-1&&!sv.tale)ending(showRes);else showRes()}}
   /* behind a menu the maze only needs to be looked at now and then */
   const veiled=!Talk.on&&!wiping&&!vx&&!jr&&!Crash.on&&(paused||st==='demo'&&(!$('shop').hidden||!$('set').hidden));Pix.step(real,veiled);const late3=veiled&&!Pix.moving&&++rest%6!==0;restT=late3?restT+real:0;
   if(window.EB?.robot&&(st==='play'||st==='ready')&&!paused&&!jr)pilot.think();Stretch.step(real);feelMain(real);stillPtr(real);if(!late3){draw(paused?0:real);if(!Crash.on&&!jr&&!vx)Pix.draw(x,cv,W,H,D,css(col[0]))}drawWipe(now);drawLiq(now);Hover.frame(real);hudFrame();Star.frame();Star.page(real,Talk.cv);if(!calm&&!Crash.on)Coin.frame(real);stepKnobs(real);preview(real);shopFrame(real);
