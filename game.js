@@ -761,10 +761,10 @@ let rest=0,restT=0;
   if(st==='demo'&&!calm)$('title').style.transform=`scale(${(1+beatS.x*.055*sv.set.punch).toFixed(4)})`;
   if(Intro.on){Intro.frame(real);if(!Intro.open)return}
   if(Cine.on){Cine.frame(real);drawWipe(now);return}
-  flyStep(real);if(!paused&&!jr&&!Crash.on){Talk.step(real);if(Talk.on)restShape(real)}if(!paused&&!jr&&!(vx&&vx.fly)&&!Crash.on&&!Talk.on&&(st==='demo'||Pix.k<.12)){const slow=(aim&&!dead?(sv.set.slow?.1:.4):1)*(calm?1:Imps.slow*Star.slow);tick(real*slow,real);if((st==='win'||st==='lose')&&overT>0&&(overT-=real)<=0){if(deep&&st==='win'){deep.sum=(deep.sum||0)+runCoins;const l=proven(deep.n);deep.next=l;st='win';fly(l,()=>{lv=-1;deep.next=null},()=>arriveAt(),()=>playDeep(1))}else showRes()}}
+  flyStep(real);if(!paused&&!jr&&!Crash.on){Talk.step(real);if(Talk.on)restShape(real)}if(!paused&&!jr&&!(vx&&vx.fly)&&!Crash.on&&!Talk.on&&(st==='demo'?Pix.k<1:Pix.k<.12)){const slow=(aim&&!dead?(sv.set.slow?.1:.4):1)*(calm?1:Imps.slow*Star.slow);tick(real*slow,real);if((st==='win'||st==='lose')&&overT>0&&(overT-=real)<=0){if(deep&&st==='win'){deep.sum=(deep.sum||0)+runCoins;const l=proven(deep.n);deep.next=l;st='win';fly(l,()=>{lv=-1;deep.next=null},()=>arriveAt(),()=>playDeep(1))}else showRes()}}
   /* behind a menu the maze only needs to be looked at now and then */
-  const veiled=!Talk.on&&!wiping&&!vx&&!jr&&!Crash.on&&(paused||st==='demo'&&(!$('shop').hidden||!$('set').hidden));Pix.step(real,veiled);const late3=veiled&&!Pix.moving&&++rest%(paused?6:3)!==0;restT=late3?restT+real:0;
-  if(window.EB?.robot&&(st==='play'||st==='ready')&&!paused&&!jr)pilot.think();Stretch.step(real);feelMain(real);stillPtr(real);if(!late3){draw(paused?0:real);if(!Crash.on&&!jr&&!vx)Pix.draw(x,cv,W,H,D)}drawWipe(now);drawLiq(now);Hover.frame(real);hudFrame();Star.frame();Star.page(real,Talk.cv);if(!calm&&!Crash.on)Coin.frame(real);stepKnobs(real);preview(real);shopFrame(real);
+  const veiled=!Talk.on&&!wiping&&!vx&&!jr&&!Crash.on&&(paused||st==='demo'&&(!$('shop').hidden||!$('set').hidden));Pix.step(real,veiled);const late3=veiled&&!Pix.moving&&++rest%6!==0;restT=late3?restT+real:0;
+  if(window.EB?.robot&&(st==='play'||st==='ready')&&!paused&&!jr)pilot.think();Stretch.step(real);feelMain(real);stillPtr(real);if(!late3){draw(paused?0:real);if(!Crash.on&&!jr&&!vx)Pix.draw(x,cv,W,H,D,css(col[0]))}drawWipe(now);drawLiq(now);Hover.frame(real);hudFrame();Star.frame();Star.page(real,Talk.cv);if(!calm&&!Crash.on)Coin.frame(real);stepKnobs(real);preview(real);shopFrame(real);
 }
 $('fps').hidden=!sv.set.fps;
 /* rubber edges, everywhere something scrolls */
