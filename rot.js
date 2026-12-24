@@ -1,4 +1,4 @@
-/* Rot: what happens to a results screen that is left alone. Thirty seconds; from 17 the picture frays, from 10 it counts out loud,
+/* Rot: what happens to a results screen that is left alone after a level with the eye in it (other levels can wait forever). Thirty seconds; from 17 the picture frays, from 10 it counts out loud,
    from 4 the black closes on the ball, and at 0 the game is eaten: it hangs, goes dark, reboots and loads itself back in.
    Everything already earned was saved before any of this starts. */
 const Rot=(()=>{

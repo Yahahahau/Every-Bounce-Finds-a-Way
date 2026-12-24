@@ -8,10 +8,11 @@ const seg=self.Intl&&Intl.Segmenter?new Intl.Segmenter(['th','en'],{granularity:
 let lift=0,sc=1,words=[],scr=null,ball=null,closing=0;
 let env=null,on=false,S=[],i=-1,t=0,shown=0,full='',done=null,tick=0,acc=0,pose='idle',spot=null,gift=0,cards=0,fc=null,toast=0;
 const say=k=>env.say(k),cl2=(v,a,b)=>Math.max(a,Math.min(b,v));
-/* the first meeting. w: who, p: pose, ask: replies, fx: something happens */
-const MEET=[
+/* the meeting under the eye. w: who, p: pose, ask: replies, fx: something happens.
+   He says his name only the very first time the two of you ever talk: after that he knows you. */
+const MEET=known=>[
   {p:'pop',m:'shock',s:'เฮ้! ทางนี้! อย่าเพิ่งขยับ มันกำลังหานายอยู่'},
-  {p:'look',m:'curious',m2:['fear','hope'],s:'ฉันชื่อ Blue อยู่ในกำแพงพวกนี้มานานแล้ว',ask:['ไอ้ตานั่นมันคืออะไร','เรากำลังจะตายใช่ไหม'],re:['มันชื่อ EyE มันกินด่านทีละด่าน กินเสร็จก็ไม่เหลือแม้แต่ชื่อไฟล์','ถ้ายืนเฉย ๆ ก็ใช่ แต่ฉันมีแผน']},
+  {p:'look',m:'curious',m2:['fear','hope'],s:known?'นายอีกแล้ว ดีเลย! คราวนี้เรื่องใหญ่กว่าเดิมนะ':'ฉันชื่อ Blue อยู่ในกำแพงพวกนี้มานานแล้ว',ask:['ไอ้ตานั่นมันคืออะไร','เรากำลังจะตายใช่ไหม'],re:['มันชื่อ EyE มันกินด่านทีละด่าน กินเสร็จก็ไม่เหลือแม้แต่ชื่อไฟล์','ถ้ายืนเฉย ๆ ก็ใช่ แต่ฉันมีแผน']},
   {p:'point',m:'worry',s:'มันไม่ได้มาคนเดียว มันทิ้งลูกน้องไว้ดักนายข้างหน้า',fx:'cards'},
   {w:'eye',p:'scared',m:'terror',s:'เ จ อ แ ล้ ว',fx:'eye'},
   {p:'scared',m:'fear',s:'มันได้ยินเรา! ไม่มีเวลาแล้ว เอามือฉันไป!',fx:'gift'},
@@ -19,9 +20,9 @@ const MEET=[
   {p:'fight',m:'brave',s:'ลบติดกัน 3 ตัว จะลบทั้งจอ และทุกครั้งที่ลบ EyE จะถอย'},
   {p:'wave',m:'joy',s:'ไปเลย! อย่าหันกลับมามอง'}];
 /* the first time he sees you with the core */
-const CORE=met=>[
+const CORE=(known,eye)=>[
   {p:'pop',m:'shock',s:'หยุดก่อน! นั่นมัน แกนอมตะ!'},
-  met?{p:'look',m:'awe',s:'ฉันนึกว่า EyE กินไปหมดแล้ว ก้อนนี้คงซ่อนเก่งมาก'}:{p:'look',m:'curious',s:'ฉันชื่อ Blue อยู่ในกำแพงพวกนี้มานานแล้ว'},
+  !known?{p:'look',m:'curious',s:'ฉันชื่อ Blue อยู่ในกำแพงพวกนี้มานานแล้ว'}:eye?{p:'look',m:'awe',s:'ฉันนึกว่า EyE กินไปหมดแล้ว ก้อนนี้คงซ่อนเก่งมาก'}:{p:'look',m:'awe',s:'ของหายากเลยนะนั่น นายนี่ดวงดีจริง ๆ'},
   {p:'point2',m:'curious',s:'อ่านนี่ก่อน เดี๋ยวฉันถือให้',fx:'card'},
   {p:'scared',m:'worry',s:'จำไว้นะ ตัวที่มันซ่า ๆ อย่าไปแตะเด็ดขาด'},
   {p:'cheer',m:'brave',s:'มีเวลาแค่สิบวิ ไปพังมันให้เกลี้ยงเลย!'}];
@@ -35,7 +36,7 @@ let pk=0;const setPose=p=>{if(p!==pose){pose=p;pk=0}};
 function paint(){const o=POSES[pose](pk);if(i>=0&&S[i]&&S[i].w!=='eye'&&shown<words.length&&tick%4<2&&o.sq===undefined)o.sq=1;Blue.render({...Blue.POSE,...o},[]);if(!fc){fc=document.createElement('canvas');fc.width=Blue.cv.width;fc.height=Blue.cv.height}const g=fc.getContext('2d');g.clearRect(0,0,fc.width,fc.height);g.drawImage(Blue.cv,0,0);face.width=48;face.height=46;fg.imageSmoothingEnabled=false;
   fg.drawImage(Blue.cv,8,12,32,31,0,0,48,46)}
 let own=true;
-function start(b,L,cb,script){if(on)return;own=!script;on=true;done=cb;S=script||MEET;i=-1;t=0;gift=0;cards=0;pose='idle';const s=L.segs[0],T0=60;let x=0,y=0;if(s.dy>=0&&(s.dx||s.dy<=0))for(const[a,c]of[[1,0],[-1,0]]){if(L.isOpen(a,2)&&!L.isOpen(a,3)){x=a*82;y=2.5*T0;break}}if(!y){x=84;y=54}spot={x,y,pad:y===54};if(script){const R=(a,c)=>{let d=0;while(d<150&&openAt(L,b.x+a,b.y+d))d+=3;return d};spot={x:84,y:54,pad:true};for(const a of[84,-84,60,-60])if(openAt(L,b.x+a-30,b.y)&&openAt(L,b.x+a+30,b.y)&&openAt(L,b.x+a,b.y-40)){const d=R(a);spot=d<130&&d>20?{x:a,y:d,pad:false}:{x:a,y:54,pad:true};break}}env.hush(true);skp.textContent=say('ข้าม');box.hidden=false;box.className='pre'+(script?' two':'');closing=0;scr=null;lift=0;Drop.pour(null);next()}
+function start(b,L,cb,script){if(on)return;own=!script;on=true;done=cb;S=script||MEET(env.known());env.met();i=-1;t=0;gift=0;cards=0;pose='idle';const s=L.segs[0],T0=60;let x=0,y=0;if(s.dy>=0&&(s.dx||s.dy<=0))for(const[a,c]of[[1,0],[-1,0]]){if(L.isOpen(a,2)&&!L.isOpen(a,3)){x=a*82;y=2.5*T0;break}}if(!y){x=84;y=54}spot={x,y,pad:y===54};if(script){const R=(a,c)=>{let d=0;while(d<150&&openAt(L,b.x+a,b.y+d))d+=3;return d};spot={x:84,y:54,pad:true};for(const a of[84,-84,60,-60])if(openAt(L,b.x+a-30,b.y)&&openAt(L,b.x+a+30,b.y)&&openAt(L,b.x+a,b.y-40)){const d=R(a);spot=d<130&&d>20?{x:a,y:d,pad:false}:{x:a,y:54,pad:true};break}}env.hush(true);skp.textContent=say('ข้าม');box.hidden=false;box.className='pre'+(script?' two':'');closing=0;scr=null;lift=0;Drop.pour(null);next()}
 function next(){i++;ask.textContent='';Drop.clear();box.style.setProperty('--more','0px');box.classList.remove('wait');if(i>=S.length)return end();const q=S[i];box.classList.toggle('bad',q.w==='eye');who.textContent=q.w==='eye'?'EyE':'Blue';put(q.s);if(q.p)setPose(q.p);if(q.fx==='cards'){cards=.001;env.snd('cards')}else if(q.fx==='eye'){env.hush(false);env.roar()}else{if(q.fx==='gift'){gift=.001;env.hush(true)}}if(q.fx!=='cards'&&cards)cards=-Math.abs(Math.min(1,cards))}
 const put=s=>{full=say(s);const bad=S[i]&&S[i].w==='eye';words=(bad?full.split(' '):cut(full)).map((w,k)=>{const e=document.createElement('span');e.textContent=w;e.style.setProperty('--r',((k*37)%17-8)+'deg');return e});txt.replaceChildren(...words);txt.setAttribute('aria-label',full);shown=calm?words.length:0;t=0;if(calm)words.forEach(e=>e.className='wd');Drop.squash(bad?-34:30)};
 function tap(){if(!on||closing||t<.12||Drop.phase==='fall')return;if(shown<words.length){shown=words.length;return}const q=S[i];if(q.ask&&!q.done)return;if(q.fx==='gift'&&gift<1.5)return;if(q.fx==='card'&&!q.done)return;next()}

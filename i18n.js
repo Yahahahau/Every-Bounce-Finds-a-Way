@@ -7,6 +7,8 @@ const EN={
 'แตะแฟลชหยุด EyE พุ่งชนลูกน้องแรง ๆ เพื่อลบ':'Touch a flash to stop EyE. Hit its processes hard to delete them',
 'ข้าม':'Skip','พุ่งใส่':'dashes','วาร์ปตาม':'skips after you','ยิงจากกำแพง':'fires from walls',
 'เฮ้! ทางนี้! อย่าเพิ่งขยับ มันกำลังหานายอยู่':'Hey! Over here! Do not move, it is looking for you.',
+'นายอีกแล้ว ดีเลย! คราวนี้เรื่องใหญ่กว่าเดิมนะ':'You again, good! This time it is bigger.',
+'ของหายากเลยนะนั่น นายนี่ดวงดีจริง ๆ':'That is a rare one. You really are lucky.',
 'ฉันชื่อ Blue อยู่ในกำแพงพวกนี้มานานแล้ว':'I am Blue. I have lived in these walls for a long time.',
 'ไอ้ตานั่นมันคืออะไร':'What is that eye?','เรากำลังจะตายใช่ไหม':'Are we going to die?',
 'มันชื่อ EyE มันกินด่านทีละด่าน กินเสร็จก็ไม่เหลือแม้แต่ชื่อไฟล์':'That is EyE. It eats one level at a time and does not even leave the file name.',
