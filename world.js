@@ -1,0 +1,181 @@
+/* The maze: long zigzag corridors on a tile grid, filled with traps and locks.
+   A level is grown from a seed, so the same number always gives the same maze. Everything that moves is a function of the
+   world clock t, which lets the test pilot (and the slow-motion preview) know exactly where a trap will be. */
+const T=60,TAU2=Math.PI*2,BR=15; // tile size, ball radius
+const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const key=(x,y)=>x*4096+y;
+
+function growLevel(sp){for(let k=0;k<400;k++){const L=tryGrow(sp,sp.seed*7919+k*104729);if(L){L.tries=k;return L}}throw Error('no maze '+sp.seed)}
+function tryGrow(sp,seed){
+  const r=rngOf(seed),ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pick=a=>a[Math.floor(r()*a.length)],d=sp.d,open=new Set(),segs=[],ents=[],doors=[],route=[],cps=[],gems=[];
+  const carve=(x0,y0,x1,y1)=>{for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)open.add(key(x+2048,y+2048))},isOpen=(x,y)=>open.has(key(x+2048,y+2048));
+  const free=(x0,y0,x1,y1)=>{for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)if(isOpen(x,y))return false;return true};
+  let cx=0,cy=0,dx=1,dy=0,ph=2;carve(-2,-2,2,2);
+  /* 1. the zigzag */
+  for(let i=0;i<sp.n;i++){let done=false;
+    for(let k=0;k<26&&!done;k++){let nx,ny;if(i===0){[nx,ny]=pick([[1,0],[1,0],[0,-1]])}else if(r()<.86){const s=r()<.5?1:-1;nx=-dy*s;ny=dx*s}else{nx=dx;ny=dy}
+      const h=r()<(d>.6?.62:.4)?1:2,L=ri(8,12),m=Math.max(h,ph),q=h+2,a=m+2,b=L+q+1; // new ground must be untouched, one wall thick all round
+      const X=(u,v)=>[cx+nx*u-ny*v,cy+ny*u+nx*v];if(!free(...X(a,-q),...X(b,q)))continue;
+      const p0=X(0,-h),p1=X(L,h);carve(...p0,...p1);const s={i,x:cx,y:cy,dx:nx,dy:ny,L,h,ph};segs.push(s);cx+=nx*L;cy+=ny*L;carve(cx-h,cy-h,cx+h,cy+h);dx=nx;dy=ny;ph=h;done=true}
+    if(!done)return null}
+  carve(cx-2,cy-2,cx+2,cy+2);const exit={x:cx*T,y:cy*T};
+  /* 2. fill every corridor */
+  const W=(s,u,v)=>[(s.x+s.dx*u-s.dy*v)*T,(s.y+s.dy*u+s.dx*v)*T],half=s=>s.h+.5,add=(k,s,u,v,o)=>{const[x,y]=W(s,u,v);const e={k,x,y,dx:s.dx,dy:s.dy,nx:-s.dy,ny:s.dx,...o};ents.push(e);return e};
+  const alcove=(s,u,side,deep=3)=>{const f=(a,b)=>{const p=[s.x+s.dx*a-s.dy*b*side,s.y+s.dy*a+s.dx*b*side];return p},v0=s.h+1,v1=s.h+deep;if(!free(...f(u-3,v0+1),...f(u+3,v1+2))||!free(...f(u-2,v0),...f(u+2,v0)))return null;carve(...f(u-1,v0),...f(u+1,v1));const c=f(u,v1-1);return{x:c[0]*T,y:c[1]*T,mouth:f(u,v0)}};
+  const spikes=(s,u,side,len,o={})=>add('sp',s,u,side*half(s),{len:len*T,sx:s.dy*side,sy:-s.dx*side,h:o.h||T*.52,...o});
+  const per=(a,b)=>(a+(b-a)*d)*(.92+r()*.16);
+  const GAD={
+    spikes(s,a,b){let side=r()<.5?1:-1;for(let u=a+1;u<=b;u+=3.1-(d>.5?.4:0)){spikes(s,u,side,2);if(s.h===2&&d>.35&&r()<.4)spikes(s,u,-side,1.6);side=-side}},
+    pops(s,a,b){let side=1,p=per(2.6,1.7),i=0;for(let u=a+.8;u<=b;u+=2.5){for(const q of s.h===1?[side]:[side,-side])spikes(s,u,q,1.8,{per:p,ph:i*.37+(q>0?0:.5),h:s.h===1?T*2.3:T*2.1});side=-side;i++}},
+    saw(s,a,b){const n=b-a>4&&d>.25?2:1;for(let i=0;i<n;i++){const u=a+(b-a)*(i+.5)/n,v=half(s)*.86;add('saw',s,u,0,{r:T*(s.h===1?.46:.62),ax:-s.dy*v*T,ay:s.dx*v*T,per:per(3.1,1.9),ph:i*.5})}},
+    rail(s,a,b){const u=(a+b)/2,l=(b-a)/2*T,v=(s.h===1?.95:1.15)*(r()<.5?1:-1);add('saw',s,u,v,{r:T*.5,ax:s.dx*l,ay:s.dy*l,per:per(4,2.7),ph:r()});if(s.h===2)add('saw',s,u,-v,{r:T*.5,ax:s.dx*l,ay:s.dy*l,per:per(4,2.7),ph:r()})},
+    orbit(s,a,b){if(s.h===1)return GAD.saw(s,a,b);const u=(a+b)/2,n=d>.5?3:2;for(let i=0;i<n;i++)add('saw',s,u,0,{r:T*.42,orb:T*1.45,per:per(4.4,3),ph:i/n,cw:1})},
+    press(s,a,b){const n=Math.max(1,Math.min(3,Math.floor((b-a+1)/2.8))),p=per(3,2.1);for(let i=0;i<n;i++)add('press',s,a+(b-a+1)*(i+.5)/n-.5,(i%2?1:-1)*half(s),{w:T*1.25,full:half(s)*2*T,side:i%2?1:-1,per:p,ph:i*.34})},
+    laser(s,a,b){const n=Math.max(2,Math.floor((b-a+1)/1.7)),p=per(2.7,1.8);for(let i=0;i<n;i++)add('beam',s,a+(b-a+1)*(i+.5)/n-.5,0,{half:half(s)*T,per:p,ph:(i%2)*.5+(i>>1)*.12})},
+    spin(s,a,b){const u=Math.round((a+b)/2),R=3;const f=(p,q)=>[s.x+s.dx*p-s.dy*q,s.y+s.dy*p+s.dx*q];if(s.h<R&&free(...f(u-R-1,s.h+1),...f(u+R+1,R+2))&&free(...f(u-R-1,-s.h-1),...f(u+R+1,-R-2)))carve(...f(u-R,-R),...f(u+R,R));else return GAD.laser(s,a,b);add('spin',s,u,0,{len:(R+.5)*T,arms:d>.6?3:2,per:per(6.4,4.4)*(r()<.5?1:-1)})},
+    mines(s,a,b){let v=r()<.5?1:-1;for(let u=a+.4;u<=b;u+=s.h===1?2.4:1.75){add('mine',s,u,v*half(s)*.52,{r:T*.34,bob:T*.16,ph:r()});v=-v}},
+    flow(s,a,b){const dir=r();const f=dir<.4?[s.dx,s.dy]:dir<.65?[-s.dx,-s.dy]:[-s.dy*(r()<.5?1:-1),s.dx*(r()<.5?1:-1)];const across=Math.abs(f[0]*s.dx+f[1]*s.dy)<.5;if(across&&f[0]*-s.dy+f[1]*s.dx===0)f[0]=-s.dy;add('flow',s,(a+b)/2,0,{hw:(b-a+2)/2*T,hh:half(s)*T,fx:f[0]*(520+300*d),fy:f[1]*(520+300*d)});const sd=across?Math.sign(f[0]*-s.dy+f[1]*s.dx)||1:1;if(across)spikes(s,(a+b)/2,sd,Math.min(4,b-a));else{spikes(s,a+1,1,2);spikes(s,b-1,-1,2)}},
+    hole(s,a,b){const n=b-a>5&&d>.5?2:1;let v=r()<.5?1:-1;for(let i=0;i<n;i++){add('hole',s,a+(b-a)*(i+.5)/n,v*(s.h===1?.95:1.25),{r:T*.36,R:T*3.1,pull:1500+900*d});v=-v}},
+    warp(s,a,b){const m=Math.round((a+b)/2);for(let v=-s.h;v<=s.h;v++)for(const u of[m]){const p=[s.x+s.dx*u-s.dy*v,s.y+s.dy*u+s.dx*v];open.delete(key(p[0]+2048,p[1]+2048))}const va=s.h===1?0:pick([-1.2,1.2]),vb=s.h===1?0:-va,g={r:T*.62},A=add('gate',s,m-1.05,va,g),B=add('gate',s,m+1.05,vb,g);A.to=B;B.to=A;A.back=1;s.warp=[A,B];s.legs.push({x:A.x,y:A.y,warp:A})},
+    door(s,a,b,timed){const u=b+.6;let o=null;for(const sd of r()<.5?[1,-1]:[-1,1]){o=alcove(s,Math.round(a+1),sd,3);if(o)break}if(!o){const[x,y]=W(s,a,(r()<.5?1:-1)*(s.h-.1));o={x,y}}const dr=mkDoor(s,u);dr.timed=timed?7.5-2.2*d:0;add('sw',s,0,0,{x:o.x,y:o.y,door:dr});s.legs.push({x:o.x,y:o.y,sw:1},{x:W(s,u+1.2,0)[0],y:W(s,u+1.2,0)[1],pass:dr})},
+    lock(s,a,b){const u=b+.6,dr=mkDoor(s,u);dr.sides=ri(4,7);s.legs.push({x:W(s,u-1.6,0)[0],y:W(s,u-1.6,0)[1],lock:dr},{x:W(s,u+1.2,0)[0],y:W(s,u+1.2,0)[1],after:dr});if(b-a>4)spikes(s,a+1.2,r()<.5?1:-1,1.8)}};
+  GAD.timer=(s,a,b)=>GAD.door(s,a,b,1);
+  const mkDoor=(s,u)=>{const[x,y]=W(s,u,0),q={x,y,dir:s.dx+s.dy,hw:s.dx?T*.22:half(s)*T,hh:s.dx?half(s)*T:T*.22,open:0,want:0,t:0,shake:0};doors.push(q);return q};
+  let bag=[];const next=()=>{if(!bag.length){bag=sp.g.slice();for(let i=bag.length;i-->1;){const j=ri(0,i);[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};let puzzles=(sp.p||[]).slice(),every=Math.max(2,Math.floor(sp.n/(puzzles.length+1))),since=0,sinceCp=0;
+  segs.forEach((s,i)=>{s.legs=[];const a=s.ph+1.2,b=s.L-s.h-1.2-(i===sp.n-1?1:0);let g;
+    if(i>0&&puzzles.length&&++since>=every&&s.L>=9){g=puzzles.shift();since=0}else g=i===0?sp.g[0]:next();s.g=g;if(b-a>=1.5)GAD[g](s,a,b);
+    route.push(...s.legs,{x:(s.x+s.dx*s.L)*T,y:(s.y+s.dy*s.L)*T,joint:1});
+    if(++sinceCp>=(d<.4?3:4)&&i<sp.n-1){sinceCp=0;cps.push({x:(s.x+s.dx*s.L)*T,y:(s.y+s.dy*s.L)*T,on:0})}});
+  /* 3. three gems, off the beaten track */
+  const cand=segs.map((s,i)=>i).filter(i=>i>0);for(let i=cand.length;i-->1;){const j=ri(0,i);[cand[i],cand[j]]=[cand[j],cand[i]]}
+  for(const want of[1,0])for(const i of cand){if(gems.length>=3)break;const s=segs[i];if(s.gem)continue;if(want){if(/door|timer|warp|spin/.test(s.g))continue;const u=Math.round(s.L*.5),o=alcove(s,u,r()<.5?1:-1,3)||alcove(s,u,1,3)||alcove(s,u,-1,3);if(!o)continue;s.gem=1;for(let k=ents.length;k--;){const e=ents[k];if(e.k==='sp'&&Math.hypot(e.x-o.mouth[0]*T,e.y-o.mouth[1]*T)<e.len/2+T*1.7)ents.splice(k,1);else if(e.k==='press'&&Math.hypot(e.x-o.mouth[0]*T,e.y-o.mouth[1]*T)<T*2.4)ents.splice(k,1);else if(e.k==='beam'&&Math.abs((e.x-o.x)*s.dx+(e.y-o.y)*s.dy)<T*1.7)ents.splice(k,1)}gems.push({x:o.x,y:o.y,got:0})}else{const[x,y]=W(s,s.L,0);s.gem=1;if(cps.some(c=>c.x===x&&c.y===y))continue;gems.push({x:x+(r()<.5?1:-1)*T*.6,y:y+(r()<.5?1:-1)*T*.6,got:0})}}
+  if(gems.length<3)return null;
+  for(const g of gems)for(const e of ents)if(e.k==='saw'&&Math.hypot(e.x-g.x,e.y-g.y)<T*1.2)return null;
+  route.at(-1).exit=1;
+  const L={sp,open,isOpen,segs,ents,doors,route,cps,gems,exit,start:{x:0,y:0},water:!!sp.water,chase:sp.chase||0};fitTraps(L);clearSpots(L);if(!sealDoors(L))return null;outline(L);distances(L);strew(L,seed);return L;
+}
+/* Traps are placed first and side rooms are dug later, so a wall can vanish from under a trap. Once the digging is done every
+   trap is measured against the real walls: trimmed to the wall it stands on, shortened to the room in front of it, moved, or dropped. */
+const openAt=(L,x,y)=>L.isOpen(Math.round(x/T),Math.round(y/T));
+const reach=(L,x,y,ux,uy,max=720)=>{let d=2;while(d<max&&openAt(L,x+ux*d,y+uy*d))d+=2;return d}; // free way ahead
+const rooted=(L,e,a,sx,sy)=>{const x=e.x+e.dx*a,y=e.y+e.dy*a;return!openAt(L,x-sx*12,y-sy*12)&&openAt(L,x+sx*12,y+sy*12)}; // rock behind, air in front
+function spikeRun(L,e,lo,hi,rim){let best=null,from=null;for(let a=lo;a<=hi+3.9;a+=4){const q=Math.min(a,hi),ok=rooted(L,e,q,e.sx,e.sy)&&rooted(L,e,q-rim,e.sx,e.sy)&&rooted(L,e,q+rim,e.sx,e.sy);if(ok){if(from===null)from=q;if(!best||q-from>best[1]-best[0])best=[from,q]}else from=null}return best}
+function fitTraps(L){
+  const keep=[];for(const e of L.ents){
+    if(e.k==='sp'){
+      const run=spikeRun(L,e,-e.len/2,e.len/2,20);if(!run||run[1]-run[0]<36)continue;const m=(run[0]+run[1])/2;e.x+=e.dx*m;e.y+=e.dy*m;e.len=run[1]-run[0];
+      let room=1e9;for(const a of[-e.len/2+4,-e.len/4,0,e.len/4,e.len/2-4])room=Math.min(room,reach(L,e.x+e.dx*a,e.y+e.dy*a,e.sx,e.sy));e.h=Math.min(e.h,room-BR*2-12,e.len*2.1)
+    }else if(e.k==='beam'){const p=reach(L,e.x,e.y,e.nx,e.ny),q=reach(L,e.x,e.y,-e.nx,-e.ny);e.x+=e.nx*(p-q)/2;e.y+=e.ny*(p-q)/2;e.half=(p+q)/2}
+    else if(e.k==='press'){
+      const sx=-e.nx*e.side,sy=-e.ny*e.side,ok=s=>{for(let a=-e.w/2;a<=e.w/2+.1;a+=e.w/6)if(!rooted(L,e,s+a,sx,sy))return false;return!keep.some(o=>o.k==='press'&&Math.hypot(o.x-e.x-e.dx*s,o.y-e.y-e.dy*s)<e.w+20)};
+      let s=null;for(const d of[0,15,-15,30,-30,45,-45,60,-60,80,-80,100,-100])if(ok(d)){s=d;break}if(s===null)continue;e.x+=e.dx*s;e.y+=e.dy*s;let room=1e9;for(const a of[-e.w/2+3,0,e.w/2-3])room=Math.min(room,reach(L,e.x+e.dx*a,e.y+e.dy*a,sx,sy));e.full=room}
+    keep.push(e)}
+  L.ents=keep;
+}
+/* The inspector. Every maze is checked before anyone sees it:
+   1. the spots where the player has to be (start, checkpoints, keys, gems, warp exits, the way out) are never inside a trap's sweep
+   2. a shut door really shuts the way: it is stretched from rock to rock, and a flood from the start must not find a way round
+   3. the key of a door is always on the player's side of it
+   What can be repaired is repaired; a maze that cannot be is thrown away and the next one is grown. */
+const SAFE={start:58,cp:58,exit:52,key:34,gem:30,warp:42};
+const spotsOf=L=>[[L.start,SAFE.start],[L.exit,SAFE.exit],...L.cps.map(c=>[c,SAFE.cp]),...L.ents.filter(e=>e.k==='sw').map(e=>[e,SAFE.key]),...L.gems.map(g=>[g,SAFE.gem]),...L.ents.filter(e=>e.k==='gate').map(e=>[e,SAFE.warp])];
+function reaches(e,x,y,r){if(e.k==='sw'||e.k==='gate'||e.k==='flow'||Math.hypot(e.x-x,e.y-y)>1400)return false;const per=e.k==='mine'?TAU2/1.6:Math.abs(e.per||1);for(let i=0;i<72;i++)if(dread(e,x,y,per*i/72)<r)return true;return false} // over a whole cycle
+function clearSpots(L){const spots=spotsOf(L);L.ents=L.ents.filter(e=>!spots.some(([p,r])=>reaches(e,p.x,p.y,r)))}
+function flood(L,door){ // walk a 10px grid from the start with this one door shut
+  const S=10,r=BR*.8,[x0,y0,x1,y1]=L.box,nx=Math.ceil((x1-x0)/S)+1,ny=Math.ceil((y1-y0)/S)+1,seen=new Uint8Array(nx*ny),q=new Int32Array(nx*ny),gates=L.ents.filter(e=>e.k==='gate');let n=0;
+  const air=(x,y)=>openAt(L,x,y),push=(i,j)=>{if(i<0||j<0||i>=nx||j>=ny||seen[j*nx+i])return;const x=x0+i*S,y=y0+j*S;
+    if(!air(x-r,y)||!air(x+r,y)||!air(x,y-r)||!air(x,y+r)||!air(x-r*.7,y-r*.7)||!air(x+r*.7,y+r*.7)||!air(x-r*.7,y+r*.7)||!air(x+r*.7,y-r*.7)||Math.abs(x-door.x)<door.hw+r&&Math.abs(y-door.y)<door.hh+r)return;seen[j*nx+i]=1;q[n++]=j*nx+i};
+  const at=p=>push(Math.round((p.x-x0)/S),Math.round((p.y-y0)/S));at(L.start);
+  for(let k=0;k<n;k++){const i=q[k]%nx,j=q[k]/nx|0,x=x0+i*S,y=y0+j*S;push(i+1,j);push(i-1,j);push(i,j+1);push(i,j-1);for(const g of gates)if(Math.hypot(x-g.x,y-g.y)<g.r*.5)at(g.to)}
+  return p=>{const i=Math.round((p.x-x0)/S),j=Math.round((p.y-y0)/S);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(seen[(j+b)*nx+i+a])return true;return false}}
+function stretchDoor(L,d,upright,shift){ // from rock to rock, across the whole width of the door
+  let x=d.x0+(upright?shift:0),y=d.y0+(upright?0:shift),lo=0,hi=0;const ux=upright?0:1,uy=upright?1:0;
+  for(const o of[-12,0,12]){const px=x+(upright?o:0),py=y+(upright?0:o);if(!openAt(L,px,py))continue;lo=Math.max(lo,reach(L,px,py,-ux,-uy,900));hi=Math.max(hi,reach(L,px,py,ux,uy,900))}
+  const m=(hi-lo)/2,half=(hi+lo)/2+4;d.x=x+ux*m;d.y=y+uy*m;if(upright){d.hw=T*.22;d.hh=half}else{d.hh=T*.22;d.hw=half}}
+function sealDoors(L){
+  L.box=boundsOf(L);
+  for(const d of L.doors){const upright=d.hh>d.hw,key=L.ents.find(e=>e.k==='sw'&&e.door===d),fit=[];d.x0=d.x;d.y0=d.y;
+    /* a door that would sit in the mouth of the next turn is slid back into the straight, where the way is narrow */
+    for(const off of[0,-30,-60,-90,-120,-150,-180,-210,-240,30,60]){stretchDoor(L,d,upright,off*d.dir);const len=Math.max(d.hw,d.hh)*2;if(len<=T*5.3)fit.push({off,len:Math.round(len/T),x:d.x,y:d.y,hw:d.hw,hh:d.hh})}
+    fit.sort((a,b)=>a.len-b.len||Math.abs(a.off)-Math.abs(b.off));let ok=false;
+    for(const q of fit){d.x=q.x;d.y=q.y;d.hw=q.hw;d.hh=q.hh;
+      if(spotsOf(L).some(([p])=>Math.abs(p.x-d.x)<d.hw+BR+6&&Math.abs(p.y-d.y)<d.hh+BR+6))continue;
+      const seen=flood(L,d);if(seen(L.exit)||key&&!seen(key))continue;
+      for(const p of L.route)if(p.lock===d||p.pass===d||p.after===d){if(upright)p.x+=q.off*d.dir;else p.y+=q.off*d.dir} // the pilot's marks move with it
+      ok=true;break}
+    if(!ok)return false}
+  return true}
+const boundsOf=L=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k of L.open){const x=Math.floor(k/4096)-2048,y=k%4096-2048;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return[(x0-.5)*T,(y0-.5)*T,(x1+.5)*T,(y1+.5)*T]};
+/* coins along the way, with a random stream of their own so the maze itself never changes */
+function strew(L,seed){const r=rngOf(seed^0x51ed);L.coins=[];L.segs.forEach((s,i)=>{const k=r()*3|0,A=s.h===1?.42:1.15,p=r()*6,w=.55+r()*.5;for(let u=i?s.ph+.4:1.8;u<=s.L-s.h-.2;u+=.82){const v=k===0?0:k===1?Math.sin(u*w*1.5+p)*A:(Math.floor(u/2.6+p)%2?1:-1)*A*.8,x=(s.x+s.dx*u-s.dy*v)*T,y=(s.y+s.dy*u+s.dx*v)*T;
+    if(solid(L,x,y,19,1))continue;if(L.ents.some(e=>(e.k==='sp'&&!e.per||e.k==='hole')&&dread(e,x,y,0)<(e.k==='hole'?46:20)||(e.k==='gate'||e.k==='sw'||e.k==='mine'||e.k==='spin')&&Math.hypot(e.x-x,e.y-y)<64)||L.doors.some(d=>Math.abs(d.x-x)<d.hw+22&&Math.abs(d.y-y)<d.hh)||L.gems.some(g=>Math.hypot(g.x-x,g.y-y)<44))continue;L.coins.push({x,y,x0:x,y0:y,got:0,i:L.coins.length})}})}
+/* wall outline: loops for drawing, straight edges for the soft ball to lean on */
+function outline(L){
+  const out=new Map(),add=(x,y,X,Y)=>{const k=key(x+2048,y+2048);(out.get(k)||out.set(k,[]).get(k)).push([x,y,X,Y])};let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const k of L.open){const x=Math.floor(k/4096)-2048,y=k%4096-2048;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);if(!L.isOpen(x,y-1))add(x,y,x+1,y);if(!L.isOpen(x+1,y))add(x+1,y,x+1,y+1);if(!L.isOpen(x,y+1))add(x+1,y+1,x,y+1);if(!L.isOpen(x-1,y))add(x,y+1,x,y)}
+  L.box=[(x0-.5)*T,(y0-.5)*T,(x1+.5)*T,(y1+.5)*T];L.loops=[];L.edges=[];
+  while(out.size){const[k0,a]=out.entries().next().value;let e=a.pop();if(!a.length)out.delete(k0);const pts=[[e[0],e[1]]],sx=e[0],sy=e[1];let g=0;while((e[2]!==sx||e[3]!==sy)&&g++<9999){pts.push([e[2],e[3]]);const k=key(e[2]+2048,e[3]+2048),q=out.get(k);if(!q)break;const ux=e[2]-e[0],uy=e[3]-e[1];let i=q.findIndex(z=>ux*(z[3]-z[1])-uy*(z[2]-z[0])>0);if(i<0)i=0;e=q.splice(i,1)[0];if(!q.length)out.delete(k)}
+    const n=pts.length,c=pts.filter((p,i)=>{const a=pts[(i+n-1)%n],b=pts[(i+1)%n];return(p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0])!==0}).map(p=>[(p[0]-.5)*T,(p[1]-.5)*T]);L.loops.push(c);
+    const m=c.length,tip=i=>{const a=c[(i+m-1)%m],p=c[i%m],b=c[(i+1)%m];return(p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0])<0};
+    for(let i=0;i<m;i++){const a=c[i],b=c[(i+1)%m],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;L.edges.push({ax:a[0],ay:a[1],ux,uy,nx:-uy,ny:ux,l,ta:tip(i),tb:tip((i+1)%m)})}}
+}
+function distances(L){ // walking distance from the start, for the progress bar and the flood that chases you
+  const D=L.dist=new Map(),q=[key(2048,2048)],W=new Map();for(const e of L.ents)if(e.k==='gate')W.set(key(Math.round(e.x/T)+2048,Math.round(e.y/T)+2048),e.to);D.set(q[0],0);let far=0;
+  for(let i=0;i<q.length;i++){const k=q[i],d=D.get(k);far=Math.max(far,d);const go=n=>{if(L.open.has(n)&&!D.has(n)){D.set(n,d+1);q.push(n)}};go(k+1);go(k-1);go(k+4096);go(k-4096);const w=W.get(k);if(w)go(key(Math.round(w.x/T)+2048,Math.round(w.y/T)+2048))}
+  L.total=D.get(key(Math.round(L.exit.x/T)+2048,Math.round(L.exit.y/T)+2048))||far}
+const distAt=(L,x,y)=>L.dist.get(key(Math.round(x/T)+2048,Math.round(y/T)+2048));
+
+/* ---------- where each trap is at world time t ---------- */
+const frac=x=>x-Math.floor(x),smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const popOut=(e,t)=>{if(!e.per)return 1;const q=frac(t/e.per+e.ph);return q<.42?0:q<.52?.12:q<.58?.12+.88*smooth((q-.52)/.06):q<.84?1:1-smooth((q-.84)/.12)}; // rest, warn, shoot out, stay, draw back
+const pressOut=(e,t)=>{const q=frac(t/e.per+e.ph);return q<.45?.1:q<.55?.1+.05*Math.sin((q-.45)*180)+.05:q<.61?.15+.85*smooth((q-.55)/.06)**2:q<.72?1:1-.9*smooth((q-.72)/.28)};
+const beamOn=(e,t)=>{const q=frac(t/e.per+e.ph);return q<.44?0:q<.56?-(q-.44)/.12:q<.97?1:0}; // negative = charging
+const sawAt=(e,t)=>{const q=(t/e.per+e.ph)*TAU2;return e.orb?[e.x+Math.cos(q)*e.orb,e.y+Math.sin(q)*e.orb]:[e.x+e.ax*Math.sin(q),e.y+e.ay*Math.sin(q)]};
+const mineAt=(e,t)=>[e.x+e.nx*Math.sin(t*1.6+e.ph*9)*e.bob,e.y+e.ny*Math.sin(t*1.6+e.ph*9)*e.bob];
+const boxD=(px,py,x0,y0,x1,y1)=>Math.hypot(Math.max(x0-px,0,px-x1),Math.max(y0-py,0,py-y1));
+const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,u=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-ax-dx*u,py-ay-dy*u)};
+/* distance from a point to the deadly part of trap e (big when it is asleep) */
+function dread(e,x,y,t){if(e.off)return 1e9;switch(e.k){
+  case'sp':{const h=popOut(e,t)*e.h-6;if(h<8)return 1e9;const l=e.len/2-7,a=(x-e.x)*e.dx+(y-e.y)*e.dy,b=(x-e.x)*e.sx+(y-e.y)*e.sy;return Math.hypot(Math.max(0,Math.abs(a)-l),Math.max(0,b-h,-b-20))}
+  case'saw':{const[p,q]=sawAt(e,t);return Math.max(0,Math.hypot(x-p,y-q)-e.r+4)}
+  case'mine':{const[p,q]=mineAt(e,t);return Math.max(0,Math.hypot(x-p,y-q)-e.r+3)}
+  case'hole':return Math.max(0,Math.hypot(x-e.x,y-e.y)-e.r+4);
+  case'press':{const o=pressOut(e,t)*e.full;const a=(x-e.x)*e.dx+(y-e.y)*e.dy,b=((x-e.x)*e.nx+(y-e.y)*e.ny)*-e.side;return Math.hypot(Math.max(0,Math.abs(a)-e.w/2+3),Math.max(0,b-o+3))}
+  case'beam':return beamOn(e,t)>0?Math.max(0,segD(x,y,e.x-e.nx*e.half,e.y-e.ny*e.half,e.x+e.nx*e.half,e.y+e.ny*e.half)-3):1e9;
+  case'spin':{let m=Math.hypot(x-e.x,y-e.y)-16;for(let i=0;i<e.arms;i++){const q=t/e.per*TAU2+i*TAU2/e.arms;m=Math.min(m,segD(x,y,e.x,e.y,e.x+Math.cos(q)*e.len,e.y+Math.sin(q)*e.len)-4)}return Math.max(0,m)}}
+  return 1e9}
+const still=e=>e.k==='sp'&&!e.per||e.k==='hole';
+function deadly(L,x,y,t,r,front){for(const e of L.ents){if(Math.abs(e.x-x)>420||Math.abs(e.y-y)>420)continue;if(dread(e,x,y,t)<r)return e}if(front>0){const d=distAt(L,x,y);if(d!==undefined&&d<front)return{k:'flood'}}return null}
+/* push a circle out of the walls and closed doors; returns the contact normal */
+const HIT={x:0,y:0,nx:0,ny:0,door:null};
+function solid(L,x,y,r,bare){
+  const tx=Math.round(x/T),ty=Math.round(y/T);let best=r,hit=null;const test=(x0,y0,x1,y1,door)=>{const qx=Math.max(x0,Math.min(x1,x)),qy=Math.max(y0,Math.min(y1,y));let dx=x-qx,dy=y-qy,d=Math.hypot(dx,dy);if(d<best){if(d<1e-6){const a=[x-x0,x1-x,y-y0,y1-y],i=a.indexOf(Math.min(...a));dx=i===0?-1:i===1?1:0;dy=i===2?-1:i===3?1:0;d=-a[i];hit=HIT;HIT.nx=dx;HIT.ny=dy;HIT.x=x+dx*(r-d);HIT.y=y+dy*(r-d);HIT.door=door;best=d;return}best=d;hit=HIT;HIT.nx=dx/d;HIT.ny=dy/d;HIT.x=qx+dx/d*r;HIT.y=qy+dy/d*r;HIT.door=door}};
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(!L.isOpen(tx+i,ty+j))test((tx+i-.5)*T,(ty+j-.5)*T,(tx+i+.5)*T,(ty+j+.5)*T,null);
+  if(!bare)for(const d of L.doors)if(d.open<.75&&Math.abs(d.x-x)<d.hw+90&&Math.abs(d.y-y)<d.hh+90)test(d.x-d.hw,d.y-d.hh,d.x+d.hw,d.y+d.hh,d);
+  return hit}
+
+/* ---------- chapters and levels ---------- */
+const CH=['ทางหนาม','โรงเลื่อย','ใต้น้ำ','ห้องแสง','มิติบิด','แกนกลาง'];
+const PALS=[
+ [['#1d1436','#f6efff','#ffd23f','#ff5468'],['#262b63','#eceeff','#ffb52e','#ff5c6c'],['#14342b','#e4fff4','#ffd86b','#ff5a5f']],
+ [['#ffd23f','#2b1d00','#2a2af0','#d3175a'],['#33231a','#ffeeda','#ffc03d','#ff5436'],['#ff9a62','#2e0d05','#5b1bd1','#c40f3c']],
+ [['#0b5a70','#e2f8ff','#ffd54d','#ff6b6b'],['#063a52','#d9f6ff','#ffa45c','#ff5c8a'],['#bfe4f4','#0e2f42','#1766d6','#d61a4c']],
+ [['#101018','#f2f2f7','#5cf0c4','#ff2e63'],['#d9cdfa','#24104f','#2a2af0','#e0125c'],['#1b0f3b','#efe8ff','#ffe45c','#ff3d7f']],
+ [['#08040d','#d9ccf5','#ff9d5c','#ff4d8d'],['#4b1670','#f8e8ff','#5cf0c4','#ff6a6a'],['#f6bfd0','#4a0f2e','#4b1fd1','#d3114a']],
+ [['#2a0a12','#ffe9e2','#ffcb3d','#ff4a26'],['#0f0c0b','#ffe9e2','#ff9a50','#ff2e4d'],['#3b0d5a','#ffe8ff','#b9ff2e','#ff4d6d']]];
+const GADS=[
+ [['spikes'],['spikes','pops'],['spikes','spikes','pops'],['spikes','pops'],['spikes','pops','pops'],['spikes','pops']],
+ [['saw','spikes'],['saw','rail'],['press','saw'],['rail','press','spikes'],['orbit','saw','press'],['orbit','rail','press','saw']],
+ [['flow','spikes'],['mines','flow'],['mines','spikes','flow'],['flow','mines','saw'],['mines','flow','pops'],['mines','flow','orbit','pops']],
+ [['laser','spikes'],['laser','pops'],['spin','laser'],['laser','spin','spikes'],['spin','laser','saw'],['spin','laser','pops','press']],
+ [['hole','spikes'],['warp','hole'],['hole','laser','warp'],['warp','rail','hole'],['hole','spin','warp','mines'],['hole','warp','laser','orbit']],
+ [['saw','laser','spikes'],['spikes','pops','saw'],['press','spin','hole','mines'],['rail','laser','warp','pops'],['orbit','spin','press','hole','laser'],['saw','pops','laser','warp','rail','press']]];
+const PUZ=[[[],[],['door'],['door'],['lock'],['door','lock']],[['door'],['timer'],['door'],['timer'],['lock','timer'],['door','timer','lock']],[[],['door'],['door'],['lock'],['timer'],['door','lock']],[['door'],['lock'],['door'],['timer','lock'],['door','timer'],['lock','door','timer']],[['lock'],['door'],['timer'],['lock','door'],['door','lock'],['timer','lock','door']],[['door','lock'],[],['timer','lock','door'],['door'],['lock','door','timer'],['lock','door']]];
+const NAMES=[['ก้าวแรก','หนามโผล่','ลูกกุญแจ','บันไดหนาม','ห้าเหลี่ยม','ป่าหนาม'],['ใบแรก','ทางราง','เครื่องบด','สายพาน','วงเลื่อย','โรงงานใหญ่'],['ลงน้ำ','ทุ่นระเบิด','น้ำวน','แนวปะการัง','ร่องลึก','ก้นสมุทร'],['ลำแสง','สัญญาณไฟ','ประภาคาร','เขาวงกตแสง','ดิสโก้','ตาแมงมุม'],['แรงดูด','ประตูวาร์ป','รอยแยก','สองโลก','วงโคจร','ขอบจักรวาล'],['ใกล้แกน','น้ำท่วมไล่','ห้องเครื่อง','หนีสุดชีวิต','ใจกลาง','ทางออกสุดท้าย']];
+const HOWS=['หลบหนาม ไปให้ถึงประตู','จับจังหวะใบเลื่อยกับเครื่องบด','กระแสน้ำจะพัดคุณไป','ผ่านตอนลำแสงดับ','อย่าให้หลุมดำดูด','รวมทุกอย่างไว้ที่นี่'];
+const SEED=[1,2,3,4,5,6,101,102,103,104,1105,106,201,202,203,204,205,1206,301,302,303,2304,2305,2306,401,402,403,404,405,406,501,502,503,504,505,1506]; // every one finished by the pilot without a death
+const specOf=(c,i,seed)=>({ch:c,i,seed,n:Math.round(9+i*1.5+c*.9),d:Math.min(1,.05+c*.11+i*.075),g:GADS[c][i],p:PUZ[c][i],water:c===2,chase:c===5&&i%2?1.9+.12*i:0});
+const LV=[];for(let c=0;c<6;c++)for(let i=0;i<6;i++)LV.push({id:`c${c}l${i}`,ch:c,name:NAMES[c][i],how:c===5&&i%2?'น้ำสีแดงไล่หลังมา ห้ามหยุดนาน':PUZ[c][i].includes('lock')&&i===4&&c===0?'เด้งผนังให้จำนวนด้านตรงกับประตู':HOWS[c],c:PALS[c][i%3],spec:specOf(c,i,(SEED[c*6+i]??c*100+i+1))});
+const mazeOf=l=>l.maze||(l.maze=growLevel(l.spec));
+/* endless: the deeper, the longer and meaner, mixing traps from every chapter reached */
+const deepSpec=(n,seed)=>{const r=rngOf(seed),pool=['spikes','pops','saw','rail','press','laser','mines','hole','warp','orbit','spin'].slice(0,Math.min(11,3+n)),g=[];while(g.length<Math.min(5,2+n/2|0)){const q=pool[r()*pool.length|0];if(!g.includes(q))g.push(q)}const P=['door','lock','timer'];return{seed,ch:0,n:Math.min(20,6+n),d:Math.min(1,.1+n*.07),g,p:n>1?[P[r()*3|0]]:[],water:false,chase:n>3&&n%4===0?2:0}};

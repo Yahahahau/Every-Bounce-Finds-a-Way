@@ -1,0 +1,115 @@
+/* Blue: a small round friend drawn by the maker of the game. He hides inside the rock and hops out to help.
+   He lives on a real pixel grid and moves in whole pixels at 12 poses a second; nothing in between is ever smoothed.
+   All he can do to the maze is switch a trap off (e.off) and lean on a timed door. */
+const Blue=(()=>{
+const GW=48,GH=46,CX=24,BY=43,PX=2.5,FPS=12; // grid, his middle, the row he stands on, world units per pixel
+const C={b:'#3a5fff',k:'#000000',w:'#ffffff',y:'#ffd23f',r:'#ff5468',c:'#7fd8ff',e:'#6b5a86',E:'#9a86b8'};
+const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;const g=cv.getContext('2d');let G=[];
+const set=(x,y,c)=>{x+=CX;y=BY-y;if(x>=0&&x<GW&&y>=0&&y<GH)G[y*GW+x]=c},box=(x0,y0,x1,y1,c)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)set(x,y,c)};
+const art=(x,y,rows,m=1)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.')set(x+i*m,y+rows.length-1-j,c)}));
+
+/* ---- one pose. y counts up from the ground; dy lifts him, sq squashes (1) or stretches (-1), lean tips the body, u walks him sideways ---- */
+const POSE={dy:0,sq:0,lean:0,eye:'o',lx:0,ly:0,L:'rest',R:'rest',prop:'',leg:0,u:0};
+const HAND={rest:[12,6],out:[13,11],up:[12,17],hi:[11,23],face:[13,15],push:[8,24]},FIST=['.bbb.','bbbbb','bbbbb','bbbbb','.bbb.']; // a hand is a loose ball, never joined to the body
+const EYE={o:['.kk.','kkkk','kkkk','.kk.'],O:['....','.kk.','.kk.','....'],'^':['....','.kk.','k..k','....'],'-':['....','....','kkkk','....'],x:['k...','.kk.','.kk.','k...'],X:['...k','.kk.','.kk.','...k']};
+function render(f,fx){
+  G=[];const o=f.dy<0?Math.round(f.dy*1.4):f.dy,s=f.sq,ln=f.lean,rx=9+(s>0?.9:s<0?-.6:0),ry=9-(s>0?.9:s<0?-.9:0),cy=12.5+o-(s>0?2:s<0?-1:0);
+  const a=f.leg>0?1:0,b=f.leg<0?1:0;box(-5,o+a,-4,8+o,'b');box(3,o+b,4,8+o,'b');
+  for(let y=-10;y<=10;y++)for(let x=-10;x<=9;x++){const Y=cy+y+(cy%1?.5:0),dx=(x+.5)/rx,dy=(Y-cy)/ry;if(dx*dx+dy*dy<=1.01)set(x+ln,Math.round(Y),'b')}
+  const ey=Math.round(cy+.5)+f.ly;art(-6+ln+f.lx,ey,EYE[f.eye]);art(2+ln+f.lx,ey,EYE[f.eye==='x'?'X':f.eye]);
+  const hand=(k,m)=>{if(k==='gone')return;const[hx,hy]=HAND[k];art((m>0?hx-2:-hx-3)+(hy>7?ln:0),hy-2+o-(s>0?1:0),FIST)};hand(f.L,-1);hand(f.R,1);
+  if(f.prop==='spike')art(-5,24+o,['....r....','...rrr...','...rrr...','..rrrrr..','.rrrrrrr.','rrrrrrrrr']);
+  for(const p of fx){if(p.a)art(Math.round(p.x),Math.round(p.y),p.a);else set(Math.round(p.x),Math.round(p.y),p.c)}
+  g.clearRect(0,0,GW,GH);for(let i=0;i<GW*GH;i++)if(G[i]){g.fillStyle=C[G[i]];g.fillRect(i%GW,i/GW|0,1,1)}
+}
+
+/* ---- where he may come out: flat rock, room to stand, out of every trap's sweep ---- */
+function spots(L,x,y,far,floor){const S=[];for(const e of L.edges){if(floor&&e.ny>-.5||e.l<150)continue;for(let a=70;a<=e.l-70;a+=20){const X=e.ax+e.ux*a,Y=e.ay+e.uy*a,d=Math.hypot(X-x,Y-y);if(d<far)S.push({x:X,y:Y,nx:e.nx,ny:e.ny,d})}}return S}
+function free(L,s,soft){const x=s.x+s.nx*28,y=s.y+s.ny*28;if(!openAt(L,s.x+s.nx*100,s.y+s.ny*100))return false;
+  if(L.doors.some(d=>Math.abs(d.x-x)<d.hw+48&&Math.abs(d.y-y)<d.hh+48)||Math.hypot(x-L.exit.x,y-L.exit.y)<110||L.gems.some(q=>Math.hypot(q.x-x,q.y-y)<70)||L.cps.some(q=>Math.hypot(q.x-x,q.y-y)<74))return false;
+  return!L.ents.some(e=>(e.k==='gate'||e.k==='sw')&&Math.hypot(e.x-x,e.y-y)<100)&&(soft||!L.ents.some(e=>reaches(e,x,y,56)))}
+const best=(L,x,y,far,floor,want=0,soft)=>{const S=spots(L,x,y,far,floor).sort((a,b)=>Math.abs(a.d-want)-Math.abs(b.d-want));for(const s of S)if(free(L,s,soft))return s;return null};
+
+/* ---- his jobs, by level ---- */
+const JOB={0:'hi',3:'dig',7:'door',9:'dance',12:'hi',15:'sleep',19:'dig',22:'door',24:'sleep',27:'dance',30:'dig',35:'cheer'};
+const KINDS=['hi','sleep','dance','dig'];
+let L=null,on=false,A=null,cur=null,Q=[],script=null,F={...POSE},fx=[],acc=0,spot=null,env=null,beat=0,tools=[],bonk=0,gift=0,seenBall=null,job='',live=false;
+
+const near=r=>spot&&env.ball&&Math.hypot(env.ball.x-spot.x,env.ball.y-spot.y)<r;
+const loc=(X,Y)=>{const a=X-spot.x,b=Y-spot.y;return[(-a*spot.ny+b*spot.nx)/PX,(a*spot.nx+b*spot.ny)/PX]}; // world -> his own pixels (right, up)
+const out=(u,v)=>[spot.x+(-spot.ny*u+spot.nx*v)*PX,spot.y+(spot.nx*u+spot.ny*v)*PX];
+function look(p){const b=env.ball;if(!b)return p;const[u,v]=loc(b.x,b.y);p.lx=u<-9?-1:u>9?1:0;p.ly=v>24?1:v<4?-1:0;return p}
+const pose=(o={})=>look({...POSE,...o});
+const dirt=(n,p=1)=>{for(let i=0;i<n;i++)fx.push({x:(Math.random()*16-8)|0,y:1,vx:(Math.random()*4-2)*p,vy:1.5+Math.random()*2.4*p,g:.7,t:9,c:Math.random()<.5?'e':'E'})};
+const stars=()=>{for(let i=0;i<3;i++)fx.push({a:['.y.','yyy','.y.'],o:i/3,t:16})};
+const icon=(a,t=9)=>fx.push({a,x:-1,y:24,vx:0,vy:0,g:0,t});
+const BANG=['ww','ww','ww','..','ww'],HEART=['r.r','rrr','.r.'],NOTE=['.ww','.w.','ww.','ww.'],ZED=['www','..w','.w.','www'];
+
+function*rise(){env.snd('dig');dirt(5,.7);yield pose({dy:-18});yield pose({dy:-15});dirt(6);yield pose({dy:-15,lx:1});for(const[d,s]of[[-9,-1],[-2,-1],[3,-1],[1,0],[0,1],[0,1],[0,0]])yield pose({dy:d,sq:s,L:d>0?'up':'rest',R:d>0?'up':'rest'})}
+function*dive(){yield pose({sq:1,L:'up',R:'up'});yield pose({dy:2,sq:-1,L:'up',R:'up'});env.snd('dig');dirt(7);for(const d of[-5,-11,-16,-20])yield pose({dy:d,L:'up',R:'up'})}
+function*wait(n){for(let i=0;i<n;i++){const k=(i%31)<2?'-':'o';yield pose({eye:k,sq:(i>>3)%4===3?1:0})}}
+function*stroll(){for(const m of[1,-1]){for(let i=1;i<=16;i++)yield pose({u:m>0?i>8?16-i:i:-(i>8?16-i:i),leg:i%2?1:-1,dy:i%2?1:0,lx:i>8?-m:m})}yield pose()}
+function*wave(n=3){env.snd('hey');for(let i=0;i<n*4;i++)yield pose({eye:'^',mouth:1,R:i%4<2?'hi':'up',lean:i%4<2?1:0})}
+function*joy(n=3){env.snd('hey');for(let i=0;i<n;i++){yield pose({sq:1,eye:'^'});for(const d of[2,4,4,2])yield pose({dy:d,sq:-1,eye:'^',mouth:1,L:'hi',R:'hi'});yield pose({sq:1,eye:'^',mouth:1,L:'out',R:'out'})}}
+const LIFE={
+  *hi(){while(1){yield*wave(3);yield*wait(26+Math.random()*30|0);yield pose({L:'out',eye:'^'});yield pose({L:'out',R:'out',eye:'^'});yield*wait(12);yield*stroll()}},
+  *dance(){let s=1,k=0,q=9;while(1){if(beat){beat=0;s=-s;k=0;q=0;if(Math.random()<.4)fx.push({a:NOTE,x:s*10-1,y:21,vx:s*.5,vy:1,g:0,t:10})}
+      if(q++>14)yield pose({sq:(k>>3)%2});else yield pose({eye:'^',mouth:k<2?1:0,lean:k<4?s:0,sq:k<1?1:0,dy:k===1?1:0,L:s<0?(k<3?'hi':'up'):'out',R:s>0?(k<3?'hi':'up'):'out'});k++}},
+  *sleep(){let i=0;while(1){if(near(150)&&Math.hypot(env.ball.vx,env.ball.vy)>140&&i>10)break;if(i%14===0)fx.push({a:ZED,x:7,y:20,vx:.35,vy:.6,g:0,t:15});yield pose({eye:'-',sq:(i++>>3)%2,lx:0})}
+    env.snd('oh');icon(BANG);for(const d of[4,5,3,0])yield pose({dy:d,eye:'O',mouth:1,L:'hi',R:'hi'});yield pose({eye:'O',sq:1});give(3);yield*wait(10);yield*LIFE.hi()},
+  *cheer(){while(1){yield*joy(3);yield*wait(10);yield*wave(2);yield*wait(16)}},
+  *door(){const d=A.d;let left=0;while(1){if(!d.want){left=0;yield*wait(3);continue}
+      if(!left){left=72;env.snd('hey');icon(BANG,6)}
+      if(left>1){left--;d.t=Math.max(d.t,d.timed*.6);if(left%9===0)fx.push({x:left%2?10:-11,y:19,vx:left%2?1:-1,vy:1,g:.4,t:7,c:'c'});yield pose({eye:left<26?'x':'o',L:'push',R:'push',sq:left%4<2?1:0,lean:left<26&&left%2?1:0,mouth:left<26?1:0})} // he holds it up for six seconds
+      else{yield pose({eye:'-',sq:1,mouth:1,L:'out',R:'out'});yield pose({eye:'-',sq:0,mouth:0})}}}};
+/* taking a trap away: spikes are pulled out by hand from below, everything else meets his flying fist */
+function*pull(e){env.snd('dig');for(let i=0;i<6;i++){dirt(4);e.off=[.1,.05,.35,.3,.65,.6][i];yield pose({dy:-19})}
+  e.off=1;env.boom(e.x+e.sx*18,e.y+e.sy*18);for(const[d,s]of[[-10,-1],[-1,-1],[4,-1],[2,0],[0,1]])yield pose({dy:d,sq:s,L:'push',R:'push',prop:'spike',eye:'^',mouth:1});
+  env.snd('hey');for(let i=0;i<14;i++)yield pose({L:'push',R:'push',prop:'spike',eye:'^',mouth:i%6<3?1:0,dy:i%6===1?1:0})}
+function*smash(e){const m=loc(...trapAt(e))[0]<0?-1:1,h=k=>m>0?{R:k}:{L:k};for(let i=0;i<3;i++)yield pose(h('out'));for(let i=0;i<5;i++)yield pose({...h('hi'),lean:-m,sq:1,dy:i%2?1:0}); // wind up
+  const q={e,a:out(11*m,14),i:0,n:6};tools.push(q);env.snd('throw');while(q.i<q.n*2)yield pose({...h('gone'),lean:q.i<q.n?m:0,eye:'o'});yield pose({...h('out'),lean:m,sq:1});yield*joy(2)}
+
+const give=n=>{if(gift||!live)return;gift=1;const[a,b]=out(0,28);env.coin(n,a,b)};
+const twins=e=>L.ents.filter(o=>o===e||o.k===e.k&&e.orb&&o.orb&&Math.hypot(o.x-e.x,o.y-e.y)<3);
+const trapAt=e=>e.k==='saw'?sawAt(e,env.t):e.k==='mine'?mineAt(e,env.t):e.k==='press'?[e.x-e.nx*e.side*30,e.y-e.ny*e.side*30]:[e.x,e.y];
+function show(s,sc){spot=s;script=sc;fx=[];acc=1;cur=null}
+function*life(){yield*rise();if(job==='dig'){yield*joy(1);yield*wait(14);yield*LIFE.hi()}else yield*LIFE[job]()}
+function*ambient(){yield*life()}
+function*helping(e){if(e.k==='sp')yield*pull(e);else{yield*rise();yield*smash(e)}yield*wait(8);yield*dive()}
+function*bonked(){env.snd('bonk');const o=script0;stars();give(5);for(const s of[1,1,1,0,1,0])yield pose({eye:'x',sq:s,L:'out',R:'out',mouth:1});for(let i=0;i<8;i++)yield pose({eye:'x',lean:i%4<2?1:-1,mouth:1});fx.push({a:HEART,x:8,y:21,vx:0,vy:.6,g:0,t:10});for(let i=0;i<8;i++)yield pose({eye:'^'});script0=null;yield*o||LIFE.hi()}
+function*sad(){const o=script0;icon(BANG,7);for(let i=0;i<9;i++)yield pose({eye:'O',mouth:1,L:'face',R:'face',lean:i%2});script0=null;yield*o||LIFE.hi()}
+let script0=null;
+
+function begin(maze,opt){ // called at the start of every run
+  L=maze;live=opt.live;on=false;spot=null;script=null;script0=null;Q=[];fx=[];tools=[];gift=0;bonk=0;A=null;job='';if(!L)return;for(const e of L.ents){e.off=0;e.deaths=0}if(!live)return;
+  job=opt.lv>=0?JOB[opt.lv]||'':opt.deep>0&&opt.deep%2===0?KINDS[(opt.deep/2-1)%4]:'';if(!job)return;
+  A=L.pal&&L.pal.job===job?L.pal:plan(job);L.pal=A;if(!A)job=''}
+function plan(j){ // one place per maze, always the same one
+  const mid=L.segs[Math.floor(L.segs.length/2)],m=[(mid.x+mid.dx*mid.L/2)*T,(mid.y+mid.dy*mid.L/2)*T];
+  if(j==='hi'){const s=best(L,0,0,900,true,200)||best(L,0,0,900,false,200);return s&&{job:j,s}}
+  if(j==='cheer'){const s=best(L,L.exit.x,L.exit.y,700,true,150)||best(L,L.exit.x,L.exit.y,900,false,150);return s&&{job:j,s}}
+  if(j==='door'){const d=L.doors.find(d=>d.timed);if(!d)return null;const s=best(L,d.x,d.y,420,true,120)||best(L,d.x,d.y,520,false,120);return s&&{job:j,s,d}}
+  if(j==='dig'){const c=L.ents.filter(e=>e.k==='sp'&&e.len>=76&&Math.hypot(e.x,e.y)>500).sort((a,b)=>Math.hypot(a.x-m[0],a.y-m[1])-Math.hypot(b.x-m[0],b.y-m[1])),e=c.find(e=>e.sy<-.5)||c[0];return e?{job:j,s:{x:e.x,y:e.y,nx:e.sx,ny:e.sy},e}:null}
+  const s=best(L,...m,2600,true)||best(L,...m,2600,false);return s&&{job:j,s}}
+
+/* the trap that has beaten you three times is taken away; he waits until you can see it happen */
+function died(e){if(!live||!L||!e||e.off===undefined||e.off)return;if(++e.deaths>=3&&!Q.includes(e))Q.push(e);else if(spot&&script&&!script0&&near(420)&&F.dy>-3&&!cur){script0=script;script=sad()}}
+function help(e){const[x,y]=trapAt(e);let s;if(e.k==='sp')s={x:e.x,y:e.y,nx:e.sx,ny:e.sy};else s=best(L,x,y,560,true,130)||best(L,x,y,560,false,130)||best(L,x,y,560,false,130,1);
+  if(!s){for(const o of twins(e))o.off=1;env.boom(x,y);return}show(s,helping(e));cur=e}
+
+function pump(){ // one pose, twelve times a second
+  if(script){const r=script.next();if(r.done){script=null;spot=null;cur=null}else F=r.value}
+  for(const p of fx){p.t--;if(p.o!==undefined){const a=(p.o+(16-p.t)/9)*Math.PI*2;p.x=Math.cos(a)*9-1;p.y=24+Math.sin(a)*2}else{p.x+=p.vx;p.y+=p.vy;p.vy-=p.g}}fx=fx.filter(p=>p.t>0&&p.y>-1);
+  for(const q of tools)if(++q.i===q.n){q.b=trapAt(q.e);for(const o of twins(q.e))o.off=1;env.boom(...q.b)}tools=tools.filter(q=>q.i<q.n*2);
+  if(spot)render(F,fx)}
+function step(real,e){env=e;if(!live||!L)return;if(e.beat)beat=1;
+  if(!spot||!cur){const w=Q.find(q=>{const[x,y]=trapAt(q);return Math.hypot(x-e.ball.x,y-e.ball.y)<430});if(w&&!e.dead){Q.splice(Q.indexOf(w),1);help(w)}}
+  if(!script&&A&&!e.dead&&!(A.e&&A.e.off&&on)){const d=Math.hypot(A.s.x-e.ball.x,A.s.y-e.ball.y);if(d<(job==='dig'?400:460)){on=true;show(A.s,job==='dig'?(function*(){if(!A.e.off)yield*pull(A.e);else yield*rise();yield*wait(10);yield*LIFE.hi()})():ambient())}}
+  bonk-=real;if(spot&&script&&!script0&&!cur&&bonk<=0&&F.dy>-3&&F.prop!=='spike'){const b=e.ball,[u,v]=loc(b.x,b.y);if(Math.abs(u)<13&&v>-2&&v<25&&Math.hypot(b.vx,b.vy)>110&&!e.dead){bonk=2.5;script0=script;script=bonked()}}
+  acc+=real*FPS;if(acc>3)acc=3;while(acc>=1){acc--;pump()}}
+function draw(x){
+  if(spot&&script){x.save();x.imageSmoothingEnabled=false;x.translate(spot.x,spot.y);x.rotate(Math.atan2(spot.nx,-spot.ny));
+    x.drawImage(cv,(F.u-CX)*PX,-BY*PX,GW*PX,GH*PX);x.restore()}
+  for(const q of tools){const[X,Y]=q.b||trapAt(q.e),k=q.i<=q.n?q.i/q.n:2-q.i/q.n,px=q.a[0]+(X-q.a[0])*k,py=q.a[1]+(Y-q.a[1])*k-Math.sin(k*Math.PI)*34,z=PX*1.25;x.save();x.translate(px-2.5*z,py-2.5*z);x.fillStyle=C.b;x.fillRect(z,0,3*z,5*z);x.fillRect(0,z,5*z,3*z);x.restore()}}
+return{begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
+})();

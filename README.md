@@ -1,0 +1,45 @@
+# Every Bounce Finds a Way
+
+A floating ball, a zigzag maze, and a slingshot that slows time. Plain HTML, CSS and JavaScript: no build step, no dependencies.
+
+**Play:** https://yahahahau.github.io/Every-Bounce-Finds-a-Way/
+
+## How to play
+
+Hold anywhere to aim (time slows down), pull back, let go. Short pulls go gently, long pulls go hard, and a tap brakes. Reach the door.
+
+- 36 levels in six chapters, plus an endless dive
+- Coins, skins and trails
+- **Blue**, a small pixel friend who helps when a trap keeps beating you
+- **EyE**, who owns the last level of every chapter and sometimes turns up elsewhere. Do not leave the results screen open too long.
+
+The EyE scenes flash and tear the picture. Turn that off in Settings → Picture, or use your system's reduced motion setting.
+
+## Run it locally
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Opening `index.html` directly from disk may block the music.
+
+## Update it
+
+GitHub Pages serves the `main` branch as it is. Push a change and the site follows within a minute or two.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `game.js` | Main loop, drawing, menus, settings |
+| `world.js` | Maze generation and the automatic level checker |
+| `eye.js`, `crash.js`, `rot.js` | EyE, the console-style crashes, the decaying results screen |
+| `blue.js`, `coin.js`, `skins.js` | Blue, the 3D vector coin, skins and trails |
+| `music.js`, `songs.js` | Beat follower and mixer, song list |
+| `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |
+| `chapters.js`, `intro.js` | Chapter films and the opening |
+| `tools/make_audio.py` | Makes the songs, covers and glitch sound in this repo |
+
+## Credits
+
+Game, Blue and EyE by Nooby4. Rounded corners adapted from [cornerKit](https://github.com/bejarcode/cornerKit) (see `cornerkit-license.txt`). The songs in this repo were made for it with `tools/make_audio.py`.

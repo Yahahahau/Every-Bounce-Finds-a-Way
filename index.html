@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Every Bounce Finds a Way</title>
+<meta name="claude:search" content="A precision slingshot platformer. A soft floating ball flies through long zigzag mazes: hold to brake time and aim, let go to dash, and re-aim in mid air as often as you like. 36 levels in six chapters with thorns, saws, presses, currents, mines, lasers, black holes, warp gates, switch doors, timed doors and polygon locks opened by counting wall bounces, plus an endless mode. Coins along the way buy ball skins and trails in the shop. Opening film, chapter films, music, Thai and English.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0c0b">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mitr:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0f0c0b;--ink:#f4efe9;--acc:#ff7a50;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Fredoka,Mitr,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:active{transform:scale(.96)}
+svg{display:block}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.solid{background:var(--ink);color:var(--bg);--rr:14px;border-radius:14px;font-weight:700;padding:10px 18px}
+.line{--bd:color-mix(in srgb,var(--ink) 35%,transparent);border:1.5px solid var(--bd);--rr:14px;border-radius:14px;font-weight:600;padding:10px 18px}
+/* Motion borrowed from uiverse-io/galaxy (MIT): .liq = fluid loader by mrhyddenn, .ch = wave label by AbanoubMagdy1, .rip = button by Nayzerftn */
+:root{--out:cubic-bezier(.23,1,.32,1)}
+.liq{position:absolute;left:0;top:0;width:100%;height:40px;overflow:visible;pointer-events:none;fill:var(--ink)}
+.liq~*{position:relative}
+.ch{display:inline-block;white-space:pre;animation:ch .55s var(--out) backwards;animation-delay:calc(var(--index)*.022s + .04s)}
+@keyframes ch{from{transform:translateY(115%) rotate(12deg)}}
+.roll{overflow:hidden;padding-block:3px;margin-block:-3px}
+.rip{position:relative;overflow:hidden}
+.rip i{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:currentColor;opacity:.35;pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{from{transform:scale(0)}to{transform:scale(34);opacity:0}}
+.bye *{animation:none!important}.bye{pointer-events:none;animation:bye .24s cubic-bezier(.6,0,.9,.4) forwards!important}
+@keyframes bye{to{transform:translateY(110%)}}
+#cine{position:fixed;inset:0;width:100%;height:100%;z-index:8;touch-action:none}
+#fps{position:fixed;right:10px;top:calc(8px + var(--sat));z-index:10;font-size:13px;font-weight:700;pointer-events:none;font-variant-numeric:tabular-nums;color:var(--ink)}
+#np{position:fixed;left:0;top:calc(74px + var(--sat));z-index:7;display:flex;align-items:center;gap:3px;padding:9px 16px 9px 14px;background:var(--acc);color:var(--bg);--rr:0px 18px 18px 0px;border-radius:0 18px 18px 0;font-size:16px;pointer-events:none;transform:translateX(-105%);transition:transform .55s var(--out)}
+#np.in{transform:none}.cov{--rr:9px;width:34px;height:34px;border-radius:9px;overflow:hidden;flex:none;display:block;pointer-events:none}.cov img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.03)}#np .cov{width:48px;height:48px;margin-right:9px;--rr:12px;border-radius:12px}#np{padding-left:10px}#sk button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 1px 5px;font-size:14px}#sk .two{display:flex;justify-content:center;height:40px}#sk .two .cov{width:32px;height:32px;margin-top:3px;transform:rotate(-7deg)}#sk .two .cov+.cov{margin-left:-10px;transform:rotate(7deg)}#sk{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}#sk>i{width:calc((100% - 8px)/var(--cols,3));height:calc((100% - 8px)/var(--rows,2));bottom:auto;transform:translate(calc(100%*var(--col) + var(--lean,0px)),calc(100%*var(--row)))}#sk .cov{width:40px;height:40px;--rr:10px;border-radius:10px}@media(max-width:899px){body:has(#set:not([hidden])) #np{top:calc(12px + var(--sat));bottom:auto}}#hud[hidden]~#np{top:auto;bottom:calc(26px + var(--sab))}@media(min-width:900px){#hud[hidden]~#np{top:132px;bottom:auto}}#np b{font-weight:600;margin-left:8px}#np span{font-size:14px;margin-left:6px}#np i{width:5px;height:18px;background:currentColor;transform-origin:50% 100%;animation:eq .43s ease-in-out infinite alternate}#np i:nth-child(2){animation-duration:.31s}#np i:nth-child(3){animation-duration:.53s}
+@keyframes eq{from{transform:scaleY(.3)}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* mouse hover: .hf carries the growing polygon behind the label, .hv is on while the pointer is over */
+.hf{position:relative;isolation:isolate;overflow:hidden}
+.hfill{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible;fill:var(--a,var(--acc))}
+.tile .hfill{fill:color-mix(in srgb,var(--i) 15%,var(--b))}
+.solid,.line,.chips button,#chs button{transition:color .22s,border-color .22s,background-color .3s}
+.hf.hv:not(.tile){color:var(--o,var(--on));--bd:transparent}
+.act .hf,.act .hf .hfill{--a:var(--acc)}
+.hstr{position:absolute;left:4px;right:4px;bottom:0;width:calc(100% - 8px);height:20px;overflow:visible;pointer-events:none}.hstr path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ph .hstr{overflow:hidden}.ph .hv .hstr{overflow:visible}
+#movie{position:relative}
+.ic{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+#movie.hv .ic{transform:translateX(3px) scale(1.15)}#re.hv .ic{transform:rotate(-200deg)}#pz.hv .ic{transform:scaleY(1.22)}#gear.hv .ic,#gear2.hv .ic{transform:rotate(90deg)}
+#ov{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none}
+.enter .tile{animation:tile .6s var(--out) backwards;animation-delay:calc(var(--index)*.03s + .05s)}
+@keyframes tile{from{transform:translateY(70px) scale(.8)}}.enter #top>*{animation-name:drop!important}@keyframes drop{from{transform:translateY(-70px) scale(.8)}}
+.enter .pb,.enter #info,.enter #cash{animation:tile .5s var(--out) backwards}.enter #info{animation-delay:.05s}.enter #cash{animation-delay:.1s}.enter #re{animation-delay:.15s}.enter #gear2{animation-delay:.2s}
+@keyframes rise{from{transform:translateY(30px) scale(.94)}}
+.spk{position:fixed;z-index:13;pointer-events:none;background:var(--acc)}
+#info.hit{animation:hit .5s var(--out)}@keyframes hit{25%{transform:scale(1.06,.9) rotate(-1.2deg)}55%{transform:scale(.98,1.04) rotate(.6deg)}}
+:is(#res,#resx)>:not(.liq){animation:rise .5s cubic-bezier(.2,1.5,.4,1) backwards}:is(#res,#resx)>:nth-child(3){animation-delay:.06s}:is(#res,#resx)>:nth-child(4){animation-delay:.12s}:is(#res,#resx)>:nth-child(5){animation-delay:.18s}
+.sec>*{animation:rise .42s var(--out) backwards}.sec>:nth-child(2){animation-delay:.03s}.sec>:nth-child(3){animation-delay:.06s}.sec>:nth-child(4){animation-delay:.09s}.sec>:nth-child(5){animation-delay:.12s}.sec>:nth-child(n+6){animation-delay:.15s}
+.tabs button .ic{transition:transform .45s cubic-bezier(.3,1.9,.5,1)}.tabs button.hv .ic{transform:translateY(-3px) scale(1.14)}.tabs button:last-child.hv .ic{transform:rotate(120deg)}.tabs button:last-child[aria-pressed=true] .ic{transform:rotate(180deg) scale(1.12)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* opening: the circle is there from the first paint, the script takes over from it */
+#intro{position:fixed;inset:0;width:100%;height:100%;z-index:11;--z:min(10vw,7.2vh);background:radial-gradient(circle at 50% 50%,#ff7a50 calc(var(--z) - .5px),#0f0c0b calc(var(--z) + .5px))}
+#tap{position:fixed;inset:0;width:100%;height:100%;z-index:12;touch-action:none;outline-offset:-8px}#tap:active{transform:none}#tap{cursor:url(cursor/arrow32.png) 0 0,default}#tap.on{cursor:url(cursor/hand32.png) 6 0,pointer}#tap:focus{outline:none}#tap:focus-visible{outline:2px solid #ff7a50}
+@media(min-width:900px){body:has(#home:not([hidden])) #np{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}}
+#hero.enter #cta button{animation:tile .6s var(--out) backwards .28s}#hero.enter #cta button:nth-child(2){animation-delay:.34s}#hero.enter #cta button:nth-child(3){animation-delay:.4s}
+/* continuous corners, see corner.js */
+.ck-native :is(.solid,.line,.tile,#pv,.seg,.seg>i,.cov,#info,#shg button){corner-shape:superellipse(1.78);border-radius:calc(var(--rr)*1.6)}
+.ck-native #np{corner-shape:superellipse(1.78);border-radius:0 28.8px 28.8px 0}
+.ck-clip .line{border:0;padding:11.5px 19.5px;position:relative}.ck-clip #cta .sq{padding:0 13.5px}
+.ck-clip .line::after{content:'';position:absolute;inset:0;background:var(--bd);clip-path:var(--ring);pointer-events:none;transition:background-color .22s}
+.ck-clip :is(.solid,.line,.tile):focus-visible{outline-offset:-5px}
+</style>
+<script src="corner.js"></script>
+</head>
+<body>
+<canvas id="c" aria-label="เขาวงกตของลูกบอล"></canvas>
+
+<style>
+#home{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+#hero{color:var(--ink);height:max(330px,48vh);padding:calc(18px + var(--sat)) 18px 14px;display:flex;flex-direction:column;justify-content:space-between}
+#hero h1{font-size:clamp(28px,8vw,46px);line-height:1.05;font-weight:800;text-wrap:balance;text-align:center;will-change:transform}
+#cta{display:flex;gap:10px;justify-content:center}
+#cta .solid{flex:1 1 auto;max-width:300px}
+#cta .line{flex:none;background:var(--bg)}#cta .sq{padding:0 12px}
+#chs,.chips{overscroll-behavior:none}
+#list{box-shadow:0 240px 0 var(--ink)}
+#chs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-8px -14px 6px;padding:8px 14px;position:relative}
+#chs button{flex:none;display:flex;gap:7px;align-items:baseline;padding:9px 14px;border-radius:22px;font-size:15px;background:color-mix(in srgb,var(--bg) 9%,transparent);transition:background-color .3s,color .3s}#chs small{font-size:13px;opacity:.75}
+#chs button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+#list{background:linear-gradient(transparent 39px,var(--ink) 39px);color:var(--bg);padding:16px 14px calc(26px + var(--sab));position:relative;--r:22}
+#lh{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:18px;padding:0 4px 12px}
+#lh button{border-radius:12px;margin:-10px 0 -10px 10px;margin-inline-end:auto;display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600}#lh .ic{width:14px;height:14px}
+#lh #total{margin:-8px 0;background:var(--bg);color:var(--ink);padding:0 13px;border-radius:22px;font-weight:700;font-variant-numeric:tabular-nums}#total span{font-weight:600;font-size:15px;opacity:.85;margin-left:4px}.co{width:19px;height:19px;flex:none;fill:var(--acc);display:inline-block;vertical-align:-3px;margin-right:4px}.co{overflow:visible}.co .ed{fill:color-mix(in srgb,var(--acc) 64%,#000)}.co .mk{fill:rgba(0,0,0,.42)}.tk{width:20px;height:20px;fill:none;stroke:var(--a);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-top:-2px}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 9px;--rr:20px;border-radius:20px;background:var(--b);color:var(--i)}
+.tile .ed{transition:transform .65s cubic-bezier(.3,1.5,.5,1)}.tile.hv .ed{transform:rotate(var(--st))}.tile.hv .bl{animation:hop .55s var(--out)}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-9px)}58%{transform:translateY(2px)}78%{transform:translateY(-2px)}}
+.tile .art{width:min(100%,92px);aspect-ratio:1}
+.tile b{font-size:15px;line-height:1.3;font-weight:700}
+.tile{align-content:start}
+@media(min-width:900px){
+ #home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
+ #hero{height:100vh;padding:48px 40px 40px}
+ #list{overflow-y:auto;background:var(--ink);padding:40px 32px}
+ .tile .art{width:min(100%,12.5vh,120px)}.tile b{font-size:17px}#grid{gap:14px}
+}
+</style>
+<main id="home">
+  <section id="hero">
+    <h1 id="title">Every Bounce Finds a Way</h1>
+    <div id="cta"><button class="solid" id="go">เล่นต่อ</button><button class="line" id="free">โหมดไม่รู้จบ</button><button class="line sq" id="gear" aria-label="ตั้งค่า"><svg class="ic" viewBox="0 0 24 24"><path d="M10.17 4.62L10.40 1.93L13.60 1.93L13.83 4.62L15.92 5.49L18.00 3.75L20.25 6.00L18.51 8.08L19.38 10.17L22.07 10.40L22.07 13.60L19.38 13.83L18.51 15.92L20.25 18.00L18.00 20.25L15.92 18.51L13.83 19.38L13.60 22.07L10.40 22.07L10.17 19.38L8.08 18.51L6.00 20.25L3.75 18.00L5.49 15.92L4.62 13.83L1.93 13.60L1.93 10.40L4.62 10.17L5.49 8.08L3.75 6.00L6.00 3.75L8.08 5.49ZM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z" fill="currentColor" fill-rule="evenodd" stroke-width="1.3"/></svg></button></div>
+  </section>
+  <section id="list"><svg class="liq" aria-hidden="true"><path/></svg>
+    <div id="lh"><span>เลือกด่าน</span><button id="movie"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>ฉากเปิดบท</button><button id="total"></button></div>
+    <div id="chs"></div><div id="grid"></div>
+  </section>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#top{position:absolute;top:calc(10px + var(--sat));left:10px;right:10px;display:flex;gap:8px;align-items:center;transition:opacity .3s,transform .45s var(--out)}
+#hud.done #top{opacity:0;transform:translateY(-24px)}#hud.done #top button{pointer-events:none}
+.pb,#info,#cash{--gl:color-mix(in srgb,var(--bg) 82%,var(--ink))}
+.pb{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--gl);color:var(--ink);transition:color .22s}
+#info{flex:0 1 330px;min-width:0;background:var(--gl);border-radius:16px;--rr:16px;padding:6px 13px 9px;color:var(--ink)}
+#info>div:first-child{display:flex;align-items:center;gap:8px}
+#ln{font-size:17px;line-height:1.3;font-weight:700;white-space:nowrap;overflow:hidden;flex:1;min-width:0}
+#gm{display:flex;gap:3px;flex:none}#gm svg{width:13px;height:16px;fill:var(--ink);opacity:.25;transition:transform .5s cubic-bezier(.3,1.8,.5,1),opacity .2s}#gm svg.on{fill:var(--acc);opacity:1;transform:scale(1.15) rotate(360deg)}
+#pr{position:relative;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin-top:4px}
+#pr i{position:absolute;inset:0;border-radius:3px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0)}#pr i+i{background:var(--hz,#ff4a26)}
+#pr b{position:absolute;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--gl);box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--ink) 60%,var(--gl));transition:transform .4s cubic-bezier(.3,2,.5,1)}#pr b.on{background:var(--acc);box-shadow:none;transform:scale(1.25)}
+#cash{margin-left:auto;flex:none;display:flex;align-items:center;gap:2px;height:48px;padding:0 14px 0 11px;border-radius:24px;background:var(--gl);color:var(--ink);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+#cs{display:inline-block}#cash.up{will-change:transform;animation:cash .28s var(--out)}@keyframes cash{30%{transform:scale(1.13)}}
+#lv{font-weight:700;margin-left:9px}
+#re{position:relative}#re .rg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--acc);stroke-width:4;transform:rotate(-90deg);pointer-events:none}#re .rg circle{stroke-dasharray:138.2;stroke-dashoffset:138.2;transition:stroke-dashoffset .18s}
+#re.hold .rg circle{stroke-dashoffset:0;transition:stroke-dashoffset .55s linear}#re.hold .ic{transform:rotate(-360deg);transition:transform .55s linear}
+#hint{position:absolute;left:0;right:0;bottom:calc(26px + var(--sab));margin:0 auto;width:fit-content;max-width:calc(100% - 32px);text-align:center;font-size:16px;line-height:1.4;font-weight:600;color:var(--ink)}
+#hint svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#hint path{fill:color-mix(in srgb,var(--bg) 82%,var(--ink))}
+#hint .tx{position:relative;display:block;padding:9px 18px 10px;transform-origin:50% 50%}#hint .ln{display:block;transform-origin:50% 100%}
+#hint small{font-size:15px;font-weight:500}#hint small.ln{filter:opacity(.85)}
+#hint.still svg{display:none}#hint.still{background:color-mix(in srgb,var(--bg) 82%,var(--ink));border-radius:18px}
+@media(max-width:699px){#gear2{display:none}}
+/* pause: shapes that gain sides, like everything else here */
+#pau{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--ink);animation:veil .25s}
+@keyframes veil{from{opacity:0}}
+#pau h2{font-size:34px;font-weight:700;line-height:1.1}#pau>p{font-size:16px;opacity:.85}
+#pau button{position:relative;display:grid;place-items:center;color:var(--ink);font-weight:600;font-size:16px;animation:pgin .55s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i)*.055s)}
+@keyframes pgin{from{transform:scale(.3) rotate(-50deg);opacity:0}}
+#pau .bx{position:relative;display:grid;place-items:center;width:104px;height:104px;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+#pau .pg{position:absolute;left:-25%;top:-25%;width:150%;height:150%;overflow:visible;pointer-events:none}#pau .pg polygon{animation:spin 26s linear infinite;fill:color-mix(in srgb,var(--ink) 15%,var(--bg));stroke:color-mix(in srgb,var(--ink) 15%,var(--bg));stroke-width:12;stroke-linejoin:round;transition:fill .25s,stroke .25s}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pau .ic{position:relative;width:34px;height:34px}
+#pgo{margin:8px 0 2px}#pgo .bx{width:176px;height:176px}#pgo .pg polygon{fill:var(--acc);stroke:var(--acc)}#pgo .ic{width:58px;height:58px;color:var(--on)}
+#pau .ro{display:flex;gap:clamp(6px,3vw,26px)}
+#pau button:active .bx{transform:scale(.88)}
+#pau button.hv .bx{transform:scale(1.09)}#pau button.hv .pg polygon{fill:var(--acc);stroke:var(--acc)}#pau button.hv .ic{color:var(--on)}#pau #pse.hv .ic{transform:rotate(120deg)}#pau #pre.hv .ic{transform:rotate(-200deg)}#pau #pgo.hv .ic{transform:translateX(4px) scale(1.12)}#pau #back.hv .ic{transform:translateY(-4px)}
+body:has(#set:not([hidden])) #pau{display:none}
+@media(max-height:560px){#pau .bx{width:84px;height:84px}#pgo .bx{width:110px;height:110px}#pau h2{font-size:26px}}
+</style>
+<div id="hud" hidden>
+  <div id="top">
+    <button id="pz" class="pb" aria-label="หยุดชั่วคราว"><svg class="ic" viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12" stroke-width="4"/></svg></button>
+    <div id="info"><div><h2 id="ln" class="roll"></h2><span id="gm" aria-hidden="true"></span></div><div id="pr" aria-hidden="true"><i></i><i></i></div></div>
+    <div id="cash"><span id="cs"></span><span id="lv" hidden></span></div>
+    <button id="re" class="pb" aria-label="กดค้างเพื่อเริ่มใหม่"><svg class="ic" viewBox="0 0 24 24"><path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500M4 4v4h4"/></svg><svg class="rg" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/></svg></button>
+    <button id="gear2" class="pb" aria-label="ตั้งค่า"><svg class="ic" viewBox="0 0 24 24"><path d="M10.17 4.62L10.40 1.93L13.60 1.93L13.83 4.62L15.92 5.49L18.00 3.75L20.25 6.00L18.51 8.08L19.38 10.17L22.07 10.40L22.07 13.60L19.38 13.83L18.51 15.92L20.25 18.00L18.00 20.25L15.92 18.51L13.83 19.38L13.60 22.07L10.40 22.07L10.17 19.38L8.08 18.51L6.00 20.25L3.75 18.00L5.49 15.92L4.62 13.83L1.93 13.60L1.93 10.40L4.62 10.17L5.49 8.08L3.75 6.00L6.00 3.75L8.08 5.49ZM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z" fill="currentColor" fill-rule="evenodd" stroke-width="1.3"/></svg></button>
+  </div>
+  <div id="hint"><svg aria-hidden="true"><path/></svg><p class="tx" aria-live="polite" style="margin:0"></p></div>
+</div>
+<div id="pau" role="dialog" aria-label="พักอยู่" hidden>
+  <h2>พักอยู่</h2><p id="lg"></p>
+  <button id="pgo" style="--i:0"><span class="bx"><svg class="pg" viewBox="-75 -75 150 150" aria-hidden="true"><polygon points="0.0,-42.0 36.4,-21.0 36.4,21.0 0.0,42.0 -36.4,21.0 -36.4,-21.0"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span>เล่นต่อ</button>
+  <div class="ro"><button id="pre" style="--i:1"><span class="bx"><svg class="pg" viewBox="-75 -75 150 150" aria-hidden="true"><polygon points="0.0,-42.0 39.9,-13.0 24.7,34.0 -24.7,34.0 -39.9,-13.0"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500M4 4v4h4"/></svg></span>เริ่มด่านใหม่</button><button id="pse" style="--i:2"><span class="bx"><svg class="pg" viewBox="-75 -75 150 150" aria-hidden="true"><polygon points="0.0,-42.0 29.7,-29.7 42.0,0.0 29.7,29.7 0.0,42.0 -29.7,29.7 -42.0,0.0 -29.7,-29.7"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M10.17 4.62L10.40 1.93L13.60 1.93L13.83 4.62L15.92 5.49L18.00 3.75L20.25 6.00L18.51 8.08L19.38 10.17L22.07 10.40L22.07 13.60L19.38 13.83L18.51 15.92L20.25 18.00L18.00 20.25L15.92 18.51L13.83 19.38L13.60 22.07L10.40 22.07L10.17 19.38L8.08 18.51L6.00 20.25L3.75 18.00L5.49 15.92L4.62 13.83L1.93 13.60L1.93 10.40L4.62 10.17L5.49 8.08L3.75 6.00L6.00 3.75L8.08 5.49ZM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z" fill="currentColor" fill-rule="evenodd" stroke-width="1.3"/></svg></span>ตั้งค่า</button><button id="back" style="--i:3"><span class="bx"><svg class="pg" viewBox="-75 -75 150 150" aria-hidden="true"><polygon points="0.0,-42.0 32.8,-26.2 40.9,9.3 18.2,37.8 -18.2,37.8 -40.9,9.3 -32.8,-26.2"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M4 19v-6h6V6h5v7h5" /><circle cx="20" cy="17" r="1.600" fill="currentColor"/></svg></span>เลือกด่าน</button></div>
+</div>
+
+<style>
+.card{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent 39px,var(--ink) 39px);box-shadow:0 60px 0 var(--ink);color:var(--bg);padding:20px 18px calc(18px + var(--sab));animation:up .42s var(--out)}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes pop{from{transform:scale(0) rotate(-70deg)}}
+:is(#res,#resx){text-align:center}
+:is(#res,#resx) h2{font-size:30px;line-height:1.15;font-weight:800}
+:is(#res,#resx) #rs{display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0 4px;font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}:is(#res,#resx) #rs .co{width:38px;height:38px;margin:0;animation:pop .4s backwards cubic-bezier(.2,1.4,.4,1)}
+:is(#res,#resx) p{font-size:16px;margin-bottom:14px}
+.act{display:flex;gap:10px;justify-content:center}
+.act .solid{background:var(--bg);color:var(--ink);flex:1;max-width:240px}
+.act .line{--bd:color-mix(in srgb,var(--bg) 40%,transparent)}
+#shop,#set{padding-top:12px;display:flex;flex-direction:column}
+#set{height:min(74vh,600px)}#set>.in{flex:1 1 auto!important}
+.tabs button{flex:1 1 0!important;min-width:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;font-size:14px}.tabs .ic{width:23px;height:23px}.tabs button[aria-pressed=true] .ic{transform:scale(1.12)}#stb{margin:8px 0 6px}
+.sec{animation:sec .38s var(--out)}@keyframes sec{from{transform:translateX(var(--from,40px));opacity:.2}}
+.one{grid-template-columns:minmax(0,1fr)!important}.rst{display:block;margin:12px auto 4px;padding:0 16px;font-weight:600;font-size:15px;opacity:.8;border-radius:12px;text-decoration:underline;text-underline-offset:4px}
+#shop{max-height:88vh}#set>*,#shop>*{flex:none}#set>.in,#shop>.in{flex:0 1 auto;min-height:0}
+#shp{width:100%;height:clamp(130px,22vh,190px);--rr:20px;border-radius:20px;background:var(--bg);margin:6px 0 8px}#shm{margin-inline:auto 14px;font-variant-numeric:tabular-nums}
+#shg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#shg button{display:flex;flex-direction:column;align-items:center;padding:6px 2px 9px;--rr:16px;border-radius:16px;background:color-mix(in srgb,var(--bg) 9%,transparent);transition:background-color .2s}#shg button[aria-pressed=true]{background:color-mix(in srgb,var(--bg) 22%,transparent);box-shadow:inset 0 0 0 3px var(--acc)}#shg canvas{width:66px;height:66px}#shg b{font-size:15px;font-weight:600;line-height:1.25;text-align:center}#shg small{font-size:14px;font-weight:600;opacity:.85}#shg .co{width:15px;height:15px;margin-right:3px;vertical-align:-2px}
+#shb{background:var(--bg);color:var(--ink);margin-top:10px;font-size:18px;min-height:50px}#shb:disabled{background:color-mix(in srgb,var(--bg) 16%,transparent)!important;color:var(--bg)!important}#shb:disabled .hfill{display:none}@media(max-width:899px){body:has(#shop:not([hidden])) #np{top:calc(12px + var(--sat))!important;bottom:auto!important}}
+#shop[hidden],#set[hidden]{display:none}
+.in{overflow-y:auto;overscroll-behavior:none;padding:2px 2px 6px;scrollbar-width:none}
+.in h3{font-size:16px;font-weight:700;margin:10px 0 6px}
+.ph{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px}
+.ph button{font-weight:600;font-size:16px;padding:0 4px;position:relative}
+#pv{width:100%;height:132px;--rr:20px;border-radius:20px;background:var(--bg);margin:4px 0 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips button{flex:none;border-radius:22px;padding:0 14px;font-weight:700;font-size:15px;background:var(--b);color:var(--i)}
+.chips button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--a)}
+.seg{position:relative;display:flex;padding:4px;--rr:15px;border-radius:15px;background:color-mix(in srgb,var(--bg) 12%,transparent);margin:4px 0 12px}
+.seg>i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));--rr:11px;border-radius:11px;background:var(--bg);transform:translateX(calc(100%*var(--at) + var(--lean,0px)));transition:transform .5s cubic-bezier(.3,1.45,.5,1)}
+.seg.none>i{opacity:0}
+.flag{width:27px;height:18px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}#sl button{display:flex;align-items:center;justify-content:center;gap:9px}
+.seg button{border-radius:11px;flex:1;position:relative;font-weight:600;font-size:15px;padding:0 1px;white-space:nowrap;transition:color .2s}
+.seg:not(.none) button[aria-pressed=true]{color:var(--ink)}
+.sls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;font-weight:600}.sl>div{grid-column:1/-1}
+.sl output{font-variant-numeric:tabular-nums;font-weight:800;transform-origin:100% 50%}
+.kn{height:44px;margin:-4px -4px 0;touch-action:pan-y;cursor:grab}.kn:active{cursor:grabbing}
+.kn-sw{width:66px;height:36px;flex:none;cursor:pointer}
+.kn,.kn-sw{border-radius:12px;outline-offset:-2px}.kn:focus-visible,.kn-sw:focus-visible{outline:3px solid var(--acc)}.kn:focus,.kn-sw:focus{outline-offset:-2px}
+.kn svg,.kn-sw svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+.tr,.fi{fill:none;stroke:var(--bg);stroke-linecap:round}.tr{stroke-width:3;opacity:.25}.fi{stroke-width:6}
+.kb{fill:var(--acc);stroke:var(--bg);stroke-width:3.5;stroke-linejoin:round;paint-order:stroke}
+.tog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin-top:6px}
+.sw{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
+@media(min-width:900px){
+ :is(#res,#resx){left:50%;right:auto;width:440px;margin-left:-220px}
+ #set{height:auto}#hud:has(~#set:not([hidden])) #hint{right:380px}#hud:has(~#set:not([hidden])) #top{right:390px}#shop,#set{left:auto;top:0;width:380px;max-height:none;background:var(--ink);animation:none;padding-top:22px}
+ #list>.liq,#shop>.liq,#set>.liq{display:none}
+}
+#rot{position:fixed;left:0;top:0;z-index:900;pointer-events:none;image-rendering:pixelated}#boot{position:fixed;inset:0;z-index:950;background:#000;padding:max(24px,env(safe-area-inset-top)) 22px 22px;overflow:hidden;cursor:none}#boot pre{margin:0;font:500 clamp(11px,3.1vw,17px)/1.65 ui-monospace,Menlo,Consolas,monospace;color:#e8e6e1;white-space:pre}
+</style>
+<section id="res" class="card" hidden aria-live="polite"><svg class="liq" aria-hidden="true"><path/></svg>
+  <h2 id="rh"></h2><div id="rs"></div><p id="rp"></p>
+  <div class="act"><button class="line" id="rl">เลือกด่าน</button><button class="solid" id="rn"></button></div>
+</section>
+
+<section id="shop" class="card" hidden aria-label="ร้านค้า"><svg class="liq" aria-hidden="true"><path/></svg>
+  <div class="ph"><span>ร้านค้า</span><span id="shm"></span><button id="shc">เสร็จแล้ว</button></div>
+  <canvas id="shp" aria-label="ตัวอย่างสกินและหาง"></canvas><div class="seg" id="sht"></div>
+  <div class="in"><div id="shg"></div></div><button class="solid" id="shb"></button>
+</section>
+<section id="set" class="card" hidden aria-label="ตั้งค่า"><svg class="liq" aria-hidden="true"><path/></svg>
+  <div class="ph"><span>ตั้งค่า</span><button id="sc">เสร็จแล้ว</button></div>
+  <div class="seg tabs" id="stb"></div>
+  <div class="in">
+    <div class="sec" data-s="play"><div class="sls one" id="s2"></div><div class="tog one" id="s3"></div><button class="rst" data-r="play">คืนค่าเริ่มต้นหมวดนี้</button></div>
+    <div class="sec" data-s="ball" hidden><canvas id="pv" aria-label="ตัวอย่างลูกบอลเด้งบนพื้นตรง โดม แอ่ง และลูกบอลอีกลูก"></canvas><h3>แบบสำเร็จ</h3><div class="seg" id="sp"></div><h3>ปรับเอง</h3><div class="sls" id="s1"></div><button class="rst" data-r="ball">คืนค่าเริ่มต้นหมวดนี้</button></div>
+    <div class="sec" data-s="snd" hidden><div class="sls" id="s4"></div><div class="tog one" id="s6"></div><h3>เลือกเพลง</h3><div class="seg" id="sk"></div><h3>เสียงชนขอบ</h3><div class="seg" id="sb"></div><h3>เวลาเสียงตีกัน</h3><div class="seg" id="sf"></div><button class="rst" data-r="snd">คืนค่าเริ่มต้นหมวดนี้</button></div>
+    <div class="sec" data-s="pic" hidden><h3>คุณภาพภาพ</h3><div class="seg" id="sq"></div><div class="sls" id="s5"></div><h3>แท่งตามเพลง</h3><div class="seg" id="sz"></div><div class="tog one" id="s7"></div><button class="rst" data-r="pic">คืนค่าเริ่มต้นหมวดนี้</button></div>
+    <div class="sec" data-s="gen" hidden><h3>ภาษา</h3><div class="seg" id="sl"></div><h3>เลื่อนสุดแล้วยืด</h3><div class="seg" id="se"></div><div class="tog one" id="s8"></div><button class="rst" data-r="gen">คืนค่าเริ่มต้นหมวดนี้</button></div>
+  </div>
+</section>
+<canvas id="cine" hidden aria-hidden="true"></canvas><p id="cap" class="vh" aria-live="polite"></p><p id="fps" hidden></p><div id="np" aria-live="polite"></div>
+<canvas id="ov" hidden></canvas>
+<canvas id="intro" aria-hidden="true"></canvas><button id="tap" aria-label="เริ่มเกม"></button>
+<script src="sounds.js"></script>
+<script src="i18n.js"></script>
+<script src="world.js"></script>
+<script src="soft.js"></script>
+<script src="skins.js"></script>
+<script src="slider.js"></script>
+<script src="hover.js"></script>
+<script src="stretch.js"></script>
+<script src="softsounds.js"></script>
+<script src="squish.js"></script>
+<script src="songs.js"></script>
+<script src="music.js"></script>
+<script src="text.js"></script>
+<script src="synth.js"></script>
+<script src="chapters.js"></script>
+<script src="intro.js"></script>
+<script src="hint.js"></script><script src="blue.js"></script><script src="coin.js"></script><script src="glitch-sound.js"></script><script src="glitch.js"></script><script src="crash.js"></script><script src="eye.js"></script><script src="rot.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

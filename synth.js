@@ -1,0 +1,22 @@
+/* A small Web Audio instrument set shared by the opening and the chapter films. T is always film time in seconds. */
+function synth(ac,dest,T0,from=0){
+  const M=ac.createGain();M.connect(dest);const dry=ac.createGain(),wet=ac.createGain(),rev=ac.createConvolver();wet.gain.value=.3;dry.connect(M);wet.connect(rev).connect(M);
+  {const n=ac.sampleRate*2.1|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const D=b.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const k=i/n;lp+=(Math.random()*2-1-lp)*(.5-.42*k);D[i]=lp*Math.pow(1-k,3.2)}}rev.buffer=b}
+  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const at=T=>T0+T,ok=T=>T>=from-.01,hz=n=>440*2**(n/12);
+  const send=(g,w,pan=0)=>{let q=g;if(pan&&ac.createStereoPanner){q=ac.createStereoPanner();q.pan.value=pan;g.connect(q)}q.connect(dry);if(w){const s=ac.createGain();s.gain.value=w;q.connect(s).connect(wet)}};
+  const env=(T,a,v,r)=>{const g=ac.createGain();g.gain.setValueAtTime(0,at(T));g.gain.linearRampToValueAtTime(v,at(T)+a);g.gain.exponentialRampToValueAtTime(.0004,at(T)+a+r);return g};
+  const osc=(type,f,T,len,to,det=0)=>{const q=ac.createOscillator();q.type=type;q.detune.value=det;q.frequency.setValueAtTime(f,at(T));if(to)q.frequency.exponentialRampToValueAtTime(to[0],at(T)+to[1]);q.start(at(T));q.stop(at(T)+len);return q};
+  const lpf=(f,q=.7,type='lowpass')=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b};
+  const pluck=(n,T,v,len=.7,pan=0,w=.5)=>{if(!ok(T))return;const f=hz(n),g=env(T,.004,v,len),l=lpf(f*7);l.frequency.setValueAtTime(f*7,at(T));l.frequency.exponentialRampToValueAtTime(f*1.6,at(T)+len*.7);for(const [ty,k,dt] of[['triangle',1,-5],['triangle',1,6],['sine',2,0]]){const m=ac.createGain();m.gain.value=k===2?.25:.5;osc(ty,f*k,T,len+.1,null,dt).connect(m).connect(l)}l.connect(g);send(g,w,pan)};
+  const thump=(T,v,f=150)=>{if(!ok(T))return;const g=env(T,.003,v,.3);osc('sine',f,T,.4,[44,.11]).connect(g);send(g,.08);air(T,.05,v*.35,1500,700,.002)};
+  const air=(T,len,v,f0,f1,a=.3,w=.3,q=1)=>{if(!ok(T))return;const s=ac.createBufferSource(),b=lpf(f0,q,'bandpass'),g=ac.createGain();s.buffer=nb;s.loop=true;b.frequency.setValueAtTime(f0,at(T));b.frequency.exponentialRampToValueAtTime(f1,at(T)+len);g.gain.setValueAtTime(0,at(T));g.gain.linearRampToValueAtTime(v,at(T)+Math.max(a,.002));g.gain.linearRampToValueAtTime(0,at(T)+len);s.connect(b).connect(g);send(g,w);s.start(at(T),Math.random());s.stop(at(T)+len+.05)};
+  const pad=(ns,T,len,v,f=900)=>{if(!ok(T))return;const l=lpf(f);l.frequency.setValueAtTime(f*2.4,at(T));l.frequency.exponentialRampToValueAtTime(f*.6,at(T)+len);const g=env(T,.02,v,len);ns.forEach((n,i)=>{for(const dt of[-9,8])osc('sawtooth',hz(n),T,len+.1,null,dt).connect(l)});l.connect(g);send(g,.6)};
+  const bell=(n,T,v,pan)=>{if(!ok(T))return;const f=hz(n),c=osc('sine',f,T,1.6),m=osc('sine',f*3.01,T,1.6),mg=ac.createGain(),g=env(T,.002,v,1.3);mg.gain.setValueAtTime(f*1.3,at(T));mg.gain.exponentialRampToValueAtTime(1,at(T)+.35);m.connect(mg).connect(c.frequency);c.connect(g);send(g,.9,pan)};
+  const slide=(f0,f1,T,len,v,ty='sine',pan=0,w=.35)=>{if(!ok(T))return;const g=env(T,.008,v,len);osc(ty,f0,T,len+.1,[f1,len*.8]).connect(g);send(g,w,pan)};
+  const pop=(n,T,v,pan=0)=>{if(!ok(T))return;const f=hz(n),g=env(T,.002,v,.1);osc('sine',f*.7,T,.16,[f*1.5,.05]).connect(g);send(g,.3,pan)};
+  const blip=(n,T,v,len=.16,pan=0)=>{if(!ok(T))return;const f=hz(n),l=lpf(f*5,2),g=env(T,.003,v,len);l.frequency.setValueAtTime(f*6,at(T));l.frequency.exponentialRampToValueAtTime(f*1.4,at(T)+len);osc('square',f,T,len+.05).connect(l).connect(g);send(g,.25,pan)};
+  const bass=(n,T,len,v,open=5)=>{if(!ok(T))return;const f=hz(n),l=lpf(f*open,4),g=env(T,.006,v,len);l.frequency.setValueAtTime(f*open*2.4,at(T));l.frequency.exponentialRampToValueAtTime(f*1.8,at(T)+len);for(const d of[-8,8])osc('sawtooth',f,T,len+.1,null,d).connect(l);l.connect(g);send(g,.12)};
+  const swell=(ns,T,T1,v,f0=250,f1=3600,up=0)=>{if(!ok(T))return;const len=T1-T,l=lpf(f0,2),g=ac.createGain();l.frequency.setValueAtTime(f0,at(T));l.frequency.exponentialRampToValueAtTime(f1,at(T1));g.gain.setValueAtTime(0,at(T));g.gain.linearRampToValueAtTime(v,at(T1)-.03);g.gain.linearRampToValueAtTime(0,at(T1));ns.forEach((n,i)=>osc('sawtooth',hz(n),T,len+.05,up?[hz(n+up),len]:null,i%2?8:-8).connect(l));l.connect(g);send(g,.45)};
+  return{M,ok,at,hz,env,osc,lpf,send,pluck,thump,air,pad,bell,slide,pop,blip,bass,swell};
+}
