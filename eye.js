@@ -39,13 +39,13 @@ function place(d){const l=L.F.line;if(d<=l[0][2])return[l[0][0]+L.F.dx*(d-l[0][2
 const START=-10;
 function begin(m,e,live){L=m&&m.eye?m:null;on=!!L;env=e;F=START;stun=0;gaze=null;gcd=7;jam=[];nextJam=rnd(7,12);Crash.stop();end=null;scene=null;seen=false;quiet=!live;if(L){const p=place(F-20);eye.x=p[0];eye.y=p[1];eye.open=1;eye.big=1;eye.lx=eye.ly=0}else sound.off()}
 function step(dt,b,st,ch){
-  if(!on||scene||end||st==='win')return;const d=distOf(b);if(d>1e5)return;const ahead=d-F,v0=135+ch*7;
+  if(!on||scene||end||st==='win')return;const d=distOf(b);if(d>1e5)return;const ahead=d-F,v0=116+ch*10.5;
   if(stun>0)stun-=dt;else if(st==='ready'){if(ahead>158)F+=dt*22}
-  else F+=dt*(gaze&&gaze.t>.55?.35:1)*v0*(ahead<250?.7:ahead<620?1:ahead<1200?1.9:3.4);
+  else F+=dt*(gaze&&gaze.t>.55?.35:1)*v0*(ahead<250?cl(.56+ch*.035,.5,.74):ahead<620?1:ahead<1200?cl(1.45+ch*.1,1.3,1.95):cl(2.5+ch*.18,2.2,3.4));
   /* it looks, it aims, and where it looks the picture breaks */
   const X=b.x-eye.x,Y=b.y-eye.y,l=Math.hypot(X,Y)||1;
   if(gaze){gaze.t+=dt;if(gaze.t<.6){gaze.ux=X/l;gaze.uy=Y/l}else if(!gaze.len){gaze.len=far(eye.x,eye.y,gaze.ux,gaze.uy);sound.charge()}if(gaze.t>1.15&&!gaze.shot){gaze.shot=1;sound.ray()}if(gaze.t>1.6)gaze=null}
-  else if(!quiet&&st==='play'&&stun<=0&&(gcd-=dt)<0&&l>190&&l<780&&env.clear(eye.x,eye.y,b.x,b.y)){gaze={t:0,ux:X/l,uy:Y/l,len:0};gcd=rnd(5,8);sound.look()}
+  else if(!quiet&&st==='play'&&stun<=0&&(gcd-=dt)<0&&l>190&&l<780&&env.clear(eye.x,eye.y,b.x,b.y)){gaze={t:0,ux:X/l,uy:Y/l,len:0};gcd=rnd(cl(8-ch*.6,5,9),cl(11-ch*.6,8,12));sound.look()}
 }
 const far=(x,y,ux,uy)=>{let d=50;while(d<900&&L.isOpen(Math.round((x+ux*d)/T),Math.round((y+uy*d)/T)))d+=6;return d};
 const onRay=(x,y,r)=>gaze&&gaze.len&&segD(x,y,eye.x,eye.y,eye.x+gaze.ux*gaze.len,eye.y+gaze.uy*gaze.len)<r;
@@ -67,6 +67,9 @@ function goo(x,vx0,vy0,vx1,vy1){
   for(let j=0;j<h;j++){const J=j+j0,s2=Math.sin(J*.29-t*1.3)*12;for(let i=0;i<w;i++){const I=i+i0,g=f.G[J*f.w+I]-F;let v=0;
     if(g<far){if(g<-70)v=K;else{const n=(S1[i]+s2+Math.sin((I+J)*.11+t*2.3)*14+(h2(I>>1,J>>1,tk)-.5)*20)*amp;v=g+n<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-46&&a>.972)v=0}else if(a>1-.02*(1-g/far))v=K}}}u32[j*w+i]=v;if(v){if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;b1=j}}}
   gt={f,k:tick,F,i0,j0,i1,j1,a:a0,b:b0,w:a1-a0+1,h:b1-b0+1};if(a1>=0)gx.putImageData(img,0,0,a0,b0,gt.w,gt.h);lay(x,f,gt)}
+/* the same rule for a small piece that EyE has left somewhere: G distances, F how far it has spread, rim a colour for the edge or nothing */
+function ooze(u,w,h,G,F,i0,j0,tk0,rim){const t=tk0/12,tk=tk0>>1,K=0xff000000;for(let j=0;j<h;j++){const J=j+j0,s2=Math.sin(J*.29-t*1.3)*7;for(let i=0;i<w;i++){const I=i+i0,k=j*w+i,g=G[k]-F;let v=0;if(g<120){if(g<-46)v=K;else{const n=Math.sin(I*.23+t*1.7)*8+s2+Math.sin((I+J)*.11+t*2.3)*9+(h2(I>>1,J>>1,tk)-.5)*18;v=g+(calm?0:n)<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-30&&a>.972)v=0}else if(a>1-.016*(1-g/120))v=K}}}u[k]=v}}
+  if(rim)for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=j*w+i;if(!u[k]&&(u[k-1]===K||u[k+1]===K||u[k-w]===K||u[k+w]===K))u[k]=rim}}
 function lay(x,f,g){if(g.w<1)return;x.save();x.imageSmoothingEnabled=false;x.drawImage(gc,g.a,g.b,g.w,g.h,f.x0+(g.i0+g.a)*Q,f.y0+(g.j0+g.b)*Q,g.w*Q,g.h*Q);x.restore()}
 
 /* ---------- the eye, on its own small grid ---------- */
@@ -143,7 +146,7 @@ const CUT=[.55,1.15,1.75,2.55,3.55,4.05,5.55,6.6];let title=null;
 function word(s,px,font){const c=document.createElement('canvas'),g=c.getContext('2d');g.font=font.replace('$',px);const w=Math.ceil(g.measureText(s).width)+8,h=Math.ceil(px*1.5);c.width=w;c.height=h;g.font=font.replace('$',px);g.textBaseline='middle';g.fillStyle='#fff';g.fillText(s,4,h/2);crisp(g,w,h);return c}
 function start(again,done){if(!on)return;scene={t:0,r:again?1.35:1,done,k:-1};seen=false;title=null;F=-190;eye.open=0;eye.big=1.15;const p=place(START-20);eye.x=p[0];eye.y=p[1];if(calm)scene.t=CUT[5]}
 function skip(){if(end){if(end.t>2.1&&!end.go){end.go=1;env.again()}return true}if(!scene)return false;if(scene.t>.4&&scene.t<CUT[6])finish(true);return true}
-function finish(cut){const s=scene;if(!s)return;scene=null;if(!seen){seen=true;env.paint()}F=START;eye.open=1;eye.big=1;gcd=6;Music.bug&&Music.bug.reset();if(cut){Crash.stop();burst(.7);sound.zap(.12,.2,1)}s.done()}
+function finish(cut){const s=scene;if(!s)return;scene=null;if(!seen){seen=true;env.paint()}F=START;eye.open=1;eye.big=1;gcd=6;Music.bug&&Music.bug.reset();Mosh.hold(1.6,{force:1});if(cut){Crash.stop();burst(.7);sound.zap(.12,.2,1)}s.done()}
 function film(real,b){const s=scene;s.t+=Math.min(real,.05)*s.r;const t=s.t;let k=-1;while(k<CUT.length-1&&t>=CUT[k+1])k++;
   while(s.k<k){s.k++;switch(s.k){case 0:burst(.28);sound.zap(.07,.22,1.3);Music.bug?.smash(.2);break;case 1:burst(.85);sound.zap(.2,.3,.8);hang(.62,.5,{text:'ILLEGAL INSTRUCTION'});sound.drone();break;case 2:Music.bug?.bend(.6,1.6);sound.zap(.3,.12,.4);break;case 3:sound.lid();break;case 4:burst(.5);sound.zap(.1,.3,1.5);break;case 5:burst(1);sound.slam();seen=true;env.paint();Music.bug?.stutter(.12,5);break;case 6:burst(.8);sound.zap(.16,.28,.9);break;case 7:finish()}}
   if(!scene)return;F=t<CUT[2]?-190:mix(-190,START+4,sm(sg(t,CUT[2],CUT[3]+.5)));
@@ -186,5 +189,5 @@ function rip(x,cv,D,W,H,cx,cy,R,real,p){power=p;if(Math.random()<real*p*2.4)burs
 /* what a deleted process costs it */
 function hurt(n){if(!on||end)return;stun=Math.max(stun,.7+.2*n);F-=60+20*Math.min(3,n);burst(.35);eye.gx=rnd(-26,26)}
 let hushed=false;
-return{hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
+return{ooze,look,hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
 })();

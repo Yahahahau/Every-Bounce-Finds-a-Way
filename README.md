@@ -41,6 +41,8 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `dye.js` | The colour wheel in the shop (new colour 10 coins, recent colour 5) |
 | `pix.js` | The picture behind a menu going dark and falling apart into big pixels, and coming back together |
 | `scar.js` | Damaged places: black puddles and broken traps where EyE's processes live, sparks and glitches where shots hit |
+| `mosh.js` | Broken pictures: datamoshing (the old frame stays and is replaced block by block), stretched polygons, missing textures |
+| `bounce.js`, `bouncesounds.js` | The voice of the ball: one recording split into tap, body and thud, mixed again for every hit by speed, angle, material and space |
 | `hole.js` | Black holes: the lens that bends the picture, the tide on the ball, the spiral in and the rebirth |
 | `music.js`, `songs.js` | Beat follower and mixer, song list |
 | `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |

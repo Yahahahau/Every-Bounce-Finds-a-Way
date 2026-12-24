@@ -32,7 +32,7 @@ function print(A,w,h,s,X,Y){const adv=8,W=s.length*adv,lum=v=>(((v>>>1)&0x7f7f7f
 /* stop everything for dur seconds. steps: how many times it gets worse while frozen */
 function start(dur,q,o={}){on={t:0,dur,q,steps:o.steps||1,k:-1,msg:o.msg,plain:o.plain,look:o.look,s:o.text||TXT[R(TXT.length)],n:hex8(),y:.38+Math.random()*.34}}
 function draw(x,cv,D,W,H,real,col){
-  if(!on)return false;const s=on;s.t+=real;if(s.t>=s.dur){on=null;return false}
+  if(!on)return false;const s=on;s.t+=real;if(s.t>=s.dur){on=null;/* it lets go, but the broken picture stays on the glass and is replaced block by block */if(!s.plain||s.dur>.12)Mosh.hold(s.plain?.55:Math.min(2.2,.9+s.dur),{pic:c.width?c:null,force:1});return false}
   const k=Math.min(s.steps-1,Math.floor(s.t/s.dur*s.steps*1.25));
   if(k!==s.k){const z=s.plain?1:Math.max(2,Math.min(4,Math.round(W/320))),w=Math.ceil(W/z),h=Math.ceil(H/z);
     if(s.k<0){s.src=document.createElement('canvas');s.src.width=w;s.src.height=h;const q=s.src.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(cv,0,0,w,h);s.z=z}

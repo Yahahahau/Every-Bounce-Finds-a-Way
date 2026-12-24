@@ -15,15 +15,16 @@ let AC,buf={},lastPing=0;
 function wake(){
   if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
     for(const k in window.SND||{}){const b=atob(SND[k]),u=Uint8Array.from(b,x=>x.charCodeAt(0));AC.decodeAudioData(u.buffer,d=>buf[k]=d,()=>{})}
-    Glitch.init(AC);for(const k in window.SOFT||{}){const b=atob(SOFT[k]),u=Uint8Array.from(b,x=>x.charCodeAt(0));AC.decodeAudioData(u.buffer,d=>{buf['~'+k]=d;Squish.use(Object.keys(buf).filter(q=>q[0]==='~'))},()=>{})}}
+    Glitch.init(AC);Bounce.init(AC)}
   if(AC.state!=='running')AC.resume().catch(()=>{});Intro.on?Music.prime(AC):Music.start(AC);
 }
 function play(k,vol=1,rate=1){
   vol*=sv.set.vol*1.25;if(vol<.01||!AC||!buf[k]||sim)return;
   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf[k];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(Music.sfx||AC.destination);s.start();Music.duck(k,vol);
 }
-function squish(hit,r,x,vol=1){ // soft hit: hit = impact speed, r = ball size, x = place across the arena
-  if(!AC||sim||sv.set.vol<.01)return;Squish.play(AC,Music.sfx||AC.destination,buf,{hit:clamp((hit-80)/1100,0,1),size:r,x:x/R,vol:vol*sv.set.vol*1.9});Music.duck('ping',vol)}
+/* hit = impact speed, r = ball size, x = place across the screen (-1 to 1), o = what it hit and where (see bounce.js) */
+function squish(hit,r,x,vol=1,o){
+  if(!AC||sim||sv.set.vol<.01)return;Bounce.play(Music.sfx||AC.destination,{mat:'soft',tune:false,...o,hit:clamp((hit-60)/1050,0,1),size:r,x:x||0,vol:vol*sv.set.vol*1.15,scale:Music.playing&&sv.set.mus>0&&Music.now?Music.now.scale:null});Music.duck('ping',vol)}
 function ping(n,hit){
   if(!AC||AC.currentTime-lastPing<.035)return;lastPing=AC.currentTime;
   const m=(n-3)%28,i=m<15?m:28-m,tune=Music.playing&&sv.set.mus>0&&Music.now,semi=(tune?tune.scale:[0,2,4,7,9])[i%5]+12*(i/5|0)-(tune?24.75:19); // with music on, every bounce is a note of the song's key
@@ -34,34 +35,39 @@ let lastT=0;window.tickSnd=r=>{const n=performance.now();if(n-lastT>45){lastT=n;
 /* ---------- state of a run ---------- */
 let L=null,cfg=null,lv=-1,st='demo',ball=null,wt=0,time=0,paused=false,gemsGot=0,deaths=0,front=0,dead=0,cp=null,dash=0,bits=[],pops=[],waves=[],shake=0,kick={x:0,y:0,vx:0,vy:0},overT=0,why=null,sim=false,deep=null,zoom=1,lastHit=0,moved=0,vx=null,runCoins=0,combo=0,comboT=0;
 function mkBall(x,y){return{x,y,vx:0,vy:0,r:BR,cd:0,tr:[],hold:0,dr:0,ea:0,eb:0,va:0,vb:0,ct:0,nx:0,ny:-1,sz:0,hf:0,n:3,on:9,sq:0,spin:0,lx:0,ly:0}}
+/* how hard a level's own creatures are: rises with the chapter, and gives way a little each time they beat you here. A win forgets it */
+const fell={},heatOf=l=>Math.max(-.9,(deep?Math.min(5,deep.n*.45):l.ch+(l.eye?0:lv%6*.12))-Math.min(2.6,(fell[deep?'d':lv]||0)*.55));
+const KINDS=[['blink','spit'],['leak','blink','spit','static'],['lag','static','leak','spit','blink'],['lag','leak','spit','blink','static']];
+function foes(l){const c=deep?Math.min(3,deep.n/2|0):l.ch||0,i=deep?deep.n:lv%6;return{kinds:KINDS[Math.min(3,c)],turn:l.eye?0:Math.max(0,i-1),hard:heatOf(l)/5,n:l.eye?2+Math.min(4,c):!sv.pow?0:deep?(deep.n?1+(deep.n>5?1:0):0):i?1+(c>1&&i%2?1:0)+(c>3&&i>2?1:0):0}}
 function begin(l,state){
-  if(!sim){aim=null;warped=0;Bot.reset();Hole.reset()}cfg=l;L=mazeOf(l);st=state;wt=0;time=0;gemsGot=0;deaths=0;dead=0;dash=0;front=L.chase?-7:0;moved=0;bits=[];pops=[];waves=[];shake=0;why=null;pilot.path=null;pilot.leg=0;
+  if(!sim){aim=null;warped=0;Bot.reset();Hole.reset();Mosh.stop();bugged=false}cfg=l;L=mazeOf(l);st=state;wt=0;time=0;gemsGot=0;deaths=0;dead=0;dash=0;front=L.chase?-7:0;moved=0;bits=[];pops=[];waves=[];shake=0;why=null;pilot.path=null;pilot.leg=0;
   for(const d of L.doors){d.open=d.want=d.t=d.shake=0}if(!sim){vx=null;runCoins=0;combo=0}for(const g of L.gems)g.got=0;for(const c of L.coins){c.got=0;c.x=c.x0;c.y=c.y0}for(const c of L.cps)c.on=0;for(const e of L.ents)if(e.k==='sw'){e.on=0;e.pulse=0}
-  Blue.begin(L,{live:!sim&&state!=='demo',lv:deep||l.eye?-1:lv,deep:deep?deep.n:0});EyE.begin(L,eyeBox,!sim&&state!=='demo');Talk.hide();if(!sim){const q=!!L.eye&&sv.set.q==='auto';if(q!==thin){thin=q;size()}}Imps.begin(L,{env:impBox,live:!sim&&state!=='demo',n:l.eye?4+Math.min(3,l.ch):!sv.pow?0:deep?(deep.n?1+(deep.n>5?1:0):0):lv%6?1+(l.ch>1&&lv%2?1:0)+(l.ch>3?1:0):0});if(!sim)Scar.begin(L,{live:state!=='demo'&&Imps.on,posts:Imps.posts,eye:!!l.eye,clear:clearLine});{const live=!sim&&state!=='demo';Star.begin(L,{env:starBox,live,want:live&&(l.eye||deep&&deep.n%2===1||!deep&&lv>1&&lv%3!==0)})}L.hasLock=L.doors.some(d=>d.sides);cp={x:0,y:0,d:0,n:3,leg:0};ball=mkBall(0,0);kick.x=kick.y=kick.vx=kick.vy=0;if(!sim){look.x=look.y=0;if(state!=='demo'){cam.x=0;cam.y=0;cam.s=view().s*.55}else{cam.x=0;cam.y=0}}
+  Blue.begin(L,{live:!sim&&state!=='demo',lv:deep||l.eye?-1:lv,deep:deep?deep.n:0});EyE.begin(L,eyeBox,!sim&&state!=='demo');Talk.hide();if(!sim){const q=!!L.eye&&sv.set.q==='auto';if(q!==thin){thin=q;size()}}Imps.begin(L,{env:impBox,live:!sim&&state!=='demo',...foes(l)});if(!sim)Scar.begin(L,{live:state!=='demo'&&Imps.on,posts:Imps.posts,eye:!!l.eye,clear:clearLine});{const live=!sim&&state!=='demo';Star.begin(L,{env:starBox,live,want:live&&(l.eye||deep&&deep.n%2===1||!deep&&lv>1&&lv%3!==0)})}L.hasLock=L.doors.some(d=>d.sides);cp={x:0,y:0,d:0,n:3,leg:0};ball=mkBall(0,0);kick.x=kick.y=kick.vx=kick.vy=0;if(!sim){look.x=look.y=0;if(state!=='demo'){cam.x=0;cam.y=0;cam.s=view().s*.55}else{cam.x=0;cam.y=0}}
 }
 const burst=(x,y,n,c,pw=1)=>{if(sim||calm)return;for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(60,420)*pw;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:rnd(.45,1.1),r:rnd(3,8),c:c||2,k:3+rnd(4)|0,a:rnd(6)})}},wave=(x,y,n,r,c=2)=>{if(!sim)waves.push({x,y,n,r,c,t:0})};
 function shoot(dx,dy,sp){ // direction * power
   if(st==='ready'){st='play';Hint.hide()}const b=ball,p=Math.hypot(dx,dy)||1,v=sp||430+680*p,w=L.water?.92:1;
   b.vx=dx/p*v*w;b.vy=dy/p*v*w;b.still=0;b.hold=0;b.ct=0;b.was=0;b.rt=9;dash++;moved=1;const a=Math.atan2(dy,dx),k=p*13*soft(b);b.va+=k*Math.cos(2*a);b.vb+=k*Math.sin(2*a);
-  if(!sim){for(let k=0;k<7;k++)bits.push({x:b.x,y:b.y,vx:-b.vx*rnd(.1,.5)+rnd(-90,90),vy:-b.vy*rnd(.1,.5)+rnd(-90,90),t:rnd(.25,.55),r:rnd(2,5),c:2,k:4,a:0});if(st!=='demo')play('spring',.38,rnd(.95,1.12))}
+  if(!sim){for(let k=0;k<7;k++)bits.push({x:b.x,y:b.y,vx:-b.vx*rnd(.1,.5)+rnd(-90,90),vy:-b.vy*rnd(.1,.5)+rnd(-90,90),t:rnd(.25,.55),r:rnd(2,5),c:2,k:4,a:0});if(st!=='demo'){play('spring',.3,.92+.22*Math.min(1,p));squish(260+500*p,20,fpos.x/W*2-1,.42,{mat:'soft'})}}
 }
 function kill(e){
-  if(dead||st==='win')return;if(e.k==='eye'&&!sim){EyE.caught(ball);dead=1e9;deaths++;aim=null;shake=1;$('hud').hidden=true;Hint.hide();return}const hole=e.k==='hole'&&!sim&&!Hole.calm;dead=.62;deaths++;const b=ball;if(hole){dead=Hole.SUCK+.62;Hole.swallow(e,b,st==='demo');b.tr=[]}else{burst(b.x,b.y,30,2,1.3);burst(b.x,b.y,10,3);wave(b.x,b.y,b.n,170,3)}shake=hole?.5:1;aim=null;lastHit=e.k;if(!sim&&st!=='demo')Blue.died(e);
-  if(!sim&&st!=='demo'){if(!hole){play('splat',.75);if(AC)Squish.play(AC,Music.sfx||AC.destination,buf,{hit:.9,size:30,x:0,vol:sv.set.vol*1.6})}if(deep&&--deep.lives<=0){st='lose';overT=hole?Hole.SUCK+.4:.8}}
+  if(dead||st==='win')return;if(e.k==='eye'&&!sim){fell[lv]=(fell[lv]||0)+1;EyE.caught(ball);dead=1e9;deaths++;aim=null;shake=1;$('hud').hidden=true;Hint.hide();return}if(!sim&&st!=='demo'&&(e.k==='gaze'||e.k==='imp')){const k=deep?'d':lv;fell[k]=(fell[k]||0)+.5}bugged=!sim&&(!!L.eye||e.k==='imp');const hole=e.k==='hole'&&!sim&&!Hole.calm;dead=.62;deaths++;const b=ball;if(hole){dead=Hole.SUCK+.62;Hole.swallow(e,b,st==='demo');b.tr=[]}else{burst(b.x,b.y,30,2,1.3);burst(b.x,b.y,10,3);wave(b.x,b.y,b.n,170,3)}shake=hole?.5:1;aim=null;lastHit=e.k;if(!sim&&st!=='demo')Blue.died(e);
+  if(!sim&&st!=='demo'){if(!hole){play('splat',.75);squish(1000,30,0,1,{mat:'land'})}if(deep&&--deep.lives<=0){st='lose';overT=hole?Hole.SUCK+.4:.8}}
 }
-function respawn(){const b=mkBall(cp.x,cp.y);b.n=cp.n;ball=b;b.dr=1;pilot.path=null;pilot.leg=cp.leg;pilot.wait=0;if(L.chase)front=cp.d-9;if(L.eye){EyE.back(cp);if(!sim){Imps.reset();Rot.born(1);Glitch.play('chop',{v:.3,r:1.2})}}for(const d of L.doors)if(d.timed&&!d.smash){d.want=0;d.t=0}wave(cp.x,cp.y,6,90);if(!sim&&Hole.sw){Hole.rebirth(cp.x,cp.y);b.dr=0;shake=.5}else if(!sim&&st!=='demo')play('tick',.5,.8)}
+let bugged=false;
+function respawn(){if(bugged){bugged=false;Mosh.hold(1.5,{force:1})}const b=mkBall(cp.x,cp.y);b.n=cp.n;ball=b;b.dr=1;pilot.path=null;pilot.leg=cp.leg;pilot.wait=0;if(L.chase)front=cp.d-9;if(L.eye){EyE.back(cp);if(!sim){Imps.reset();Rot.born(1);Glitch.play('chop',{v:.3,r:1.2})}}for(const d of L.doors)if(d.timed&&!d.smash){d.want=0;d.t=0}wave(cp.x,cp.y,6,90);if(!sim&&Hole.sw){Hole.rebirth(cp.x,cp.y);b.dr=0;shake=.5}else if(!sim&&st!=='demo')play('tick',.5,.8)}
 function hitWall(b,nx,ny,hit,door){
   pressBall(b,nx,ny,hit,FX);b.w={nx,ny};const f=b.hf*FX.shake;kick.vx-=nx*f*190;kick.vy-=ny*f*190;
   const x=b.x-nx*b.r,y=b.y-ny*b.r;if(door){door.shake=1;if(!sim&&st!=='demo')play('tick',.6,.5);if(door.sides&&b.n===door.sides&&!door.want){openDoor(door);return}}
   else if(hit>150){b.n=b.n>=8?3:b.n+1;b.on=0;if(L.hasLock&&st!=='demo')pops.push({x:x+nx*46,y:y+ny*46,t:1,s:b.n})}
   wave(x,y,b.n,64);if(!sim)for(let k=0;k<4;k++){const s=rnd(60,240);bits.push({x,y,vx:nx*s-ny*rnd(-170,170),vy:ny*s+nx*rnd(-170,170),t:rnd(.3,.7),r:rnd(2,4),c:1,k:3,a:0})}
-  if(st!=='demo'){if(sv.set.bnc==='note')ping(b.n*2,hit);else squish(hit,20,0)}
+  if(st!=='demo'){const v=Math.hypot(b.vx,b.vy)||1,bad=L.eye?.55:Scar.near(b.x,b.y),o={mat:Star.god&&!sim?'core':door?'door':bad>.6&&!L.eye?'slime':Bounce.room(cfg.ch||0),tune:true,glance:Math.abs(b.vx*ny-b.vy*nx)/v,room:sim?0:reach(L,b.x,b.y,nx,ny),bug:bad};if(sv.set.bnc==='note'){ping(b.n*2,hit);squish(hit,20,fpos.x/W*2-1,.4,o)}else squish(hit,20,fpos.x/W*2-1,1,o)}
 }
 /* a release with no pull is a brake: the ball stops where it is and currents let it be until the next shot */
 const moving=b=>!b.still&&(b.hold>0||Math.hypot(b.vx,b.vy)>30);
 function brake(){
   const b=ball;if(st!=='play'&&st!=='demo'||dead||!moving(b))return;const sp=Math.hypot(b.vx,b.vy),a=Math.atan2(b.vy,b.vx);b.vx=b.vy=0;b.hold=0;b.ct=0;b.was=0;b.still=1;strain(b,.2+Math.min(.3,sp/2600),a);
-  wave(b.x,b.y,6,84);wave(b.x,b.y,6,48);if(!sim&&st!=='demo'){play('tick',.7,.55);play('ping',.3,.5)}
+  wave(b.x,b.y,6,84);wave(b.x,b.y,6,48);if(!sim&&st!=='demo'){play('tick',.5,.55);squish(200+sp*.45,24,fpos.x/W*2-1,.7,{mat:'land'})}
 }
 /* money: banked the moment it is touched, dying takes nothing back */
 let saveT;const earn=n=>{if(sim||st==='demo')return;sv.coins=(sv.coins||0)+n;runCoins+=n;clearTimeout(saveT);saveT=setTimeout(save,500)};
@@ -70,7 +76,7 @@ function openDoor(d){d.want=1;if(d.timed)d.t=d.timed;wave(d.x,d.y,d.sides||4,150
 /* ---------- physics ---------- */
 let impHit=null;
 function step(dt){
-  wt+=dt;const b=ball;if(L.eye&&!dead)EyE.step(dt,b,st,cfg.ch);impHit=Imps.on&&!dead&&st!=='win'&&!sim?Imps.step(dt,b):null;if(!sim&&!dead&&st!=='win')Star.step(dt,b);
+  wt+=dt;const b=ball;if(L.eye&&!dead)EyE.step(dt,b,st,heatOf(cfg));impHit=Imps.on&&!dead&&st!=='win'&&!sim?Imps.step(dt,b):null;if(!sim&&!dead&&st!=='win')Star.step(dt,b);
   for(const d of L.doors){if(d.t>0){d.t-=dt;if(d.t<=0){d.want=0;if(!sim&&st!=='demo')play('tick',.7,.6)}}const inWay=!d.want&&Math.abs(b.x-d.x)<d.hw+b.r&&Math.abs(b.y-d.y)<d.hh+b.r;d.open+=((d.want||inWay&&d.open>.5?1:0)-d.open)*(1-Math.exp(-dt*(d.want?11:7)));if(d.want&&d.open>.985)d.open=1}
   if(L.chase&&moved&&!dead&&st!=='win')front+=dt*L.chase;
   if(dead)return;
@@ -95,7 +101,7 @@ function step(dt){
 function die(b){if(!sim&&Star.safe(b))return;const e=L.eye&&EyE.hit(b)||(Imps.on?impHit:null)||deadly(L,b.x,b.y,wt,b.r*.8,front);if(e)kill(e)}
 let warped=0;
 function arrive(){if(st==='demo'){begin(cfg,'demo');Pix.set(calm?0:.85);return}if(st==='win')return;st='win';overT=calm||sim?.6:1.95;ball.vx=ball.vy=0;wave(L.exit.x,L.exit.y,8,420);burst(L.exit.x,L.exit.y,40,2,1.5);if(sim)return;if(calm)play('win',.8);else{vx={t:0,a:Math.atan2(ball.y-L.exit.y,ball.x-L.exit.x),d:Math.hypot(ball.x-L.exit.x,ball.y-L.exit.y)};suckScore()}
-  if(deep){earn(10+deep.n*5);deep.n++;sv.deep=Math.max(sv.deep||0,deep.n);save();return}
+  delete fell[deep?'d':lv];if(deep){earn(10+deep.n*5);deep.n++;sv.deep=Math.max(sv.deep||0,deep.n);save();return}
   const id=cfg.id,first=!sv.done[id],bonus=(first?25+cfg.ch*10:8)+(cfg.eye?40:0);delete fate[lv];sv.done[id]=1;earn(bonus);sv.last=LV[Math.min(LV.length-1,lv+1)].id;sv.ch=LV[at(sv.last)].ch;save();why={bonus,first}}
 /* the pull of the door: everything slides down to one point, stops, and lands on a chord */
 function suckScore(){if(!AC||sv.set.mute||sv.set.vol<.01)return;const k=synth(AC,Music.sfx||AC.destination,AC.currentTime+.01,0);k.M.gain.value=sv.set.vol*.95;k.slide(180,300,0,.26,.16);k.air(.05,1.12,.24,300,5200,1.05,.5,.8);k.swell([-29,-17,-12,-5],.1,1.18,.13,180,4200,10);for(let i=0,t=.12;t<1.14;i++){k.pluck(-5+[0,3,5,7,10][i%5]+12*(i/5|0)%36,t,.08+.005*i,.16,Math.sin(i*2)*.8,.4);t+=Math.max(.028,.115-.006*i)}k.slide(900,40,1.0,.3,.2,'triangle');k.thump(1.2,.95,200);k.slide(120,32,1.2,.9,.36);k.pad([-24,-17,-12,-8,2],1.22,1.9,.13,1500);k.air(1.2,.9,.14,5200,500,.004,.6,.5);[4,7,11,14,19,23].forEach((n,i)=>{k.pluck(n,1.24+i*.06,.15,.8,(i%2?-1:1)*.5);k.bell(n+12,1.3+i*.07,.03,(i%2?1:-1)*.6)});Music.duck('boom',1.2)}
@@ -234,10 +240,12 @@ const softPoly=(X,Y,r,n,a)=>{const m=Math.floor(n),f=n-m;x.beginPath();for(let i
 let tilt=0,tiltV=0,beats=0,rings=[];
 function pulseStep(real,pn){if(Music.hit&&pn){beats++;tiltV+=(beats%2?1:-1)*.34*Music.hit*pn;rings.push({t:0,p:Music.hit,x:ball.x,y:ball.y})}for(let q=real;q>0;q-=1/240){const h=Math.min(q,1/240);tiltV+=(-420*tilt-21*tiltV)*h;tilt+=tiltV*h}for(const r of rings)r.t+=real;rings=rings.filter(r=>r.t<.9)}
 /* what Blue may ask of the game: a sound, a puff, a few coins */
-const blueBox={snd(k){if(!AC)return;if(k==='dig'){play('tick',.4,.55);play('tick',.25,.8)}else if(k==='hey'){play('ping',.3,2.2);setTimeout(()=>play('ping',.26,2.9),85)}else if(k==='oh')play('ping',.4,2.7);else if(k==='bonk'){Squish.play(AC,Music.sfx||AC.destination,buf,{hit:.7,size:16,x:0,vol:sv.set.vol*1.7});play('ping',.3,1.8)}else if(k==='throw')play('dash',.35,1.5)},
+const blueBox={snd(k){if(!AC)return;if(k==='dig'){play('tick',.4,.55);play('tick',.25,.8)}else if(k==='hey'){play('ping',.3,2.2);setTimeout(()=>play('ping',.26,2.9),85)}else if(k==='oh')play('ping',.4,2.7);else if(k==='bonk'){squish(760,15,0,1,{mat:'door'});play('ping',.3,1.8)}else if(k==='throw')play('dash',.35,1.5)},
   boom(X,Y){burst(X,Y,16,3,.8);burst(X,Y,8,2,.7);wave(X,Y,6,120,3);shake=Math.max(shake,.45);if(AC){play('splat',.3,1.5);play('bass',.35,1.3)}},
   coin(n,X,Y){earn(n);pops.push({x:X,y:Y,t:1.3,s:'+'+n});for(let i=0;i<n;i++)chime(i)}};
 function blueStep(real){blueBox.ball=ball;blueBox.t=wt;blueBox.dead=!!dead||st==='win'||!!jr;blueBox.beat=Music.hit>.15;Blue.step(Math.min(real,.1),blueBox)}
+/* a nest close by: the picture in that place alone loses its frames now and then */
+let nestT=2;function nestWatch(real,b,ox,oy,S){Mosh.watch(real,0);const q=Scar.src.find(n=>Math.hypot(n[0]-b.x,n[1]-b.y)<430);if(!q){nestT=Math.min(nestT,1.2);return}if((nestT-=real)>0)return;nestT=rnd(2.6,5.5);const X=ox+q[0]*S,Y=oy+q[1]*S;Mosh.hold(rnd(.8,1.5),{at:[X,Y,250*S],clear:60});if(Math.random()<.5)Mosh.shards(X,Y,3,rnd(.2,.4))}
 function draw(real){
   {const h=Crash.loud?'hidden':'';if($('hud').style.visibility!==h)$('hud').style.visibility=h}if(Crash.on&&Crash.draw(x,cv,D,W,H,real,col))return;
   pulseStep(real,calm?0:sv.set.punch);if(vx&&vx.snap){drawVortex(real);x.setTransform(D,0,0,D,0,0);Rot.after(x,cv,D,W,H,W/2,H*.33,Math.min(W,H*.72)*.062,real);return}
@@ -256,6 +264,9 @@ function draw(real){
   const ox=scr.x-cam.x*S+rnd(-sh,sh)+(calm?0:kick.x*S),oy=scr.y-cam.y*S+rnd(-sh,sh)+(calm?0:kick.y*S);{const c=Math.cos(tilt)*D*S,s=Math.sin(tilt)*D*S,X=cam.x,Y=cam.y;x.setTransform(c,s,-s,c,D*(ox+cam.x*S)-(c*X-s*Y),D*(oy+cam.y*S)-(s*X+c*Y))}x.lineJoin=x.lineCap='round';x.textAlign='center';x.textBaseline='middle';
   const vx0=-ox/S-80,vy0=-oy/S-80,vx1=(W-ox)/S+80,vy1=(H-oy)/S+80,seen=(X,Y,m=160)=>X>vx0-m&&X<vx1+m&&Y>vy0-m&&Y<vy1+m;
   if(jr){const P0=wallPath(jr.old);x.save();x.translate(jr.P[0][0]-jr.old.exit.x,jr.P[0][1]-jr.old.exit.y);x.fillStyle=blendc(bg,ink,.13);x.fill(P0);x.strokeStyle=css(ink,.5);x.lineWidth=2/S;x.stroke(P0);if(jr.old.eye)EyE.eaten(x,jr.old);x.restore()}
+  /* what is wrong inside the rock: walls without texture, and the part of the slime that has soaked in */
+  const FC4=[css(bg),css(ink),css(ac),css(hz)];if(!home&&!jr&&!Talk.on){const e=EyE.at;Mosh.world(x,L,[vx0,vy0,vx1,vy1],L.eye&&EyE.ate?[[e.x,e.y,520,.12+.3*EyE.dbg.power]]:Scar.src,FC4)}
+  if(!home&&!jr)Scar.floor(x,[vx0,vy0,vx1,vy1],b,ink[0]+ink[1]+ink[2]>380&&!ate?0x55ffffff:0);
   /* the way */
   const P=wallPath(L);
   if(sv.set.viz!=='off'&&pn){ // every wall is an equaliser: blocks are knocked into the rock by the song
@@ -267,7 +278,7 @@ function draw(real){
   for(const e of L.ents)if(e.k==='flow'&&seen(e.x,e.y,700)){const l=Math.hypot(e.fx,e.fy),ux=e.fx/l,uy=e.fy/l,W0=Math.abs(e.dx)*e.hw+Math.abs(e.nx)*e.hh,H0=Math.abs(e.dy)*e.hw+Math.abs(e.ny)*e.hh;x.fillStyle=css(ac,.13);x.fillRect(e.x-W0,e.y-H0,W0*2,H0*2);x.strokeStyle=css(ac,.5);x.lineWidth=4;x.beginPath();for(let a=-W0+36;a<W0;a+=74)for(let c=-H0+36;c<H0;c+=74){const m=((t*l*.32+a*7+c*3)%74+74)%74-37,X=e.x+a+ux*m,Y=e.y+c+uy*m,k=11;x.moveTo(X-ux*k-uy*k,Y-uy*k+ux*k);x.lineTo(X,Y);x.lineTo(X-ux*k+uy*k,Y-uy*k-ux*k)}x.stroke()}
   if(L.chase&&front>0){x.fillStyle=css(hz,.88);x.beginPath();for(const[k,d]of L.dist)if(d<front+1){const X=(Math.floor(k/4096)-2048)*T,Y=(k%4096-2048)*T;if(!seen(X,Y,60))continue;const g=clamp(front-d,0,1);if(g>=1)x.rect(X-T/2-.6,Y-T/2-.6,T+1.2,T+1.2);else{x.moveTo(X,Y);x.arc(X,Y,T*.72*g*(1+.08*Math.sin(now*7+X)),0,TAU)}}x.fill()}
   for(const w of waves){w.t+=real*1.7;if(w.t>=1)continue;const k=1-(1-w.t)**3;gonP(w.x,w.y,w.r*k+8,Math.max(3,w.n),w.n+w.t);x.strokeStyle=css(col[w.c],(1-w.t)*.7);x.lineWidth=5*(1-w.t)+1;x.stroke()}waves=waves.filter(w=>w.t<1).slice(-40);
-  if(!home&&!jr){Scar.step(paused?0:real);Scar.floor(x,[vx0,vy0,vx1,vy1])}
+  if(!home&&!jr){Scar.step(paused?0:real);Scar.floor(x,[vx0,vy0,vx1,vy1],b,ink[0]+ink[1]+ink[2]>380&&!ate?0x55ffffff:0)}
   /* traps that live in the open */
   for(const e of L.ents){if(e.off>=1||!seen(e.x,e.y,320))continue;const t=e.bug?Scar.time(e):wt;
     if(e.k==='hole'&&!Hole.calm)Hole.floor(x,e,hz,css,ink);
@@ -310,6 +321,8 @@ function draw(real){
   if(vx&&!vx.snap){const k=Math.min(1,Math.sqrt(1.5e6/(cv.width*cv.height)));vx.snap=document.createElement('canvas');vx.snap.width=cv.width*k|0;vx.snap.height=cv.height*k|0;vx.snap.getContext('2d').drawImage(cv,0,0,vx.snap.width,vx.snap.height);vx.gl=Warp.load(vx.snap);vx.x=(ox+(L.exit.x)*S);vx.y=(oy+(L.exit.y)*S);vx.s=S}
   if(L.eye&&!jr&&!home){const e=EyE.at;EyE.tear(x,cv,D,W,H,ox+e.x*S,oy+e.y*S,(EyE.busy?430:330)*S,real);x.setTransform(D,0,0,D,0,0);EyE.over(x,W,H,say,b)}
   if(!home&&!jr&&!vx&&!Talk.on&&!EyE.busy)Scar.draw(x,cv,D,W,H,(a,b)=>[ox+a*S,oy+b*S],S,sv.set.tear);
+  if(!home&&!jr&&!vx&&!Talk.on&&!EyE.busy){const X=ox+b.x*S,Y=oy+b.y*S;if(L.eye&&st==='play'&&!paused){const e=EyE.at;Mosh.watch(real,EyE.dbg.power,ox+e.x*S,oy+e.y*S)}else if(st==='play'&&!paused&&!dead)nestWatch(real,b,ox,oy,S);
+    Mosh.spikes(x,D,W,H,cv,real,[X,Y],FC4);Mosh.draw(x,D,W,H,real,{ball:[X,Y],vel:[b.vx*S,b.vy*S],cam:[ox,oy],col})}
   Talk.over(x,W,H);
   if(!home&&!jr)Rot.after(x,cv,D,W,H,ox+b.x*S,oy+b.y*S,b.r*S,real);
   else if(jr&&jr.old.eye&&jr.t<1.7){const q=[ox+jr.P[0][0]*S,oy+jr.P[0][1]*S];EyE.rip(x,cv,D,W,H,q[0],q[1],Math.min(W,H)*.42,real,.8*(1-jr.t/1.7))}
@@ -326,11 +339,12 @@ const FC=newFace(),SF=newFace(),fpos={x:0,y:0,r:20};
 /* s: {vx,vy speed in ball sizes, aim, danger 0..1, hit 0..1, joy 0..1, awake} */
 function feel(F,X,Y,r,real,s){
   const t=nowS(),dx=ptr.x-X,dy=ptr.y-Y,d=Math.hypot(dx,dy),age=t-ptr.t,seen=ptr.t>0&&age<(ptr.touch?ptr.down?9:1.2:6),near=seen?1-clamp((d-r*1.2)/(r*4),0,1):0,sp=Math.hypot(s.vx,s.vy),fast=clamp(sp/60,0,1);
-  F.hit=Math.max(s.hit||0,F.hit-real*3.4);const spin=clamp((ptr.shake-.7)*2.5,0,1)*(d<r*14?1:0);F.calm0=sp<2&&!s.aim&&age>7&&!s.awake?F.calm0+real:0;
+  F.hr=Math.max(s.hit||0,(F.hr||0)-real*3.4);F.hit+=(F.hr-F.hit)*(1-Math.exp(-real*34));const spin=clamp((ptr.shake-.7)*2.5,0,1)*(d<r*14?1:0);F.calm0=sp<2&&!s.aim&&age>7&&!s.awake?F.calm0+real:0;
   let lx=0,ly=0;if(s.aim){lx=s.aim.dx/s.aim.p;ly=s.aim.dy/s.aim.p}else if(seen){const k=Math.min(1,d/(r*4))/(d||1);lx=dx*k;ly=dy*k;if(fast>.4){lx=lx*.65+s.vx/sp*.35;ly=ly*.65+s.vy/sp*.35}}else if(sp>2){lx=s.vx/sp*Math.min(1,sp/25);ly=s.vy/sp*Math.min(1,sp/25)}else{const q=Math.floor(t/1.7);lx=Math.sin(q*12.9)*.7;ly=Math.sin(q*7.3)*.35} // nobody around: it glances about
   const calmly=!s.aim&&(s.danger||0)<.25,joy=Math.max(s.joy||0,calmly&&d<r*1.5&&seen?1:0),to={x:lx,y:ly,happy:joy,smile:clamp(.8+near*.35+joy*.3-(s.danger||0)*1.7-F.sleep*.4,-1,1.2),open:s.aim?.25+.55*s.aim.f:Math.max(clamp((fast-.45)*1.5,0,.9)*(1-(s.danger||0)*.4),joy*.75,(s.danger||0)*.45,spin*.5,near>.4&&ptr.v>1500?.7:0),wide:Math.max(s.danger||0,near*clamp((ptr.v-900)/1500,0,1),s.aim?.35:0,near*.25),worry:s.danger||0,firm:s.aim?.35+.65*s.aim.f:0,blush:calmly?clamp(near*1.5-.3,0,1):0,sleep:F.calm0>0?clamp(F.calm0/2,0,1):0,dizzy:spin};
   to.gasp=to.brow=to.tear=to.spark=0;F.tt=(F.tt+real*.8)%100;if(s.mood){to.wide=to.worry=to.firm=to.open=to.happy=to.blush=to.sleep=0;F.calm0=0;Object.assign(to,s.mood);if(s.mood.shake&&!calm){to.x+=Math.sin(t*41)*.12;to.y+=Math.cos(t*37)*.08}}
-  const q=(k,v)=>F[k]+=(to[k]-F[k])*(1-Math.exp(-real*v));for(const k of['gasp','brow','tear','spark'])q(k,12);q('x',15);q('y',15);for(const k of['smile','open','wide','worry','firm'])q(k,13);q('happy',18);q('blush',5);q('sleep',F.calm0>0?1.6:16);q('dizzy',8)}
+  /* springs that never overshoot: a change of mood starts gently and arrives gently, whatever it interrupts */
+  const Vv=F.v||(F.v={}),dtF=Math.min(real,.05),q=(k,v)=>{const w=v*1.3,a=F[k]-to[k],z=((Vv[k]||0)+w*a)*dtF,e=Math.exp(-w*dtF);Vv[k]=((Vv[k]||0)-w*z)*e;F[k]=to[k]+(a+z)*e};to.aimk=s.aim?1:0;if(F.aimk===undefined)F.aimk=0;q('aimk',15);for(const k of['gasp','brow','tear','spark'])q(k,12);q('x',15);q('y',15);for(const k of['smile','open','wide','worry','firm'])q(k,13);q('happy',18);q('blush',5);q('sleep',F.calm0>0?1.6:16);q('dizzy',8)}
 /* what the ball feels in every scene of the story. x and y come from what it looks at */
 const MOOD={shock:{gasp:.75,wide:1,smile:-.1,brow:-.7},curious:{smile:.55,wide:.45,brow:-.25},worry:{smile:-.5,wide:.5,worry:.6,brow:-.9,tear:.7},fear:{smile:-.9,wide:.9,worry:1,brow:-1,tear:1,shake:1},terror:{gasp:1,wide:1.2,worry:1,smile:-1,brow:-1,tear:1,shake:1},hope:{smile:.7,wide:.4,brow:-.5,spark:.4},awe:{open:.75,smile:1,wide:.8,spark:1},firm:{smile:.45,firm:.7,brow:1},brave:{smile:1,open:.7,brow:.8,firm:.3},joy:{happy:1,open:.9,smile:1.1,blush:.9},dizzy:{dizzy:1,gasp:.5,smile:0},relief:{smile:.9,blush:.5,sleep:.5},power:{smile:1.1,open:.55,brow:.7,firm:.3,spark:.7}};
 const toward=(X,Y)=>{const a=X-ball.x,c=Y-ball.y,l=Math.hypot(a,c)||1;return{x:a/l,y:c/l}};
@@ -479,7 +493,7 @@ function drawFly(real,ox,oy,S){
 function flyStep(real){
   if(vx&&vx.fly&&vx.go>=.46){const f=vx.launch;f();return}
   if(!jr)return;jr.t+=real*(jr.fast?2.6:1);if(jr.t<FLY)return;
-  const J=jr;jr=null;const v=view();cam.x=cam.y=0;cam.s=v.s;scr.x=v.x;scr.y=v.y;J.land();wave(0,0,8,320);wave(0,0,6,190,1);burst(0,0,22,2,1.1);shake=.7;kick.vy+=170;ball.va=-9*FX.soft;ball.vb=0;if(AC)squish(560,26,0);
+  const J=jr;jr=null;const v=view();cam.x=cam.y=0;cam.s=v.s;scr.x=v.x;scr.y=v.y;J.land();wave(0,0,8,320);wave(0,0,6,190,1);burst(0,0,22,2,1.1);shake=.7;kick.vy+=170;ball.va=-9*FX.soft;ball.vb=0;if(AC)squish(900,26,0,1.1,{mat:'land'});
 }
 function flyScore(){if(!AC||sv.set.mute||sv.set.vol<.01)return;const k=synth(AC,Music.sfx||AC.destination,AC.currentTime+.01,0),o=.46;k.M.gain.value=sv.set.vol*.9;k.slide(260,90,0,.3,.2);k.air(.16,.4,.3,300,6000,.3,.4,.8);k.slide(110,900,.3,.24,.2,'triangle');
   k.thump(o,.8,190);k.pad([-24,-12,-5,2,7],o,2.1,.12,1700);k.bell(19,o+.02,.05,-.4);k.bell(26,o+.08,.04,.4);for(let i=0;i<14;i++)k.pluck([-5,0,2,7,9][i%5]+12*(i/5|0),o+.06+i*.085,.05+.004*i,.3,Math.sin(i*1.7)*.7,.6);
@@ -602,8 +616,9 @@ function knowsBlue(){return!!(sv.hi||sv.talk===2||sv.core)}
 function greet(){if(!cfg.eye){Hint.show(1);return}$('hud').hidden=true;Hint.hide();const l=cfg;EyE.start(!!l.met,()=>{if(cfg!==l)return;const go=()=>{if(cfg!==l)return;l.met=1;l.name='EyE';hud();hudText();Hint.show(1)};if(!sv.pow||sv.talk!==2)Talk.start(ball,L,go);else{go();if(Math.random()<.6)setTimeout(()=>{if(cfg===l&&st!=='win'&&!dead&&!EyE.busy){Hint.hide();Talk.quick()}},2600)}})}
 /* what the processes and the conversation may ask of the game */
 const impBox={pow:()=>!!sv.pow,clear:(a,b,c,d)=>clearLine(a,b,c,d,4),time:()=>wt,burn(a,b,nx,ny){Scar.burn(a,b,nx,ny);const d=Math.hypot(a-ball.x,b-ball.y);if(d<700&&AC){const v=1-d/760;Glitch.play('blast',{d:.09,v:.3*v,r:rnd(1.7,2.5)});setTimeout(()=>Glitch.play('chop',{v:.16*v,r:2.3}),70);if(d<260&&!calm)shake=Math.max(shake,.18)}},shake(v){if(!calm)shake=Math.max(shake,v)},earn(n,X,Y){earn(n);pops.push({x:X,y:Y,t:1.2,s:'+'+n})},hit(n){if(L.eye)EyE.hurt(n)},wipe(){if(L.eye)EyE.hurt(4);wave(ball.x,ball.y,4,520);if(AC)play('win',.6,.8)},
+  oom(X,Y){const d=Math.hypot(X-ball.x,Y-ball.y);if(d<520){Mosh.hold(.9,{force:1});if(!calm)shake=Math.max(shake,.3)}},
   god:()=>Star.god,broke:()=>Star.broke(ball),
-  snd(k,n=1){if(!AC)return;if(k==='wake')Glitch.play('chop',{v:.2,r:1.9});else if(k==='dash'){play('dash',.3,.7);Glitch.play('blast',{d:.1,v:.16,r:1.5})}else if(k==='hop')Glitch.play('blast',{d:.05,v:.17,r:2.2});else if(k==='spit')play('splat',.3,1.9);else if(k==='pop')play('tick',.5,1.8);else if(k==='select'){play('tick',.7,1.5);play('ping',.5,.9+.25*Math.min(4,n));for(let i=0;i<5;i++)setTimeout(()=>play('tick',.28,1+i*.22),130+i*50)}else if(k==='gone'){Glitch.play('die',{v:.42,r:1.5+.15*n});play('splat',.55,.8);play('ping',.55,2**([0,4,7,12,16][Math.min(4,n-1)]/12))}else if(k==='all'){play('bass',.7,.8);for(let i=0;i<6;i++)setTimeout(()=>chime(i*2),i*60)}}};
+  snd(k,n=1){if(!AC)return;if(k==='wake')Glitch.play('chop',{v:.2,r:1.9});else if(k==='dash'){play('dash',.3,.7);Glitch.play('blast',{d:.1,v:.16,r:1.5})}else if(k==='hop')Glitch.play('blast',{d:.05,v:.17,r:2.2});else if(k==='spit')play('splat',.3,1.9);else if(k==='leak'){play('tick',.32,.7+n*.13);Glitch.play('blast',{d:.03,v:.1,r:.8+n*.14})}else if(k==='oom'){Glitch.play('die',{v:.34,r:.75});play('bass',.35,.6)}else if(k==='lag'){for(let i=0;i<3;i++)setTimeout(()=>Glitch.play('chop',{d:.07,v:.2,r:1.1}),i*130)}else if(k==='timeout')Glitch.play('die',{v:.22,r:1.8,rev:1});else if(k==='pop')play('tick',.5,1.8);else if(k==='select'){play('tick',.7,1.5);play('ping',.5,.9+.25*Math.min(4,n));for(let i=0;i<5;i++)setTimeout(()=>play('tick',.28,1+i*.22),130+i*50)}else if(k==='gone'){Glitch.play('die',{v:.42,r:1.5+.15*n});play('splat',.55,.8);play('ping',.55,2**([0,4,7,12,16][Math.min(4,n-1)]/12))}else if(k==='all'){play('bass',.7,.8);for(let i=0;i<6;i++)setTimeout(()=>chime(i*2),i*60)}}};
 /* what the immortal core may ask of the game */
 const starBox={time:()=>wt,say:s=>say(s),ball:()=>[fpos.x,fpos.y],
   found(on){aim=null;wave(ball.x,ball.y,8,260);burst(ball.x,ball.y,26,2,1.2);shake=Math.max(shake,.5);if(AC){play('win',.6,1.3);chime(4);chime(7)}
@@ -615,6 +630,7 @@ const starBox={time:()=>wt,say:s=>say(s),ball:()=>[fpos.x,fpos.y],
   crash(){shake=calm?0:1;strain(ball,.6,0);if(AC){Glitch.play('die',{v:.5,r:1.1});Glitch.play('blast',{d:.3,v:.35,r:.8});play('tick',.7,.5)}if(!calm&&sv.set.tear)setTimeout(()=>{if(!dead&&st==='play'&&!Crash.on)Crash.start(.42,.45,{text:'SHIELD.SYS HAS STOPPED'})},60)},
   snd(k){if(!AC)return;if(k==='low')play('ping',.4,1.8);else if(k==='end'){play('dash',.4,.7);play('ping',.35,.6)}else if(k==='card'){squish(300,30,0);play('dash',.3,1.3);[0,1,2].forEach(i=>setTimeout(()=>play('ping',.2,1+i*.25),220+i*110))}else if(k==='gulp'){play('dash',.35,1.6);setTimeout(()=>squish(520,26,0),380)}},
   pic(g,X,Y,r,q){const ea=q,m=Math.abs(q),tr=()=>{g.beginPath();g.ellipse(X,Y,r*Math.exp(q),r*Math.exp(-q),0,0,TAU)},t=performance.now()/1000;if(!Skins.paint(g,sv.skin,X,Y,r,tr,ea,0,{t,look:[.6,.1],aim:false,beat:0,spin:t*2,face:{...newFace(),...MOOD.joy,x:.5,y:0}},'#15152b')){tr();g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--acc');g.fill();g.strokeStyle='#15152b';g.lineWidth=3;g.stroke()}}};
+Mosh.setup({tear:()=>sv.set.tear,cv:()=>cv,size:()=>[W,H]});
 Hole.setup({audio:()=>AC,out:()=>Music.sfx,vol:()=>sv.set.mute?0:sv.set.vol,clear:(a,b,c,d)=>clearLine(a,b,c,d)});
 Talk.setup({known:knowsBlue,met(){if(!sv.hi){sv.hi=1;save()}},card:f=>Star.open(f),me(c){if(!c.clientWidth)return;const g=c.getContext('2d'),t=performance.now()/1000,w=.05*Math.sin(t*4);g.clearRect(0,0,176,176);const tr=()=>{g.beginPath();g.ellipse(88,96,58*Math.exp(w),58*Math.exp(-w),0,0,TAU)};if(!Skins.paint(g,sv.skin,88,96,58,tr,w,0,{t,look:[FC.x,FC.y],aim:false,beat:0,spin:t*.6,face:FC},'#15152b')){tr();g.fillStyle=Skins.tint||css(col[2]);g.fill();g.strokeStyle='#15152b';g.lineWidth=8;g.stroke()}},say:s=>say(s),slurp(){if(AC){squish(260,22,0);play('dash',.22,1.5)}},drip(){if(AC)for(let i=0;i<2;i++)setTimeout(()=>play('ping',.25,1.1+i*.35),150+i*90)},land(){strain(ball,.45,1.57);wave(ball.x,ball.y,20,120);if(AC)squish(420,24,0)},hush:v=>EyE.hush(v),roar(){EyE.roar();shake=calm?0:1},gain(){sv.pow=1;sv.talk=2;save()},power(){sv.pow=1;save();shake=calm?0:.8;wave(ball.x,ball.y,8,260);wave(ball.x,ball.y,6,150);strain(ball,.5,1.57);if(AC){play('win',.7,1.15);play('bass',.6,1)}},snd(){if(AC)for(let i=0;i<3;i++)setTimeout(()=>{play('tick',.5,.7+i*.2);Glitch.play('blast',{d:.07,v:.2,r:1.2+i*.3})},i*240)},blip(bad){if(!AC)return;if(bad)Glitch.play('hum',{d:.06,v:.3,r:.6+Math.random()*.4});else play('ping',.13,1.7+Math.random()*.5)}});
 function arriveAt(){hud();hudText();greet()}
