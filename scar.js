@@ -37,7 +37,9 @@ function stain(x,y,F=-40){if(!on)return;const w=wallNear(x,y)||{x,y,nx:0,ny:0};i
 /* how broken the place is, 0 to 1: the sound of a bounce asks */
 const near=(x,y)=>{let v=0;for(const n of nests)v=Math.max(v,1-Math.hypot(n.hx-x,n.hy-y)/230);return cl(v*1.3,0,1)*(on?1:0)};
 /* a shot broke here. nx,ny: which way is out of the wall */
-function burn(x,y,nx,ny){stain(x,y,-118);
+function burn(x,y,nx,ny){stain(x,y,-118);zap(x,y,nx,ny)}
+/* the short circuit alone: lightning, chips, the picture broken for a moment */
+function zap(x,y,nx,ny){
   burns.push({x,y,t:2.6,r:R(58,78),cut:[]});if(burns.length>4)burns.shift();
   for(let i=0;i<5;i++)bolts.push({x,y,a:Math.atan2(ny,nx)+(i-2)*.72+R(-.2,.2),l:R(46,104),t:R(.22,.5),s:Math.random()*1e5|0});
   for(let i=0;i<22;i++){const a=Math.atan2(ny,nx)+R(-1.35,1.35),v=R(70,380);chips.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:R(.35,.95),s:[4,6,6,8,10][i%5],c:['#050507','#ff2850','#050507','#fff'][i%4],b:1})}}
@@ -74,5 +76,5 @@ function draw(x,cv,D,W,H,pos,S,tear){
   if(!on||calm||!tear)return;x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;let n=0;
   for(const b of burns){if(n>2)break;const[X,Y]=pos(b.x,b.y);if(X<-80||Y<-80||X>W+80||Y>H+80)continue;n++;const k=cl(b.t/1.4,0,1);if(k>.5||h2(tick,b.x|0,5)<k*1.6)hurt(x,cv,D,W,H,b,X,Y,b.r*(.6+.4*k),k,S)}
   for(const q of nests){if(q.quiet||q.k<.06||n>2)continue;const[X,Y]=pos((q.hx+q.px)/2,(q.hy+q.py)/2);if(X<-130*S||Y<-130*S||X>W+130*S||Y>H+130*S)continue;n++;if(h2(tick>>2,q.hx|0,6)>.9)continue;hurt(x,cv,D,W,H,q,X,Y,118,q.k*.8,S,1)}x.restore()}
-return{begin,step,time,burn,stain,near,front,windows,/* where the walls lose their texture: [x,y,radius,how much] */get src(){return on?nests.filter(n=>!n.quiet).map(n=>[n.px,n.py,n.e.gone?190:270,n.e.gone?.34:.6]):[]},sparks,draw,get dbg(){return{nests,stains,burns,bolts,chips}}};
+return{begin,step,time,burn,zap,stain,near,front,windows,/* where the walls lose their texture: [x,y,radius,how much] */get src(){return on?nests.filter(n=>!n.quiet).map(n=>[n.px,n.py,n.e.gone?190:270,n.e.gone?.34:.6]):[]},sparks,draw,get dbg(){return{nests,stains,burns,bolts,chips}}};
 })();

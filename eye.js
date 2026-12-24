@@ -40,7 +40,7 @@ function place(d){const l=L.F.line;if(d<=l[0][2])return[l[0][0]+L.F.dx*(d-l[0][2
 const START=-10;
 function begin(m,e,live){L=m&&m.eye?m:null;on=!!L;env=e;F=START;stun=0;gaze=null;gcd=7;jam=[];nextJam=rnd(7,12);Crash.stop();end=null;scene=null;seen=false;quiet=!live;if(L){const p=place(F-20);eye.x=p[0];eye.y=p[1];eye.open=1;eye.big=1;eye.lx=eye.ly=0}else sound.off()}
 function step(dt,b,st,ch){
-  if(!on||scene||end||st==='win')return;const d=distOf(b);if(d>1e5)return;const ahead=d-F,v0=116+ch*10.5;
+  if(!on||scene||end||st==='win'||lead)return;const d=distOf(b);if(d>1e5)return;const ahead=d-F,v0=116+ch*10.5;
   if(stun>0)stun-=dt;else if(st==='ready'){if(ahead>158)F+=dt*22}
   else F+=dt*(gaze&&gaze.t>.55?.35:1)*v0*(ahead<250?cl(.56+ch*.035,.5,.74):ahead<620?1:ahead<1200?cl(1.45+ch*.1,1.3,1.95):cl(2.5+ch*.18,2.2,3.4));
   /* it looks, it aims, and where it looks the picture breaks */
@@ -50,10 +50,12 @@ function step(dt,b,st,ch){
 }
 const far=(x,y,ux,uy)=>{let d=50;while(d<900&&L.isOpen(Math.round((x+ux*d)/T),Math.round((y+uy*d)/T)))d+=6;return d};
 const onRay=(x,y,r)=>gaze&&gaze.len&&segD(x,y,eye.x,eye.y,eye.x+gaze.ux*gaze.len,eye.y+gaze.uy*gaze.len)<r;
-function hit(b){if(!on||end||scene)return null;if(cell(L.F.G,b.x,b.y)<F+3||Math.hypot(b.x-eye.x,b.y-eye.y)<52)return{k:'eye'};if(gaze&&gaze.t>1.15&&gaze.t<1.5&&onRay(b.x,b.y,24))return{k:'gaze'};return null}
+function hit(b){if(!on||end||scene||lead)return null;if(cell(L.F.G,b.x,b.y)<F+3||Math.hypot(b.x-eye.x,b.y-eye.y)<52)return{k:'eye'};if(gaze&&gaze.t>1.15&&gaze.t<1.5&&onRay(b.x,b.y,24))return{k:'gaze'};return null}
 const risk=(x,y,t)=>cell(L.F.G,x,y)<F+30+t*150||!!(gaze&&gaze.len&&onRay(x,y,34));
 function flash(c){if(!on)return;stun=2.8;F-=150;gaze=null;gcd=Math.max(gcd,3);sound.flash();burst(.5);white=1;wx=c.x;wy=c.y}
 function back(c){if(on)F=Math.min(F,cell(L.F.D,c.x,c.y)-430);gaze=null}
+/* a film leads it: {F, x, y, open, big, sy, power, red, wide, gaze, field(x,y,distance), keep} */
+let lead=null;
 let white=0,wx=0,wy=0,power=0,hold=0,strips=[],full=0;const burst=p=>{full=Math.max(full,p)};
 
 /* ---------- slime ---------- */
@@ -64,12 +66,12 @@ function goo(x,vx0,vy0,vx1,vy1){
   if(hold&&hold.f===f&&hold.k===tick&&i0>=hold.i0&&j0>=hold.j0&&i1<=hold.i1&&j1<=hold.j1&&Math.abs(F-hold.F)<Q*4)return lay(x,f,hold);
   i0=Math.max(0,i0-8);j0=Math.max(0,j0-8);i1=Math.min(f.w,i1+8);j1=Math.min(f.h,j1+8);const w=i1-i0,h=j1-j0;if(w<1||h<1)return;let a0=w,b0=h,a1=-1,b1=-1;
   if(gc.width!==w||gc.height!==h||!img){gc.width=w;gc.height=h;img=gx.createImageData(w,h);u32=new Uint32Array(img.data.buffer)}
-  [a0,b0,a1,b1]=flood(u32,w,h,f,F,i0,j0,tick,stun>0?1.7:1);
+  [a0,b0,a1,b1]=flood(u32,w,h,f,F,i0,j0,tick,stun>0?1.7:lead&&lead.amp||1,lead&&lead.field);
   gt={f,k:tick,F,i0,j0,i1,j1,a:a0,b:b0,w:a1-a0+1,h:b1-b0+1};if(a1>=0)gx.putImageData(img,0,0,a0,b0,gt.w,gt.h);lay(x,f,gt)}
 /* the slime itself: which squares are black at this tick. f: the distances, F: how far it has come, (i0,j0): the corner of the piece that is wanted */
-function flood(u32,w,h,f,F,i0,j0,tick,amp){let a0=w,b0=h,a1=-1,b1=-1;
+function flood(u32,w,h,f,F,i0,j0,tick,amp,fd){let a0=w,b0=h,a1=-1,b1=-1;
   const t=tick/12,tk=tick>>1,K=0xff000000,far=calm?0:270,S1=new Float32Array(w);for(let i=0;i<w;i++)S1[i]=Math.sin((i+i0)*.23+t*1.7)*13;
-  for(let j=0;j<h;j++){const J=j+j0,s2=Math.sin(J*.29-t*1.3)*12;for(let i=0;i<w;i++){const I=i+i0,g=f.G[J*f.w+I]-F;let v=0;
+  for(let j=0;j<h;j++){const J=j+j0,s2=Math.sin(J*.29-t*1.3)*12;for(let i=0;i<w;i++){const I=i+i0,g=fd?fd(f.x0+(I+.5)*Q,f.y0+(J+.5)*Q,f.G[J*f.w+I]-F):f.G[J*f.w+I]-F;let v=0;
     if(g<far){if(g<-70)v=K;else{const n=(S1[i]+s2+Math.sin((I+J)*.11+t*2.3)*14+(h2(I>>1,J>>1,tk)-.5)*20)*amp;v=g+n<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-46&&a>.972)v=0}else if(a>1-.02*(1-g/far))v=K}}}u32[j*w+i]=v;if(v){if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;b1=j}}}return[a0,b0,a1,b1]}
 function lay(x,f,g){if(g.w<1)return;x.save();x.imageSmoothingEnabled=false;x.drawImage(gc,g.a,g.b,g.w,g.h,f.x0+(g.i0+g.a)*Q,f.y0+(g.j0+g.b)*Q,g.w*Q,g.h*Q);x.restore()}
 
@@ -89,9 +91,9 @@ function mind(E,b,real,near,shut){const X=b.x-E.x,Y=b.y-E.y,l=Math.hypot(X,Y)||1
 function iris(x,E,tk,power,seed){if(E.k!==tk){E.k=tk;E.g.clearRect(0,0,66,66);lids(E.g,33,33,Math.min(31,46*E.big/P),E.open,E.lx,E.ly,'#000','#fff');crisp(E.g,66,66)}orb(x,E.c,E,power,seed)}
 function body(x){
   if(!on||scene&&scene.t<CUT[2]+.35)return;const n=66;if(ec.k!==tick){ec.k=tick;if(ec.width!==n)ec.width=ec.height=n;ex.clearRect(0,0,n,n);lids(ex,n/2,n/2,Math.min(31,46*eye.big/P),eye.open,eye.lx,eye.ly,'#000','#fff');crisp(ex,n,n)}
-  orb(x,ec,eye,power);
-  if(gaze&&gaze.t>.12){const q=gaze,len=q.len||far(eye.x,eye.y,q.ux,q.uy),fire=q.t>1.15&&q.t<1.5;x.fillStyle='#000';for(let d=46;d<len;d+=Q){const a=h2(d/Q|0,tick,11),X=eye.x+q.ux*d,Y=eye.y+q.uy*d;if(fire){const w=(20+a*26)*(1-sg(q.t,1.4,1.5));x.fillRect(Math.round((X-w/2)/Q)*Q,Math.round((Y-w/2)/Q)*Q,Math.round(w/Q+1)*Q,Math.round(w/Q+1)*Q)}else if(q.t<1.15&&a>(q.len?.3:.62)){const w=q.len?6:4;x.fillRect(X-w/2,Y-w/2,w,w)}}
-    if(fire){x.fillStyle='#fff';for(let d=46;d<len;d+=Q)if(h2(d/Q|0,tick,12)>.35)x.fillRect(eye.x+q.ux*d-3,eye.y+q.uy*d-3,7,7)}}
+  if(lead&&lead.sy&&lead.sy!==1){x.save();x.translate(eye.x,eye.y);x.scale(1,lead.sy);x.translate(-eye.x,-eye.y);orb(x,ec,eye,power);x.restore()}else orb(x,ec,eye,power);
+  if(gaze&&gaze.t>.12){const q=gaze,len=q.len||far(eye.x,eye.y,q.ux,q.uy),fire=q.t>1.15&&q.t<1.5;x.fillStyle='#000';for(let d=46;d<len;d+=Q){const a=h2(d/Q|0,tick,11),X=eye.x+q.ux*d,Y=eye.y+q.uy*d;if(fire){const w=(20+a*26)*(1-sg(q.t,1.4,1.5))*(q.w||1);x.fillRect(Math.round((X-w/2)/Q)*Q,Math.round((Y-w/2)/Q)*Q,Math.round(w/Q+1)*Q,Math.round(w/Q+1)*Q)}else if(q.t<1.15&&a>(q.len?.3:.62)){const w=q.len?6:4;x.fillRect(X-w/2,Y-w/2,w,w)}}
+    if(fire){x.fillStyle='#fff';for(let d=46;d<len;d+=Q)if(h2(d/Q|0,tick,12)>.35){const z=7*(q.w||1);x.fillRect(eye.x+q.ux*d-z/2,eye.y+q.uy*d-z/2,z,z)}}}
 }
 /* spikes and mines that belong to it */
 function spike(x,e,o,q){const n=Math.max(3,Math.round(e.len/Q)),w=e.len/n,H=e.h*o;x.fillStyle='#000';for(let i=0;i<n;i++){const u=(i+.5)/n*3%1,a=-e.len/2+i*w,k=1-Math.abs(u-.5)*1.7,j=h2(i,tick>>1,e.x|0);let h=Math.max(0,Math.round(H*k*(.86+.2*j)/Q)*Q);if(H<8||h<Q)h=(q>.36&&q<.6?j>.35:j>.72)?Q:0;if(!h)continue;const X=e.x+e.dx*a,Y=e.y+e.dy*a,X1=X+e.dx*w+e.sx*h,Y1=Y+e.dy*w+e.sy*h;x.fillRect(Math.min(X,X1)-.3,Math.min(Y,Y1)-.3,Math.abs(X1-X)+.6,Math.abs(Y1-Y)+.6)}}
@@ -108,7 +110,7 @@ function rear(x,W,H,cx,cy,bx,by){if(!on||!seen)return false;x.save();x.fillStyle
     /* each has its own rhythm: long open, a quick blink, sometimes gone for a while */
     const T=calm?1:now*(.16+.12*h2(i,j,l*7+5))+h2(i,j,l*7+6)*9,f=T%1,cyc=h2(i+(T|0)*31,j,l+40),bl=f<.012||f>.985?0:f<.026||f>.97?1:f<.04||f>.955?2:3;let o=cyc>.86?0:bl;if(!calm&&h2(i*3+(now*5|0),j,l)>.994)o=1;if(wide)o=h2(i,j,tick>>1)>.5?0:1;
     const dx=bx-X,dy=by-Y,d=Math.hypot(dx,dy);let g=0;if(d>s*.35){const q=Math.atan2(dy,dx)+(h2(i,j,(now*.7|0)+l)>.93?2:0);g=1+((Math.round(q/TAU*8)%8)+8)%8}if(o===0&&l<2)continue;
-    const j1=!calm&&h2(i,tick>>1,j+l*50)>.975?Math.round((h2(i,tick,j)-.5)*6)*4:0;x.drawImage(look(o,g,gaze&&l===2&&h2(i,j,77)>.7?'#ff2850':col),Math.round((X-s/2)/2)*2+j1,Math.round((Y-s/2)/2)*2,Math.round(s/2)*2,Math.round(s/2)*2)}});
+    const j1=!calm&&h2(i,tick>>1,j+l*50)>.975?Math.round((h2(i,tick,j)-.5)*6)*4:0;x.drawImage(look(o,g,gaze&&l===2&&h2(i,j,77)>.7||lead&&lead.red&&h2(i,j,78)<lead.red?'#ff2850':col),Math.round((X-s/2)/2)*2+j1,Math.round((Y-s/2)/2)*2,Math.round(s/2)*2,Math.round(s/2)*2)}});
   x.fillStyle='#fff';if(!calm)for(let i=0;i<26;i++){const k=(tick>>2)+i*7;x.globalAlpha=.35;x.fillRect(Math.round(h2(i,k,21)*W/6)*6,Math.round(h2(i,k,22)*H/6)*6,6*(1+(h2(i,k,23)*4|0)),4)}x.restore();return true}
 
 /* ---------- the tearing: strips of the finished frame, put back in the wrong place ---------- */
@@ -184,8 +186,10 @@ function over(x,W,H,say,b){
 /* once per drawn frame, on real time */
 function frame(real,b,st){if(!on){if(power||full){power=full=0;strips=[]}return}if(real<=0)return;now+=real;acc+=real*12;while(acc>=1){acc--;tick++}white=Math.max(0,white-real*2.4);
   if(end){end.t+=real;if(end.hung===1&&!Crash.on){end.hung=2;if(end.did)end.t=1.7;sound.off()}if(end.t>.3&&!end.hung){end.hung=1;hang(3.2,1,{hard:1,steps:6,text:'ILLEGAL INSTRUCTION'});end.did=Crash.on}F+=real*(end.t<1.4?240:0);power=1;if(end.t<1.7)full=Math.max(full,.55);else full*=.5;sound.song(real,1);eye.lx*=.9;return}
-  if(!scene&&st!=='win')hitch(real,st,power);
+  if(!scene&&st!=='win'&&!lead)hitch(real,st,power);
   if(scene){film(real,b);power=scene?sg(scene.t,CUT[1],CUT[3])*.6:power;return}
+  if(lead){const q=lead;if(q.F!==undefined)F=q.F;const a=q.x!==undefined?[q.x,q.y]:place(F-24),e=q.hard?1:1-Math.exp(-real*(q.quick||7));eye.x+=(a[0]-eye.x)*e;eye.y+=(a[1]-eye.y)*e;if(!calm&&Math.random()<real*(1.6+(q.nerve||0))){eye.gx=rnd(-18,18);eye.gy=rnd(-12,12)}else if(Math.random()<real*12)eye.gx=eye.gy=0;power+=((q.power??.5)-power)*(1-Math.exp(-real*6));if(q.song!==0)sound.song(real,power*.9*(q.song??1));else sound.off();
+    if(q.look){eye.lx+=(q.look[0]-eye.lx)*.4;eye.ly+=(q.look[1]-eye.ly)*.4}else aimEye(q.at||b,real);eye.nb-=real;if(eye.nb<0){eye.nb=rnd(1.6,4.5);eye.blink=.14}eye.blink-=real;const o=q.open??1;eye.open+=((eye.blink>0&&o>.6&&!q.stare?0:o)-eye.open)*(1-Math.exp(-real*26));eye.big+=((q.big||1)-eye.big)*(1-Math.exp(-real*(q.hard?60:9)));gaze=q.gaze||null;return}
   const p=place(F-24),e=1-Math.exp(-real*7),d=Math.hypot(b.x-eye.x,b.y-eye.y);eye.x+=(p[0]-eye.x)*e;eye.y+=(p[1]-eye.y)*e;if(!calm&&Math.random()<real*1.6){eye.gx=rnd(-18,18);eye.gy=rnd(-12,12)}else if(Math.random()<real*12)eye.gx=eye.gy=0;
   const near=cl(1.12-(distOf(b)-F)/820,0,1),want=st==='win'?0:hushed?.05:.2+.8*near;power+=(want-power)*(1-Math.exp(-real*4));if(st!=='win')sound.song(real,power*.9);else sound.off();
   aimEye(b,real);eye.nb-=real;if(eye.nb<0){eye.nb=rnd(1.6,4.5);eye.blink=.16}eye.blink-=real;const o=hushed?0:stun>0?(stun>.5?0:.4):eye.blink>0?0:gaze?(gaze.t<1.15?.55:1.15):.86+.14*near;eye.open+=(o-eye.open)*(1-Math.exp(-real*26));eye.big+=((gaze?1.16:stun>0?.88:1+.08*near)-eye.big)*(1-Math.exp(-real*9))}
@@ -197,5 +201,5 @@ function rip(x,cv,D,W,H,cx,cy,R,real,p){power=p;if(Math.random()<real*p*2.4)burs
 /* what a deleted process costs it */
 function hurt(n){if(!on||end)return;stun=Math.max(stun,.7+.2*n);F-=60+20*Math.min(3,n);burst(.35);eye.gx=rnd(-26,26)}
 let hushed=false;
-return{field,flood,still,mind,iris,look,hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
+return{lead(v){lead=v;if(!v)gaze=null},reveal(){seen=true;env.paint()},dist:(x,y)=>cell(L.F.D,x,y),jolt:v=>burst(v),lids,crisp,field,flood,still,mind,iris,look,hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
 })();
