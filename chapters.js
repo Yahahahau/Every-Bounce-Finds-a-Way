@@ -14,8 +14,7 @@ function gon(x,y,r,m,rot=0){o.beginPath();for(let i=0;i<m-.001;i++){const a=i*TA
 const disc=(x,y,r)=>{o.beginPath();o.arc(x,y,Math.max(0,r),0,TAU)};
 const hop=(y0,y1,h,u)=>{const D=y1-y0;h=Math.max(h,-D+U*.03);const b=2*h+2*Math.sqrt(h*h+h*D);return y0-b*u+(b+D)*u*u};
 function hero(x,y,r,dt,cons,col){
-  const k=130/U/Math.max(dt,.004);if(ball.x!==null&&dt>0){ball.vx=(x-ball.x)*k*2;ball.vy=(y-ball.y)*k*2}ball.x=x;ball.y=y;
-  for(let q=dt;q>0;q-=1/240){const h=Math.min(q,1/240);ball.hold-=h;springBall(ball,h,A.F)}
+  filmBall(ball,x,y,U,dt,A.F);
   const s=ball.dr/ball.r,R=r*s,[sx,sy]=seat(ball);B=[x,y];tracePts(o,contour(sx-ball.nx*ball.sz*R,sy-ball.ny*ball.sz*R,R,ball.ea,ball.eb,cons||[],72));fill(col);
   /* a ball that has a face keeps it in the films too: it cheers on the way up, gasps on the way down, winces when it lands */
   if(A.face&&R>9){const vx=ball.vx||0,vy=ball.vy||0,l=Math.hypot(vx,vy)||1,q=1-Math.exp(-dt*12),f=hero.f||(hero.f={x:0,y:0,up:0,fly:0}),m=Math.min(1,l/900);f.x+=(vx/l*m-f.x)*q;f.y+=(vy/l*m-f.y)*q;f.up+=(Math.max(0,-vy)/900-f.up)*q;f.fly+=(Math.max(0,vy)/900-f.fly)*q;f.hit=ball.hold>0?ball.hf:0;const X1=sx-ball.nx*ball.sz*R,Y1=sy-ball.ny*ball.sz*R,P=contour(X1,Y1,R,ball.ea,ball.eb,cons||[],72);A.face(o,X1,Y1,R,()=>tracePts(o,P),ball.ea,ball.eb,f)}}

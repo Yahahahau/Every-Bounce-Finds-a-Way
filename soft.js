@@ -50,5 +50,12 @@ function springBall(b,h,F,pull){
   const w=pull?150:on?95:46-8*F.wob,z=pull?1:on?.8:Math.max(.08,.62-.32*F.wob),ta=k*Math.cos(2*a),tb=k*Math.sin(2*a);
   b.va+=(w*w*(ta-b.ea)-2*z*w*b.va)*h;b.vb+=(w*w*(tb-b.eb)-2*z*w*b.vb)*h;b.ea+=b.va*h;b.eb+=b.vb*h;strain(b,0,0);
 }
+/* Films move the ball by hand. There the stretch belongs to a burst of speed, never to speed itself: `sl` catches up with how fast
+   the ball already goes, and only what is faster than that pulls on it. So every flight starts long and is round again before
+   it ends. A jump of place (a cut, a second ball in the same frame) counts as no speed at all. */
+const ROUND=.13;
+function filmBall(b,x,y,U,dt,F){
+  const k=130/U/Math.max(dt,.004);if(b.x!==null&&dt>0){const far=Math.hypot(x-b.x,y-b.y)>U*14*Math.max(dt,.016);b.vx=far?0:(x-b.x)*k*2;b.vy=far?0:(y-b.y)*k*2}else if(b.x===null){b.vx=b.vy=b.ea=b.eb=b.va=b.vb=b.sl=0}b.x=x;b.y=y;if(!(dt>0))return;
+  const v=Math.hypot(b.vx,b.vy),q=b.sl||0,f=v>1?Math.max(0,1-q/v)*1.2:0;b.sl=q+(v-q)*(1-Math.exp(-dt/ROUND));const ox=b.vx,oy=b.vy;b.vx*=f;b.vy*=f;for(let q=dt;q>0;q-=1/240){const h=Math.min(q,1/240);b.hold-=h;springBall(b,h,F)}b.vx=ox;b.vy=oy}
 /* where to draw the centre: just after a contact the ball peels off the surface instead of jumping away */
 const seat=b=>{const k=b.rt<.24?.6*Math.exp(-b.rt*21):0;return k?[b.x-(b.x-b.rx)*k,b.y-(b.y-b.ry)*k]:[b.x,b.y]};

@@ -23,8 +23,7 @@ const gon=(x,y,r,m,rot)=>{o.beginPath();for(let i=0;i<m-.001;i++){const a=i*TAU/
 const hop=(y0,y1,h,u)=>{const D=y1-y0;h=Math.max(h,-D+U*.05);const b=2*h+2*Math.sqrt(h*h+h*D);return y0-b*u+(b+D)*u*u}; // thrown up by h, lands on y1 at u=1
 function newBall(){ball={x:null,y:0,vx:0,vy:0,r:17,dr:17,ea:0,eb:0,va:0,vb:0,ct:0,nx:0,ny:-1,hold:0,hf:0,sz:0}}
 function hero(x,y,r,dt,cons,col){
-  const k=130/U/Math.max(dt,.004);if(ball.x!==null&&dt>0){ball.vx=(x-ball.x)*k*2;ball.vy=(y-ball.y)*k*2}ball.x=x;ball.y=y;
-  for(let q=dt;q>0;q-=1/240){const h=Math.min(q,1/240);ball.hold-=h;springBall(ball,h,A.F)}
+  filmBall(ball,x,y,U,dt,A.F);
   const s=ball.dr/ball.r,R=r*s,[sx,sy]=seat(ball);tracePts(o,contour(sx-ball.nx*ball.sz*R,sy-ball.ny*ball.sz*R,R,ball.ea,ball.eb,cons||[],72));o.fillStyle=col;o.fill();
 }
 function goo(x1,y1,r1,x2,y2,r2){ // the neck between two drops: wide when they touch, thin just before it snaps
@@ -80,7 +79,7 @@ function bounces(dt){
   let r=rb,X0=px,Y0=py;if(t<GO){const v=t/GO;r=U*mix(.1*.84,.062,io(v));X0=Y0=0;Y0=U*.03*out(v);o.fillStyle=COL[0][2];
     for(let i=0;i<9;i++){const a=i*TAU/9+v*2.2+hash(i)*.4,k=sg(v,i*.03,.72+i*.03),l=mix(U*(.34+.1*hash(i+3)),0,k*k),z=U*(.013+.012*hash(i+9))*sg(v,0,.15);if(k<1){const qx=Math.cos(a)*l,qy=Math.sin(a)*l;disc(qx,qy,z);o.fill();goo(X0,Y0,r,qx,qy,z)}}}
   else{Y0+=U*.03*(1-sg(t,GO,GO+.2));r=mix(U*.062,rb,sg(t,GO,HIT[0]))}
-  trail(X0,Y0,r,c[2]);hero(X0,Y0,r,dt,[],c[2]);o.restore();
+  if(dt>0){trail(X0,Y0,r,c[2]);hero(X0,Y0,r,dt,[],c[2])}o.restore(); // as a backdrop for the dive it has no ball of its own
 }
 let past=[],dived=false;
 function trail(x,y,r,col){past.push([t,x,y]);while(past.length&&t-past[0][0]>.16)past.shift();const n=past.length;if(n<3)return;const L=[],R=[];for(let i=0;i<n-1;i++){const a=past[i],b=past[i+1],dx=b[1]-a[1],dy=b[2]-a[2],l=Math.hypot(dx,dy);if(l<.01)continue;const w=r*.85*(i/n);L.push([a[1]-dy/l*w,a[2]+dx/l*w]);R.unshift([a[1]+dy/l*w,a[2]-dx/l*w])}if(L.length<2)return;o.globalAlpha=.3;o.fillStyle=col;o.beginPath();for(const q of L.concat(R))o.lineTo(...q);o.closePath();o.fill();o.globalAlpha=1}
@@ -95,7 +94,7 @@ function dive(dt){
     gon(x,y,r/Math.cos(Math.PI/m)*.93,m,i*.24+twist*(i%2?1:.85));o.fillStyle=end?COL[0][0]:mixc(BAND[i%BAND.length],DARK,depth*.8);o.fill();if(!end&&r>U*.05){o.strokeStyle='rgba(15,12,11,.16)';o.lineWidth=r*.02;o.stroke()}}
   for(let i=0;i<26;i++){const k=(hash(i)+e*(.9+hash(i+50)*.9)*(1+e*.5))%1,a=hash(i+20)*TAU+e*.8,l=DG*1.1*k*k*k,z=U*.022*k*k;if(k>.25&&e>.25){gon(X+Math.cos(a)*l,Y+Math.sin(a)*l,z,3+i%5,a+e*5);o.fillStyle=i%2?COL[0][1]:COL[0][2];o.globalAlpha=.85*(1-sg(e,1.4,1.8));o.fill();o.globalAlpha=1}}
   const u=out(sg(e,.02,.42)),a0=ANG[5],g=U*.31,rad=mix(0,U*.07,u)*(1-sg(e,1.35,1.85)),a=a0-e*(5+e*3),x=X+Math.cos(a)*rad,y=Y+Math.sin(a)*rad;trail(x,y,U*.05,COL[0][2]);
-  o.strokeStyle=rgba(COL[0][0],.9*(1-sg(e,1.3,1.7)));o.lineWidth=U*.008;disc(x,y,U*.055);o.stroke();hero(x,y,U*.05,dt,[],COL[0][2]);
+  o.strokeStyle=rgba(COL[0][0],.9*(1-sg(e,1.3,1.7)));o.lineWidth=U*.008;{const m=Math.hypot(ball.ea,ball.eb);o.beginPath();o.ellipse(x,y,U*.055*Math.exp(m),U*.055*Math.exp(-m),Math.atan2(ball.eb,ball.ea)/2,0,TAU);o.stroke()}hero(x,y,U*.05,dt,[],COL[0][2]);
 }
 /* ---- title ---- */
 function layout(){

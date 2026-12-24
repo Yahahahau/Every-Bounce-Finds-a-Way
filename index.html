@@ -149,15 +149,15 @@ svg{display:block}
 #hint.still svg{display:none}#hint.still{background:color-mix(in srgb,var(--bg) 82%,var(--ink));border-radius:18px}
 @media(max-width:699px){#gear2{display:none}}
 /* pause: shapes that gain sides, like everything else here */
-#pau{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--ink);animation:veil .25s}
+#pau{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;animation:veil .25s}#hud,#hero,#list{transition:opacity .4s,filter .4s}body:has(#pau:not([hidden])) :is(#hud,#hint){opacity:.22!important}body:has(#home:not([hidden])):has(:is(#set,#shop):not([hidden])) #hero{opacity:.3}body:has(#home:not([hidden])):has(:is(#set,#shop):not([hidden])) #list{filter:brightness(.5)}
 @keyframes veil{from{opacity:0}}
 #pau h2{font-size:34px;font-weight:700;line-height:1.1}#pau>p{font-size:16px;opacity:.85}
-#pau button{position:relative;display:grid;place-items:center;color:var(--ink);font-weight:600;font-size:16px;animation:pgin .55s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i)*.055s)}
+#pau button{position:relative;display:grid;place-items:center;color:#fff;font-weight:600;font-size:16px;animation:pgin .55s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i)*.055s)}
 @keyframes pgin{from{transform:scale(.3) rotate(-50deg);opacity:0}}
 #pau .bx{position:relative;display:grid;place-items:center;width:104px;height:104px;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
 #pau .pg{position:absolute;left:-25%;top:-25%;width:150%;height:150%;overflow:visible;pointer-events:none}#pau .pg polygon{animation:spin 26s linear infinite;fill:color-mix(in srgb,var(--ink) 15%,var(--bg));stroke:color-mix(in srgb,var(--ink) 15%,var(--bg));stroke-width:12;stroke-linejoin:round;transition:fill .25s,stroke .25s}
 @keyframes spin{to{transform:rotate(360deg)}}
-#pau .ic{position:relative;width:34px;height:34px}
+#pau .ic{color:var(--ink);position:relative;width:34px;height:34px}
 #pgo{margin:8px 0 2px}#pgo .bx{width:176px;height:176px}#pgo .pg polygon{fill:var(--acc);stroke:var(--acc)}#pgo .ic{width:58px;height:58px;color:var(--on)}
 #pau .ro{display:flex;gap:clamp(6px,3vw,26px)}
 #pau button:active .bx{transform:scale(.88)}
@@ -325,6 +325,6 @@ body:has(#set:not([hidden])) #pau{display:none}
 <script src="chapters.js"></script>
 <script src="intro.js"></script>
 <script src="hint.js"></script><script src="blue.js"></script><script src="coin.js"></script><script src="dye.js"></script><script src="glitch-sound.js"></script><script src="glitch.js"></script><script src="crash.js"></script><script src="eye.js"></script><script src="rot.js"></script><script src="imps.js"></script><script src="drop.js"></script><script src="talk.js"></script><script src="star.js"></script>
-<script src="game.js"></script>
+<script src="pix.js"></script><script src="game.js"></script>
 </body>
 </html>
