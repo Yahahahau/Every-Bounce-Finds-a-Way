@@ -53,3 +53,5 @@
 #book .lv{flex:none}
 #book .tl{display:grid;gap:5px;position:relative}#book .tl>div{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.3;font-weight:500;animation:bkp2 .45s cubic-bezier(.2,1.5,.4,1) calc(var(--i)*.07s + .1s) backwards}#book .tl b{flex:none;width:46px;height:27px;display:grid;place-items:center;border-radius:14px;font-size:18px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,#ff2850 calc(12% + var(--i)*22%),#34343f)}
 #book .sec2{position:absolute;right:-7px;top:52px;z-index:2;background:#ffd23f;color:#15152b;font-weight:700;font-size:15px;padding:3px 14px 4px;border-radius:15px;transform:rotate(5deg);animation:bkp .5s cubic-bezier(.2,1.9,.4,1) .25s backwards}
+#book .leaf{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#book .pag.mz0 *{animation:none!important;transition:none!important}#book .pag.mz *{transform:none!important}#book .pag.na :not(.fr2 *){animation:none!important}#book .pag.na .kw{background-size:100% 74%}

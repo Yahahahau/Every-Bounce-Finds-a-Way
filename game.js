@@ -114,7 +114,7 @@ function tick(dt,real){
   shake=Math.max(0,shake-real*4);if(!sim)deform(aim?Math.max(dt,real*.5):Math.min(dt,.05));
   if(aim&&!dead){const k=Math.exp(-real*11);ball.vx*=k;ball.vy*=k} // pressing down is the brake
   const n=Math.max(1,Math.ceil(dt*240-.01));for(let i=0;i<n;i++){step(dt/n);if(st==='win')break}
-  if(dead){if(!sim&&Hole.advance(dt,ball)){const e=Hole.sw.e;wave(e.x,e.y,32,e.R);wave(e.x,e.y,32,e.R*.55);shake=1}dead-=real;if(dead<=0){dead=0;if(st!=='lose')respawn()}}
+  if(dead){if(!sim&&Hole.advance(dt,ball)){const e=Hole.sw.e;wave(e.x,e.y,32,e.R);wave(e.x,e.y,32,e.R*.55);shake=1}dead-=real;if(st==='lose')dead=Math.max(dead,.62);/* the last life: what died stays dead */else if(dead<=0){dead=0;respawn()}}
   else{ball.tr.push(...seat(ball),wt);while(ball.tr.length>6&&wt-ball.tr[2]>.34)ball.tr.splice(0,3)}
   if(st==='play')time+=real;
   if(st==='demo')Bot.step(real);
@@ -770,7 +770,7 @@ const openBook=(e,at)=>{if(wiping||Book.on)return;wake();const h=$('home').hidde
   closed(f){save();if(f)f();else if(AC)Music.start(AC)},level(i){$('pau').hidden=true;wipe(W/2,H/2,LV[i].c,()=>playLevel(i))},deep(){goFree(null,{getBoundingClientRect:()=>({x:W/2,y:H/2,width:0,height:0})})},start(){if(h){if(paused)pz()}else goLevel(at(sv.last),null,{getBoundingClientRect:()=>({x:W/2,y:H/2,width:0,height:0})})}},at)};
 $('bk1').onclick=e=>openBook(e);$('bk2').onclick=e=>openBook(e);if(!sv.book)$('bk1').classList.add('nw');
 $('back').onclick=goHome;$('rl').onclick=()=>{if(!(vx&&vx.fly))goHome()};
-const again=()=>{$('pau').hidden=true;paused=false;if(AC)play('dash',.45,.9);if(deep){const n=cfg;begin(n,'ready');hudText();Hint.show(1);hudL=null;if(--deep.lives<=0){st='lose';overT=.1}}else playLevel(lv);wave(0,0,8,300)};
+const again=()=>{$('pau').hidden=true;paused=false;if(AC)play('dash',.45,.9);if(deep){const n=cfg;begin(n,'ready');hudText();Hint.show(1);hudL=null;if(--deep.lives<=0){st='lose';dead=.62;overT=.1}}else playLevel(lv);wave(0,0,8,300)};
 /* restarting a long level by accident would hurt: hold the button until its ring closes */
 {const b=$('re');let tm=0,fired=false;const off=e=>{if(!b.classList.contains('hold'))return;b.classList.remove('hold');clearTimeout(tm);if(!fired&&e.type==='pointerup')toast(say('กดค้างเพื่อเริ่มใหม่'))};
   b.addEventListener('pointerdown',e=>{if(st==='win'||st==='lose'||wiping)return;fired=false;b.classList.add('hold');if(AC)play('tick',.4,.7);tm=setTimeout(()=>{fired=true;b.classList.remove('hold');again()},560)});for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,off);b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{if(!e.detail)again()})}
