@@ -42,7 +42,7 @@ function go(s,dt){if(!s.q.length){if(busy>3&&list.length>5){s.q=[stay(.3,1.2)];s
   if(m[0]==='flip')s.p=p+m[1]*k;else{s.y=y+m[0]*k;if(m[1]!==null){s.p=p+(m[1]-p)*k;s.r=r+(m[2]-r)*k}}
   if(u>=1){if(m[0]==='flip')s.p=p;s.q.shift();s.t=0}}
 function frame(dt){const many=list.length>5;if(many&&(frame.odd=!frame.odd)){frame.dt=dt;return}if(many)dt+=frame.dt||0;busy=0;for(const e of list){const w=S.get(e.parentElement);if(w&&w.q[0]&&w.q[0][4]!=='lin')busy++}for(const e of list){const h=e.parentElement;if(e.closest('[hidden]'))continue;let s=S.get(h);if(!s)S.set(h,s=mk());if(s.f!==frame.n||!s.f){go(s,Math.min(dt,.05));s.f=frame.n}
-    const key=f(s.y)+','+f(s.p)+','+f(s.r);if(e._k===key)continue;e._k=key;const d=shapes(s.y,s.p,s.r);for(let i=0;i<3;i++)e.children[i].setAttribute('d',d[i])}frame.n=(frame.n||1)+1}
+    const key=f(s.y)+','+f(s.p)+','+f(s.r);if(e._k===key)continue;e._k=key;const d=e.dataset.k?Key.shapes(+e.dataset.k,s.y,s.p,s.r):shapes(s.y,s.p,s.r);for(let i=0;i<3;i++)e.children[i].setAttribute('d',d[i])}frame.n=(frame.n||1)+1}
 /* money came in: a quick flick, unless it is already spinning from the last one */
 function kick(h){const s=S.get(h);if(!s||s.k&&s.q[0]===s.k)return;s.y%=TAU;const to=Math.round((s.y+TAU)/TAU)*TAU-s.y;s.k=[to,0,0,.7,'out'];s.q=[s.k,stay(.5,2)];s.t=0}
 return{geo,edge,face,mark,svg,frame,kick};
