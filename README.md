@@ -42,6 +42,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `pix.js` | The picture behind a menu going dark and falling apart into big pixels, and coming back together |
 | `scar.js` | Damaged places: EyE's own slime and broken traps where its processes live, sparks and glitches where shots hit |
 | `win.js` | Error windows drawn pixel by pixel, and the copies a hung window leaves behind |
+| `vram.js` | The results screen after EyE: garbage in the picture memory, a lost palette, smeared and duplicated interface |
 | `mosh.js` | Broken pictures: datamoshing (the old frame stays and is replaced block by block), stretched polygons, missing textures |
 | `bounce.js`, `bouncesounds.js` | The voice of the ball: one recording split into tap, body and thud, mixed again for every hit by speed, angle, material and space |
 | `hole.js` | Black holes: the lens that bends the picture, the tide on the ball, the spiral in and the rebirth |

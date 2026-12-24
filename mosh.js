@@ -9,7 +9,7 @@ const Mosh=(()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const h2=(x,y,z)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
 let env=null,gl=null,gc=null,bad=false,P={},T=[],cur=0,on=null,w=0,h=0,last=null,next=5,tick=0,acc=0,cell=0,shard=null;const oc=document.createElement('canvas'),og=oc.getContext('2d'),sc=document.createElement('canvas'),sg=sc.getContext('2d',{alpha:false});
-const HEAD=`precision highp float;uniform sampler2D s;uniform vec2 S,mv,ball,bv;uniform float seed,u,B,tk,clear;uniform vec3 at;uniform vec3 C0,C1,C2;
+const HEAD=`precision highp float;uniform sampler2D s;uniform vec2 S,mv,ball,bv;uniform float seed,u,B,tk,clear,zm;uniform vec3 at;uniform vec3 C0,C1,C2;
 float h(vec2 p){p=fract(p*vec2(.1031,.1030)+seed*.137);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*43.7);}
 vec2 pix(){return vec2(gl_FragCoord.x,S.y-gl_FragCoord.y);}
 /* big blocks, some of them split in four, like a real encoder does where there is detail */
@@ -21,10 +21,10 @@ float due(vec2 p,vec2 q){vec2 c=floor(p/(B*4.));float run=h(vec2(floor(p.y/B),fl
  if(at.z>0.){float r=length(p-at.xy)/at.z+.22*(h(q+5.)-.5);if(r>1.)d=-1.;}return d;}`;
 function make(){if(gl||bad)return!!gl;try{gc=document.createElement('canvas');gl=gc.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false});if(!gl)throw 0;
   const sh=(t,q)=>{const o=gl.createShader(t);gl.shaderSource(o,q);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
-  const prog=body=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HEAD+body));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);const U={};for(const k of['S','mv','ball','bv','seed','u','B','tk','clear','at','C0','C1','C2'])U[k]=gl.getUniformLocation(p,k);return{p,U}};
+  const prog=body=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HEAD+body));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);const U={};for(const k of['S','mv','ball','bv','seed','u','B','tk','clear','zm','at','C0','C1','C2'])U[k]=gl.getUniformLocation(p,k);return{p,U}};
   /* the predicted frame: every block fetches the old picture from where it says the picture came from */
   P.step=prog(`void main(){vec2 p=gl_FragCoord.xy;vec4 b=blk(p);float a=h(b.xy+17.),n=length((floor(p/b.z)+.5)*b.z-ball);
-   vec2 m=mv*(a<.62?1.:a<.8?2.:a<.92?0.:-1.);m+=bv*exp(-n*n/(S.y*S.y*.03))*(.6+h(b.xy+3.));
+   vec2 m=mv*(a<.62?1.:a<.8?2.:a<.92?0.:-1.);m+=((floor(p/b.z)+.5)*b.z-ball)*zm*(a<.7?1.:a<.86?2.2:0.); /* flying through a tunnel: everything comes from the middle */m+=bv*exp(-n*n/(S.y*S.y*.03))*(.6+h(b.xy+3.));
    if(h(b.xy+23.)>.86)m+=(vec2(h(b.xy+31.),h(b.xy+37.))-.5)*3.2;
    vec2 q=clamp(p-floor(m+.5),vec2(.5),S-.5);gl_FragColor=texture2D(s,vec2(q.x,q.y)/S);}`);
   P.show=prog(`vec3 T(vec2 p){p=clamp(p,vec2(.5),S-.5);return texture2D(s,p/S).rgb;}
@@ -57,7 +57,7 @@ function draw(x,D,W,H,real,v){
   gl.viewport(0,0,w,h);const base={S:[w,h],seed:m.seed,B:16,u:m.t/m.dur,ball:[v.ball[0]*m.k,v.ball[1]*m.k],clear:m.clear*m.k,at:m.at?[m.at[0]*m.k,m.at[1]*m.k,m.at[2]*m.k]:[0,0,0],C0:v.col[0].map(c=>c/255),C1:v.col[2].map(c=>c/255),C2:v.col[3].map(c=>c/255)};
   /* only the place that is broken is worked on */
   let X=0,Y=0,A=w,B=h;if(m.at){const r=m.at[2]*m.k*1.15;X=cl(m.at[0]*m.k-r|0,0,w);Y=cl(m.at[1]*m.k-r|0,0,h);A=cl(m.at[0]*m.k+r|0,0,w)-X;B=cl(m.at[1]*m.k+r|0,0,h)-Y;if(A<2||B<2){on=null;return}}gl.enable(gl.SCISSOR_TEST);
-  {const d=1-cur;gl.scissor(X,Y,A,B);gl.useProgram(P.step.p);set(P.step.U,{...base,mv:m.m,bv:[v.vel[0]*m.k/24*.8,v.vel[1]*m.k/24*.8]});
+  {const d=1-cur;gl.scissor(X,Y,A,B);gl.useProgram(P.step.p);set(P.step.U,{...base,mv:m.m,zm:v.zoom||0,bv:[v.vel[0]*m.k/24*.8,v.vel[1]*m.k/24*.8]});
     gl.bindFramebuffer(gl.FRAMEBUFFER,T[d].f);gl.bindTexture(gl.TEXTURE_2D,T[cur].t);gl.drawArrays(gl.TRIANGLES,0,3);cur=d;m.m=[m.m[0]-Math.round(m.m[0]),m.m[1]-Math.round(m.m[1])]}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(P.show.p);set(P.show.U,base);gl.bindTexture(gl.TEXTURE_2D,T[cur].t);gl.scissor(X,h-Y-B,A,B);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
   if(oc.width!==A||oc.height!==B){oc.width=A;oc.height=B}else og.clearRect(0,0,A,B);og.drawImage(gc,X,Y,A,B,0,0,A,B);m.box=[X/w*W,Y/h*H,A/w*W,B/h*H]}

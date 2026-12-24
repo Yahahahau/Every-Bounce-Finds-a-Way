@@ -612,7 +612,7 @@ function hud(){
 /* EyE owns the last level of every chapter, and now and then turns up in another one. What a level will be is settled once, and kept until it is beaten or left */
 const fate={};let calmRuns=2;
 const eyeBox={audio:()=>AC,out:()=>Music.sfx,vol:()=>sv.set.mute?0:sv.set.vol,tear:()=>sv.set.tear,clear:(a,b,c,d)=>clearLine(a,b,c,d),paint(){theme(cfg.dark);col=tgt.map(c=>[...c])},again(){playLevel(lv);Rot.born(2.2)}};Glitch.env=eyeBox;
-Rot.setup({ball:()=>[W/2,H*.33],tear:()=>sv.set.tear,cv:()=>[x,cv],stats:()=>({coins:sv.coins||0,done:Object.keys(sv.done).length,level:lv+1,eye:cfg.eye}),tick(){if(AC)play('tick',.22,1.6)},beep(n){if(AC)play('ping',.22,n<=4?.5:.8)},again(){fate[lv]=LV[lv];playLevel(lv);wave(ball.x,ball.y,6,160)}});
+Rot.setup({ball:()=>[W/2,H*.33],tear:()=>sv.set.tear,cv:()=>[x,cv],col:()=>col,stats:()=>({coins:sv.coins||0,done:Object.keys(sv.done).length,level:lv+1,eye:cfg.eye}),tick(){if(AC)play('tick',.22,1.6)},beep(n){if(AC)play('ping',.22,n<=4?.5:.8)},again(){fate[lv]=LV[lv];playLevel(lv);wave(ball.x,ball.y,6,160)}});
 function fateOf(i){if(fate[i])return fate[i];const boss=i%6===5;if(boss||i>1&&--calmRuns<0&&Math.random()<.16){calmRuns=4;try{return fate[i]=EyE.level(LV[i],i)}catch{}}return fate[i]=LV[i]}
 /* has Blue ever talked to this player? Older saves only say so through what he gave them */
 function knowsBlue(){return!!(sv.hi||sv.talk===2||sv.core)}

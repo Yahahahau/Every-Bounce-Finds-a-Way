@@ -166,6 +166,7 @@ body:has(#set:not([hidden])) #pau{display:none}
 @media(max-height:560px){#pau .bx{width:84px;height:84px}#pgo .bx{width:110px;height:110px}#pau h2{font-size:26px}}
 /* the immortal core: clock and card */
 #talk .me{position:absolute;right:16px;top:-88px;width:88px;height:88px;z-index:2;pointer-events:none;transform-origin:50% 70%;animation:tn .5s cubic-bezier(.2,1.8,.4,1) .15s backwards}#talk.mini .me,#talk.bad .me{display:none}#talk.pre .me{opacity:0;animation:none}#talk.away{opacity:0;pointer-events:none;transition:opacity .15s}
+#gsb>*{filter:drop-shadow(1.5px 0 0 #050507) drop-shadow(-1.5px -1.5px 0 #050507)}#gsb,#gsf{position:fixed;inset:0;overflow:hidden;pointer-events:none}.gst,.gst *{pointer-events:none!important;animation:none!important;transition:none!important}
 #pow{position:absolute;top:calc(70px + var(--sat));left:50%;display:flex;align-items:center;gap:6px;height:52px;padding:0 20px 0 8px;margin-left:-84px;min-width:168px;border-radius:26px;background:var(--acc);color:var(--on);font-weight:700;animation:pwi .55s cubic-bezier(.2,1.7,.35,1)}#pow[hidden]{display:none}body:has(#hud:not([hidden]) #pow:not([hidden])) #np{opacity:0;transition:opacity .2s}@keyframes pwi{from{transform:translateY(-90px) scale(.3,1.5)}}
 #pow canvas{width:40px;height:40px;flex:none}#pow span{font-size:18px;flex:1}#pow b{font-size:28px;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
 #pow .ln{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);overflow:visible}#pow rect{x:2px;y:2px;width:calc(100% - 4px);height:calc(100% - 4px);rx:29px;fill:none;stroke-width:5px;stroke-linecap:round}#pow .a{stroke:color-mix(in srgb,var(--bg) 60%,var(--ink));opacity:.55}#pow .b{stroke:var(--ink)}
@@ -324,7 +325,7 @@ body:has(#set:not([hidden])) #pau{display:none}
 <script src="synth.js"></script>
 <script src="chapters.js"></script>
 <script src="intro.js"></script>
-<script src="hint.js"></script><script src="blue.js"></script><script src="coin.js"></script><script src="dye.js"></script><script src="glitch-sound.js"></script><script src="glitch.js"></script><script src="win.js"></script><script src="crash.js"></script><script src="eye.js"></script><script src="rot.js"></script><script src="imps.js"></script><script src="drop.js"></script><script src="talk.js"></script><script src="mosh.js"></script><script src="scar.js"></script><script src="star.js"></script><script src="hole.js"></script>
+<script src="hint.js"></script><script src="blue.js"></script><script src="coin.js"></script><script src="dye.js"></script><script src="glitch-sound.js"></script><script src="glitch.js"></script><script src="win.js"></script><script src="crash.js"></script><script src="eye.js"></script><script src="vram.js"></script><script src="rot.js"></script><script src="imps.js"></script><script src="drop.js"></script><script src="talk.js"></script><script src="mosh.js"></script><script src="scar.js"></script><script src="star.js"></script><script src="hole.js"></script>
 <script src="pix.js"></script><script src="game.js"></script>
 </body>
 </html>

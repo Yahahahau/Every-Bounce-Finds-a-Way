@@ -4,7 +4,7 @@
 const Rot=(()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,LIFE=30,Z=6,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),h2=(x,y,z)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
 const o=document.createElement('canvas');o.id='rot';o.hidden=true;o.setAttribute('aria-hidden','true');const g=o.getContext('2d'),B=document.createElement('div');B.id='boot';B.hidden=true;const pre=document.createElement('pre');B.append(pre);document.body.append(o,B);
-let env=null,left=LIFE,on=false,wasEye=false,stage='',st=0,tick=0,acc=0,ghost=0,uiT=0,sfx=0,said=99,fresh=0,born=0,keep=null,img=null,u32=null,lines=[],fast=0;
+let mt=1.5,env=null,left=LIFE,on=false,wasEye=false,stage='',st=0,tick=0,acc=0,ghost=0,uiT=0,sfx=0,said=99,fresh=0,born=0,keep=null,img=null,u32=null,lines=[],fast=0;
 const $=id=>document.getElementById(id),pw=()=>cl((17-left)/17,0,1),cover=()=>left>4?cl((9-left)/5,0,1)*.1:.1+.95*(1-left/4)**1.15;
 
 /* ---- the card itself comes apart ---- */
@@ -46,7 +46,7 @@ function bootStep(real){st+=real*(fast?5:1);let i=0,t=.35,out='';for(;i<lines.le
   out+=st*3%1<.55?'█':' ';if(pre.textContent!==out){if(i>+pre.dataset.i){pre.dataset.i=i;env.tick()}pre.textContent=out}return st>t+.3}
 B.onpointerdown=()=>{if(stage==='boot')fast=1};
 
-function stop(){on=false;mend();veil(false);said=99;Glitch.bed(0);Music.bug&&Music.bug.reset()}
+function stop(){on=false;Vram.stop();mend();veil(false);said=99;Glitch.bed(0);Music.bug&&Music.bug.reset()}
 /* every frame of the page. w: {res, eye, tear, W, H} */
 function step(real,w){
   if(stage){st+=stage==='boot'?0:real;if(stage==='hang'&&!Crash.on){stage='dark';st=0;B.hidden=false;pre.textContent='';veil(false);Glitch.play('die',{v:.5,r:.7})}else if(stage==='dark'&&st>2.6){stage='boot';boot()}else if(stage==='boot'&&bootStep(real)){stage='';B.hidden=true;fresh=.001;env.again();Glitch.play('chop',{v:.35,r:.8});Glitch.play('die',{v:.25,rev:1,r:1.4})}return stage==='dark'||stage==='boot'}
@@ -58,12 +58,15 @@ function step(real,w){
   left-=real;const p=pw();if(p<=0)return false;
   EyE.song(real,p*.9);Glitch.bed(p*.2,1-.45*cl((4-left)/4,0,1));if((sfx-=real)<0){sfx=rnd(.25,1.7)*(1.25-p);Glitch.any()}
   if((uiT-=real)<0){uiT=rnd(.05,.22);ui(p)}
-  const n=Math.max(0,Math.ceil(left));if(n<=10&&n!==said){said=n;if(n>0){Glitch.play('chop',{v:.3+.03*(10-n),r:1.25-.06*(10-n)});env.beep(n)}}
+  Vram.step(real,$('res'),p);const n=Math.max(0,Math.ceil(left));if(n<=10&&n!==said){said=n;if(n>0){Glitch.play('chop',{v:.3+.03*(10-n),r:1.25-.06*(10-n)});env.beep(n)}}
   if(nt){veil(true);paint(w.W,w.H,cover(),p,n<=10?n:null)}
   if(left<=0){const c=env.cv();c[0].save();c[0].setTransform(1,0,0,1,0,0);c[0].imageSmoothingEnabled=false;const s=c[1];c[0].globalAlpha=.55;c[0].drawImage(o,0,0,s.width,s.height);c[0].restore();stop();$('res').hidden=true;stage='hang';st=0;Crash.start(3.4,1,{steps:7,text:'ILLEGAL INSTRUCTION'});EyE.hang(3.4)}
   return false}
 /* last thing drawn on the game's own canvas */
-function after(x,cv,D,W,H,X,Y,R,real){if(on&&!calm){const p=pw();if(p>0){EyE.rip(x,cv,D,W,H,X,Y,Math.min(W,H)*.5,real,p);bug(x,cv,D,X,Y,R,left<=4?1:left<11?.25+.05*(11-left):0)}}
+function after(x,cv,D,W,H,X,Y,R,real){if(on&&!calm){const p=pw();
+    /* long before the rest: the tunnel behind the ball stays on the glass, keeps flying as blocks, and is replaced piece by piece */
+    if(left<27){if((mt-=real)<0&&!Mosh.on){Mosh.hold(rnd(1.4,2.6)+p,{clear:R*1.9});mt=rnd(1.2,3)*(1.25-p)}Mosh.draw(x,D,W,H,real,{ball:[X,Y],vel:[0,0],cam:[Math.sin(performance.now()/900)*26*p,0],zoom:.02+.015*p,col:env.col()})}
+    if(p>0){Vram.draw(x,cv,D,W,H,real,p,X,Y,R,env.col());EyE.rip(x,cv,D,W,H,X,Y,Math.min(W,H)*.5,real,p);bug(x,cv,D,X,Y,R,left<=4?1:left<11?.25+.05*(11-left):0)}}
   if(born>0)bug(x,cv,D,X,Y,R,Math.min(1,born/.9));if(fresh){load(x,cv,D,W,H);if(fresh<2.6)EyE.rip(x,cv,D,W,H,W/2,H/2,Math.min(W,H)*.6,real,.55*(1-fresh/2.6))}}
 return{setup(e){env=e},step,after,born(t=1.5){born=t},get dark(){return stage==='dark'||stage==='boot'},get busy(){return!!stage},get dbg(){return{left,on,stage,fresh,born,ghost}},set left(v){left=v}};
 })();
