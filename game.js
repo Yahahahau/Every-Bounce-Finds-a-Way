@@ -37,7 +37,7 @@ function mkBall(x,y){return{x,y,vx:0,vy:0,r:BR,cd:0,tr:[],hold:0,dr:0,ea:0,eb:0,
 function begin(l,state){
   cfg=l;L=mazeOf(l);st=state;wt=0;time=0;gemsGot=0;deaths=0;dead=0;dash=0;front=L.chase?-7:0;moved=0;bits=[];pops=[];waves=[];shake=0;why=null;pilot.path=null;pilot.leg=0;
   for(const d of L.doors){d.open=d.want=d.t=d.shake=0}if(!sim){vx=null;runCoins=0;combo=0}for(const g of L.gems)g.got=0;for(const c of L.coins){c.got=0;c.x=c.x0;c.y=c.y0}for(const c of L.cps)c.on=0;for(const e of L.ents)if(e.k==='sw'){e.on=0;e.pulse=0}
-  Blue.begin(L,{live:!sim&&state!=='demo',lv:deep||l.eye?-1:lv,deep:deep?deep.n:0});EyE.begin(L,eyeBox,!sim&&state!=='demo');Talk.hide();Imps.begin(L,{env:impBox,live:!sim&&state!=='demo'&&!deep,n:l.eye?4+Math.min(3,l.ch):sv.pow&&lv>6&&lv%2?1+(l.ch>2?1:0)+(l.ch>4?1:0):0});L.hasLock=L.doors.some(d=>d.sides);cp={x:0,y:0,d:0,n:3,leg:0};ball=mkBall(0,0);kick.x=kick.y=kick.vx=kick.vy=0;if(!sim){look.x=look.y=0;if(state!=='demo'){cam.x=0;cam.y=0;cam.s=view().s*.55}else{cam.x=0;cam.y=0}}
+  Blue.begin(L,{live:!sim&&state!=='demo',lv:deep||l.eye?-1:lv,deep:deep?deep.n:0});EyE.begin(L,eyeBox,!sim&&state!=='demo');Talk.hide();if(!sim){const q=!!L.eye&&sv.set.q==='auto';if(q!==thin){thin=q;size()}}Imps.begin(L,{env:impBox,live:!sim&&state!=='demo'&&!deep,n:l.eye?4+Math.min(3,l.ch):sv.pow&&lv>6&&lv%2?1+(l.ch>2?1:0)+(l.ch>4?1:0):0});L.hasLock=L.doors.some(d=>d.sides);cp={x:0,y:0,d:0,n:3,leg:0};ball=mkBall(0,0);kick.x=kick.y=kick.vx=kick.vy=0;if(!sim){look.x=look.y=0;if(state!=='demo'){cam.x=0;cam.y=0;cam.s=view().s*.55}else{cam.x=0;cam.y=0}}
 }
 const burst=(x,y,n,c,pw=1)=>{if(sim||calm)return;for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(60,420)*pw;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:rnd(.45,1.1),r:rnd(3,8),c:c||2,k:3+rnd(4)|0,a:rnd(6)})}},wave=(x,y,n,r,c=2)=>{if(!sim)waves.push({x,y,n,r,c,t:0})};
 function shoot(dx,dy,sp){ // direction * power
@@ -144,7 +144,8 @@ const lum=h=>{const [r,g,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.
 const onAcc=c=>ratio(c[2],c[0])>=ratio(c[2],c[1])?c[0]:c[1];
 function theme(c){tgt=[c[0],c[1],c[2],c[3]||'#ff5468'].map(hex);const s=document.documentElement.style;s.setProperty('--hz',c[3]||'#ff5468');s.setProperty('--on',onAcc(c));s.setProperty('--bg',c[0]);s.setProperty('--ink',c[1]);s.setProperty('--acc',c[2]);document.querySelector('meta[name=theme-color]').content=c[0]}
 const LIMIT={auto:3e6,smooth:1.4e6,sharp:9e6};let cut=1;
-function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2,Math.max(.75,Math.sqrt((LIMIT[sv.set.q]||3e6)*cut/(W*H))));cv.width=Math.round(W*D);cv.height=Math.round(H*D)}
+let thin=false; // EyE's levels are drawn in coarse pixels anyway, so on automatic quality they get fewer real ones
+function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2,Math.max(.75,Math.sqrt((LIMIT[sv.set.q]||3e6)*(thin?.6:1)*cut/(W*H))));cv.width=Math.round(W*D);cv.height=Math.round(H*D)}
 function view(){ // centre of the picture on screen, and how big the world is: only the neighbourhood is ever visible
   const wide=W>=900,base=clamp(Math.sqrt(W*H)/660,.66,1.7)*(sv.set.zoom||1);
   if(st==='demo'){if(wide)return{x:W*.25,y:H*.52,s:base*.62};const h=Math.max(330,H*.48);return{x:W/2,y:h*.56-$('home').scrollTop*.5,s:base*.62}}
@@ -200,7 +201,7 @@ function draw(real){
     else if(e.k==='sp'){const o=popOut(e,t),n=Math.max(2,Math.round(e.len/27)),w=e.len/n,h=e.h*o*(1-(e.off||0))*(1+.12*clamp(bump,0,1));if(e.per){const q=frac(t/e.per+e.ph);x.strokeStyle=css(hz,q>.42&&q<.58?.95:.45);x.lineWidth=7;x.beginPath();x.moveTo(e.x-e.dx*(e.len/2-6)+e.sx*2,e.y-e.dy*(e.len/2-6)+e.sy*2);x.lineTo(e.x+e.dx*(e.len/2-6)+e.sx*2,e.y+e.dy*(e.len/2-6)+e.sy*2);x.stroke()}if(h>3){x.fillStyle=css(hz);x.beginPath();for(let i=0;i<n;i++){const a=-e.len/2+i*w,m=a+w/2,z=h*(i%2?1:.86);x.moveTo(e.x+e.dx*a,e.y+e.dy*a);x.lineTo(e.x+e.dx*m+e.sx*z,e.y+e.dy*m+e.sy*z);x.lineTo(e.x+e.dx*(a+w),e.y+e.dy*(a+w))}x.fill();x.strokeStyle=css(hz);x.lineWidth=4;x.stroke()}}
     else if(e.k==='saw'){if(e.orb){x.strokeStyle=css(ink,.16);x.lineWidth=5;x.beginPath();x.arc(e.x,e.y,e.orb,0,TAU);x.stroke()}else{x.strokeStyle=css(ink,.2);x.lineWidth=8;x.beginPath();x.moveTo(e.x-e.ax,e.y-e.ay);x.lineTo(e.x+e.ax,e.y+e.ay);x.stroke()}}
     else if(e.k==='press'){const o=pressOut(e,t)*e.full,q=frac(t/e.per+e.ph),sx=-e.nx*e.side,sy=-e.ny*e.side,jit=q>.45&&q<.55?Math.sin(now*70)*2:0;x.save();x.translate(e.x+e.dx*jit,e.y+e.dy*jit);x.rotate(Math.atan2(sy,sx));x.fillStyle=blendc(bg,ink,.55);x.fillRect(-20,-e.w/2+9,o+8,e.w-18);x.fillStyle=css(hz);x.beginPath();x.roundRect(o-20,-e.w/2,20,e.w,7);x.fill();x.fillStyle=css(bg,.5);for(let i=0;i<4;i++)x.fillRect(o-46-i*26,-e.w/2+9,9,e.w-18);x.restore()}
-    else if(e.lid){const[X,Y]=mineAt(e,t);EyE.mine(x,X,Y,e.r+3,b)}
+    else if(e.lid){const[X,Y]=mineAt(e,t);EyE.mine(x,X,Y,e.r+3,b,e)}
     else if(e.k==='mine'){const[X,Y]=mineAt(e,t);x.fillStyle=css(hz,.18);x.beginPath();x.arc(X,Y,e.r+12+4*Math.sin(now*4+e.ph*9),0,TAU);x.fill();x.strokeStyle=css(hz);x.lineWidth=7;x.beginPath();for(let i=0;i<8;i++){const a=i*TAU/8+now*.4;x.moveTo(X+Math.cos(a)*e.r*.6,Y+Math.sin(a)*e.r*.6);x.lineTo(X+Math.cos(a)*(e.r+4),Y+Math.sin(a)*(e.r+4))}x.stroke();x.fillStyle=css(hz);x.beginPath();x.arc(X,Y,e.r*.78,0,TAU);x.fill();x.fillStyle=css(bg);x.beginPath();x.arc(X,Y,e.r*.27,0,TAU);x.fill()}}
   for(const e of L.ents)if(e.k==='saw'&&!(e.off>=1)){const[X,Y]=sawAt(e,t);if(!seen(X,Y))continue;const n=12,a=now*7*(e.cw?-1:1),er=e.r*(1+.14*Math.max(0,bump));x.fillStyle=css(hz);x.beginPath();for(let i=0;i<n;i++){const q=a+i*TAU/n;x.lineTo(X+Math.cos(q)*(er+3),Y+Math.sin(q)*(er+3));x.lineTo(X+Math.cos(q+.34)*e.r*.8,Y+Math.sin(q+.34)*e.r*.8)}x.closePath();x.fill();x.fillStyle=blendc(bg,ink,.115);x.beginPath();x.arc(X,Y,e.r*.42,0,TAU);x.fill();x.fillStyle=css(hz);x.beginPath();x.arc(X,Y,e.r*.17,0,TAU);x.fill()}
   if(!home){blueStep(real);Blue.draw(x)}
@@ -518,6 +519,7 @@ function showRes(){
   const en=LANG==='en';if(deep){$('rh').textContent=say('จบการดำดิ่ง');$('rp').textContent=en?`You reached depth ${deep.n+1}. Deepest: ${Math.max(sv.deep||0,deep.n)} cleared`:`ไปถึงชั้นที่ ${deep.n+1} ผ่านมากสุด ${Math.max(sv.deep||0,deep.n)} ชั้น`;$('rn').textContent=say('ดำใหม่')}
   else{$('rh').textContent=say(cfg.eye?'หนี EyE พ้นแล้ว!':'ผ่านแล้ว!');$('rp').textContent=en?`${why.first?'First clear':'Clear'} bonus ${why.bonus}, balance ${sv.coins}`:`โบนัส${why.first?'ผ่านครั้งแรก':'ผ่านด่าน'} ${why.bonus} เหรียญ ยอดรวม ${sv.coins}`;$('rn').textContent=say(lv<LV.length-1?'ด่านต่อไป':'เล่นอีกครั้ง')}
   $('rs').innerHTML=COIN+'<b>+0</b>';const n=deep?deep.sum=(deep.sum||0)+runCoins:runCoins,b=$('rs').lastChild,t0=performance.now();const up=()=>{const u=calm?1:Math.min(1,(performance.now()-t0-250)/900);if(u>0)b.textContent='+'+Math.round(n*(1-(1-u)**3));if(u<1)requestAnimationFrame(up)};up();$('res').hidden=false;slosh('res');
+  /* get the next maze ready while you read this */if(!deep&&lv<LV.length-1)setTimeout(()=>{if(!$('res').hidden)try{mazeOf(fateOf(lv+1))}catch{}},700);
 }
 const mkSlider=(box,label,o)=>{const w=document.createElement('div');w.className='sl';w.innerHTML=`<span>${say(label)}</span><output></output><div></div>`;box.append(w);const k=new Knob(w.lastChild,{label:say(label),...o});k.out=w.children[1];k.sync();return k};
 const mkSwitch=(box,label,o)=>{const w=document.createElement('div');w.className='sw';w.innerHTML=`<span>${say(label)}</span><div></div>`;box.append(w);const k=new Knob(w.lastChild,{label:say(label),sw:1,min:0,max:1,step:1,...o});w.firstChild.onclick=()=>k.flip();return k};
@@ -628,10 +630,11 @@ function clock(now){
   hist.push(raw);if(hist.length>48)hist.shift();if(hist.length>=12){const m=hist.reduce((a,b)=>a+b,0)/hist.length,ok=hist.filter(v=>Math.abs(v-m)<m*.3);if(ok.length>hist.length*.6)beat=ok.reduce((a,b)=>a+b,0)/ok.length}
   let k=Math.round(raw/beat),dt=k>=1&&k<=4&&Math.abs(raw-k*beat)<Math.max(.0016,beat*.3)?k*beat:raw;
   drift+=raw-dt;const pay=clamp(drift*.04,-dt*.03,dt*.03);drift-=pay;
-  if(sv.set.q==='auto'&&!document.hidden){late=raw>.0215?late+1:Math.max(0,late-.34);if(late>45&&cuts<2){cuts++;cut*=.62;late=0;size()}}
+  if(sv.set.q==='auto'&&!document.hidden){late=raw>.0215?late+1:Math.max(0,late-.34);if(late>26&&cuts<3){cuts++;cut*=.7;late=0;size()}}
   fpsN++;fpsT+=raw;if(fpsT>.5){if(sv.set.fps)$('fps').textContent=`${Math.round(fpsN/fpsT)} FPS  ${cv.width}×${cv.height}`;fpsN=fpsT=0}
   return Math.min(.04,dt+pay);
 }
+let rest=0,restT=0;
 /* loop */function loop(now){
   requestAnimationFrame(loop);const real=clock(now);
   Music.muffle(paused&&$('set').hidden&&!Cine.on||st==='lose'&&!$('res').hidden);Music.hush(Cine.on&&!Cine.leaving||Rot.dark);Music.frame(real);if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
@@ -640,7 +643,9 @@ function clock(now){
   if(Intro.on){Intro.frame(real);if(!Intro.open)return}
   if(Cine.on){Cine.frame(real);drawWipe(now);return}
   flyStep(real);if(!paused&&!jr&&!Crash.on)Talk.step(real);if(!paused&&!jr&&!(vx&&vx.fly)&&!Crash.on&&!Talk.on){const slow=(aim&&!dead?(sv.set.slow?.1:.4):1)*(calm?1:Imps.slow);tick(real*slow,real);if((st==='win'||st==='lose')&&overT>0&&(overT-=real)<=0){if(deep&&st==='win'){deep.sum=(deep.sum||0)+runCoins;const l=proven(deep.n);deep.next=l;st='win';fly(l,()=>{lv=-1;deep.next=null},()=>arriveAt(),()=>playDeep(1))}else showRes()}}
-  if(window.EB?.robot&&(st==='play'||st==='ready')&&!paused&&!jr)pilot.think();Stretch.step(real);feelMain(real);stillPtr(real);draw(paused?0:real);drawWipe(now);drawLiq(now);Hover.frame(real);hudFrame();if(!calm&&!Crash.on)Coin.frame(real);stepKnobs(real);preview(real);shopFrame(real);
+  /* behind a menu the maze only needs to be looked at now and then */
+  const veiled=!Talk.on&&!wiping&&!vx&&!jr&&!Crash.on&&(paused||st==='demo'&&(!$('shop').hidden||!$('set').hidden)),late3=veiled&&++rest%(paused?6:3)!==0;restT=late3?restT+real:0;
+  if(window.EB?.robot&&(st==='play'||st==='ready')&&!paused&&!jr)pilot.think();Stretch.step(real);feelMain(real);stillPtr(real);if(!late3)draw(paused?0:real);drawWipe(now);drawLiq(now);Hover.frame(real);hudFrame();if(!calm&&!Crash.on)Coin.frame(real);stepKnobs(real);preview(real);shopFrame(real);
 }
 $('fps').hidden=!sv.set.fps;
 /* rubber edges, everywhere something scrolls */

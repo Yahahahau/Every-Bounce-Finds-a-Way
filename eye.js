@@ -57,13 +57,17 @@ let white=0,wx=0,wy=0,power=0,hold=0,strips=[],full=0;const burst=p=>{full=Math.
 
 /* ---------- slime ---------- */
 const gc=document.createElement('canvas'),gx=gc.getContext('2d');let img=null,u32=null;
+let gt=null; // what the slime canvas holds: tick, corner, size, and the box that is not empty
 function goo(x,vx0,vy0,vx1,vy1){
-  if(!on)return;const f=L.F,i0=Math.max(0,Math.floor((vx0-f.x0)/Q)),j0=Math.max(0,Math.floor((vy0-f.y0)/Q)),i1=Math.min(f.w,Math.ceil((vx1-f.x0)/Q)),j1=Math.min(f.h,Math.ceil((vy1-f.y0)/Q)),w=i1-i0,h=j1-j0;if(w<1||h<1)return;
+  if(!on)return;const f=L.F,hold=gt;let i0=Math.max(0,Math.floor((vx0-f.x0)/Q)),j0=Math.max(0,Math.floor((vy0-f.y0)/Q)),i1=Math.min(f.w,Math.ceil((vx1-f.x0)/Q)),j1=Math.min(f.h,Math.ceil((vy1-f.y0)/Q));
+  if(hold&&hold.f===f&&hold.k===tick&&i0>=hold.i0&&j0>=hold.j0&&i1<=hold.i1&&j1<=hold.j1&&Math.abs(F-hold.F)<Q*4)return lay(x,f,hold);
+  i0=Math.max(0,i0-8);j0=Math.max(0,j0-8);i1=Math.min(f.w,i1+8);j1=Math.min(f.h,j1+8);const w=i1-i0,h=j1-j0;if(w<1||h<1)return;let a0=w,b0=h,a1=-1,b1=-1;
   if(gc.width!==w||gc.height!==h||!img){gc.width=w;gc.height=h;img=gx.createImageData(w,h);u32=new Uint32Array(img.data.buffer)}
   const t=tick/12,tk=tick>>1,K=0xff000000,far=calm?0:270,S1=new Float32Array(w),amp=stun>0?1.7:1;for(let i=0;i<w;i++)S1[i]=Math.sin((i+i0)*.23+t*1.7)*13;
   for(let j=0;j<h;j++){const J=j+j0,s2=Math.sin(J*.29-t*1.3)*12;for(let i=0;i<w;i++){const I=i+i0,g=f.G[J*f.w+I]-F;let v=0;
-    if(g<far){if(g<-70)v=K;else{const n=(S1[i]+s2+Math.sin((I+J)*.11+t*2.3)*14+(h2(I>>1,J>>1,tk)-.5)*20)*amp;v=g+n<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-46&&a>.972)v=0}else if(a>1-.02*(1-g/far))v=K}}}u32[j*w+i]=v}}
-  gx.putImageData(img,0,0);x.save();x.imageSmoothingEnabled=false;x.drawImage(gc,f.x0+i0*Q,f.y0+j0*Q,w*Q,h*Q);x.restore()}
+    if(g<far){if(g<-70)v=K;else{const n=(S1[i]+s2+Math.sin((I+J)*.11+t*2.3)*14+(h2(I>>1,J>>1,tk)-.5)*20)*amp;v=g+n<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-46&&a>.972)v=0}else if(a>1-.02*(1-g/far))v=K}}}u32[j*w+i]=v;if(v){if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;b1=j}}}
+  gt={f,k:tick,F,i0,j0,i1,j1,a:a0,b:b0,w:a1-a0+1,h:b1-b0+1};if(a1>=0)gx.putImageData(img,0,0,a0,b0,gt.w,gt.h);lay(x,f,gt)}
+function lay(x,f,g){if(g.w<1)return;x.save();x.imageSmoothingEnabled=false;x.drawImage(gc,g.a,g.b,g.w,g.h,f.x0+(g.i0+g.a)*Q,f.y0+(g.j0+g.b)*Q,g.w*Q,g.h*Q);x.restore()}
 
 /* ---------- the eye, on its own small grid ---------- */
 const ec=document.createElement('canvas');ec.width=ec.height=44;const ex=ec.getContext('2d',{willReadFrequently:true});
@@ -71,7 +75,7 @@ function lids(c,X,Y,r,open,lx,ly,ink,paper){c.fillStyle=ink;c.beginPath();c.arc(
   const a=r*.78,h=r*.92*open;c.save();c.beginPath();c.moveTo(X-a,Y);c.quadraticCurveTo(X,Y-h,X+a,Y);c.quadraticCurveTo(X,Y+h,X-a,Y);c.clip();c.fillStyle=paper;c.fillRect(X-r,Y-r,r*2,r*2);c.fillStyle=ink;c.beginPath();c.arc(X+lx*r*.19,Y+ly*r*.12,r*.43,0,TAU);c.fill();c.restore()}
 const crisp=(c,w,h)=>{const d=c.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){const o=a[i+3]>110;a[i+3]=o?255:0;const v=a[i]>120?255:0;a[i]=a[i+1]=a[i+2]=v}c.putImageData(d,0,0)};
 function body(x){
-  if(!on||scene&&scene.t<CUT[2]+.35)return;const r=46*eye.big,n=Math.ceil(r*2/P)+4;if(ec.width!==n)ec.width=ec.height=n;ex.clearRect(0,0,n,n);lids(ex,n/2,n/2,r/P,eye.open,eye.lx,eye.ly,'#000','#fff');crisp(ex,n,n);
+  if(!on||scene&&scene.t<CUT[2]+.35)return;const n=66;if(ec.k!==tick){ec.k=tick;if(ec.width!==n)ec.width=ec.height=n;ex.clearRect(0,0,n,n);lids(ex,n/2,n/2,Math.min(31,46*eye.big/P),eye.open,eye.lx,eye.ly,'#000','#fff');crisp(ex,n,n)}
   const X=Math.round((eye.x+eye.gx)/P)*P,Y=Math.round((eye.y+eye.gy)/P)*P,z=n*P;x.save();x.imageSmoothingEnabled=false;
   for(let j=0;j<n;){const h=1+Math.floor(h2(j,tick>>1,7)*6),a=h2(j,tick>>1,3),o=calm?0:a>.9-.25*power?Math.round((h2(j,tick>>1,5)-.5)*(8+22*power))*P:0;if(!(a>.97&&!calm))x.drawImage(ec,0,j,n,Math.min(h,n-j),X-z/2+o,Y-z/2+j*P,z,Math.min(h,n-j)*P);j+=h}
   x.restore();
@@ -80,7 +84,7 @@ function body(x){
 }
 /* spikes and mines that belong to it */
 function spike(x,e,o,q){const n=Math.max(3,Math.round(e.len/Q)),w=e.len/n,H=e.h*o;x.fillStyle='#000';for(let i=0;i<n;i++){const u=(i+.5)/n*3%1,a=-e.len/2+i*w,k=1-Math.abs(u-.5)*1.7,j=h2(i,tick>>1,e.x|0);let h=Math.max(0,Math.round(H*k*(.86+.2*j)/Q)*Q);if(H<8||h<Q)h=(q>.36&&q<.6?j>.35:j>.72)?Q:0;if(!h)continue;const X=e.x+e.dx*a,Y=e.y+e.dy*a,X1=X+e.dx*w+e.sx*h,Y1=Y+e.dy*w+e.sy*h;x.fillRect(Math.min(X,X1)-.3,Math.min(Y,Y1)-.3,Math.abs(X1-X)+.6,Math.abs(Y1-Y)+.6)}}
-function mine(x,X,Y,r,b){const l=Math.hypot(b.x-X,b.y-Y)||1,k=.75+.25*Math.sin(now*3+X),n=Math.ceil(r*2/P)+2;if(ec.width!==n)ec.width=ec.height=n;ex.clearRect(0,0,n,n);lids(ex,n/2,n/2,r/P,h2(X|0,now*1.1|0,2)>.86?0:k,(b.x-X)/l,(b.y-Y)/l,'#000','#fff');crisp(ex,n,n);x.save();x.imageSmoothingEnabled=false;x.drawImage(ec,Math.round((X-n*P/2)/P)*P,Math.round((Y-n*P/2)/P)*P,n*P,n*P);x.fillStyle='#000';for(let i=0;i<5;i++){const a=h2(i,tick>>1,X|0)*TAU,d=r+4+h2(i,tick>>1,9)*14;x.fillRect(X+Math.cos(a)*d-6,Y+Math.sin(a)*d-2,12,4)}x.restore()}
+function mine(x,X,Y,r,b,e){const n=Math.ceil(r*2/P)+2,c=e.cv||(e.cv=document.createElement('canvas'));if(e.ck!==tick){e.ck=tick;const g=e.cg||(e.cg=c.getContext('2d',{willReadFrequently:true})),l=Math.hypot(b.x-X,b.y-Y)||1,k=.75+.25*Math.sin(now*3+e.x);if(c.width!==n)c.width=c.height=n;g.clearRect(0,0,n,n);lids(g,n/2,n/2,r/P,h2(e.x|0,now*1.1|0,2)>.86?0:k,(b.x-X)/l,(b.y-Y)/l,'#000','#fff');crisp(g,n,n)}x.save();x.imageSmoothingEnabled=false;x.drawImage(c,Math.round((X-n*P/2)/P)*P,Math.round((Y-n*P/2)/P)*P,n*P,n*P);x.fillStyle='#000';for(let i=0;i<5;i++){const a=h2(i,tick>>1,X|0)*TAU,d=r+4+h2(i,tick>>1,9)*14;x.fillRect(X+Math.cos(a)*d-6,Y+Math.sin(a)*d-2,12,4)}x.restore()}
 function lamp(x,c,ac,ink,k){x.save();x.translate(c.x,c.y);if(!c.on){const p=1+.12*Math.sin(now*4);x.fillStyle=ac;x.globalAlpha=.16;x.beginPath();x.arc(0,0,46*p,0,TAU);x.fill();x.globalAlpha=1;x.beginPath();for(let i=0;i<16;i++){const a=i*TAU/16+now*.5,r=i%2?17:32*p;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.fillStyle='#fff';x.beginPath();x.arc(0,0,10,0,TAU);x.fill()}else{x.strokeStyle=ink;x.globalAlpha=.3;x.lineWidth=3;x.setLineDash([6,9]);x.beginPath();x.arc(0,0,24,0,TAU);x.stroke()}x.restore()}
 
 /* ---------- behind the walls: dead pixels, and things that watch ---------- */
@@ -88,12 +92,16 @@ function rear(x,W,H,cx,cy,b){if(!on||!seen)return;x.save();x.fillStyle='#000';fo
   x.globalAlpha=.13;for(let i=0;i<70;i++){const k=(calm?0:tick>>2)+i*7;x.fillRect(Math.round(h2(i,k,21)*W/6)*6,Math.round(h2(i,k,22)*H/6)*6,6*(1+(h2(i,k,23)*4|0)),6)}x.restore()}
 
 /* ---------- the tearing: strips of the finished frame, put back in the wrong place ---------- */
-const tc=document.createElement('canvas'),tx=tc.getContext('2d');
+const tc=document.createElement('canvas'),tx=tc.getContext('2d',{alpha:false});
 function plan(W,H,cx,cy,R){strips=[];const n=Math.round(3+power*13+full*16);for(let i=0;i<n;i++){const wide=Math.random()<full,h=Math.random()<.72?rnd(2,12):rnd(12,46),y=wide?rnd(0,H):cy+(rnd(-1,1)+rnd(-1,1))/2*R*1.25,w=wide?W:rnd(.35,1.5)*R,x=wide?0:cx+rnd(-.9,.9)*R-w/2;strips.push({x,y,w,h,dx:rnd(-1,1)*(wide?90*full+20:14+60*power),dy:Math.random()<.2?rnd(-10,10):0,k:Math.random()})}
   if(power>.05)for(let i=0;i<2+power*5;i++){const w=rnd(20,120);strips.push({x:rnd(-20,W),y:H-rnd(0,H*.36),w,h:rnd(3,26),dx:rnd(-46,46),dy:rnd(-24,24),k:Math.random()})}} // the sound bars at the bottom skip as well
+/* reading the big canvas back is the dearest thing in the whole frame, so it is done only when the strips change (about twelve times a second)
+   and only for the part they need. In between the strips hold their old picture, which is what a torn screen does anyway */
+function grab(cv,D){if(tc.width!==cv.width||tc.height!==cv.height){tc.width=cv.width;tc.height=cv.height}let a=1e9,b=1e9,c=0,d=0;for(const s of strips)if(s.k<=.93){a=Math.min(a,s.x);b=Math.min(b,s.y);c=Math.max(c,s.x+s.w);d=Math.max(d,s.y+s.h)}
+  a=cl(a*D|0,0,cv.width);b=cl(b*D|0,0,cv.height);c=cl(Math.ceil(c*D)+2,0,cv.width)-a;d=cl(Math.ceil(d*D)+2,0,cv.height)-b;if(c>0&&d>0)tx.drawImage(cv,a,b,c,d,a,b,c,d)}
 function tear(x,cv,D,W,H,cx,cy,R,real){
-  full=Math.max(0,full-real*1.5);if(calm||!env.tear()||power<.03&&full<.03)return;hold-=real;if(hold<=0){hold=rnd(.045,Math.random()<.25?.24:.1);if(Math.random()<.2)strips=[];else plan(W,H,cx,cy,R)}if(!strips.length)return;
-  if(tc.width!==cv.width||tc.height!==cv.height){tc.width=cv.width;tc.height=cv.height}tx.drawImage(cv,0,0);x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;
+  full=Math.max(0,full-real*1.5);if(calm||!env.tear()||power<.07&&full<.03)return;hold-=real;if(hold<=0){hold=rnd(.045,Math.random()<.25?.24:.1);if(Math.random()<.2)strips=[];else{plan(W,H,cx,cy,R);grab(cv,D)}}if(!strips.length)return;
+  x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;
   for(const s of strips){const sx=cl(s.x*D|0,0,cv.width-2),sy=cl(s.y*D|0,0,cv.height-2),w=Math.min(cv.width-sx,Math.max(2,s.w*D|0)),h=Math.min(cv.height-sy,Math.max(2,s.h*D|0));if(s.k>.93){x.fillStyle=s.k>.965?'#fff':'#000';x.fillRect(sx,sy,w*.4,Math.min(h,10*D))}else x.drawImage(tc,sx,sy,w,h,sx+s.dx*D|0,sy+s.dy*D|0,w,h)}
   x.restore()}
 
@@ -161,7 +169,7 @@ function frame(real,b,st){if(!on){if(power||full){power=full=0;strips=[]}return}
   const near=cl(1.12-(distOf(b)-F)/820,0,1),want=st==='win'?0:hushed?.05:.2+.8*near;power+=(want-power)*(1-Math.exp(-real*4));if(st!=='win')sound.song(real,power*.9);else sound.off();
   aimEye(b,real);eye.nb-=real;if(eye.nb<0){eye.nb=rnd(1.6,4.5);eye.blink=.16}eye.blink-=real;const o=hushed?0:stun>0?(stun>.5?0:.4):eye.blink>0?0:gaze?(gaze.t<1.15?.55:1.15):.86+.14*near;eye.open+=(o-eye.open)*(1-Math.exp(-real*26));eye.big+=((gaze?1.16:stun>0?.88:1+.08*near)-eye.big)*(1-Math.exp(-real*9))}
 /* a maze it has finished with, seen from far away: nothing left but its shape in black, and eyes */
-function eaten(x,m){const f=m.F;if(!f)return;if(!f.pic||tick-f.at>1){f.at=tick;const c=f.pic||(f.pic=document.createElement('canvas'));c.width=f.w;c.height=f.h;const g=c.getContext('2d'),im=g.createImageData(f.w,f.h),u=new Uint32Array(im.data.buffer),k=tick>>1;for(let j=0;j<f.h;j++)for(let i=0;i<f.w;i++){const v=f.G[j*f.w+i];if(v>1e5)continue;const D=f.G[j*f.w+Math.max(0,i-6)]>1e5||f.G[j*f.w+Math.min(f.w-1,i+6)]>1e5||f.G[Math.max(0,j-6)*f.w+i]>1e5||f.G[Math.min(f.h-1,j+6)*f.w+i]>1e5,a=h2(i>>3,j>>1,k);if(a>(D?.62:.985))continue;const s=a<.035?(h2(j>>2,k,5)-.5)*60|0:0,I=i+s;if(I>=0&&I<f.w)u[j*f.w+I]=0xff000000}g.putImageData(im,0,0)}
+function eaten(x,m){const f=m.F;if(!f)return;const pics=f.pics||(f.pics=[]);if(!f.pic||tick-f.at>1){f.at=tick;f.pic=pics[tick%3]}if(!f.pic){/* three versions, made once and shown in turn */const c=f.pic=pics[tick%3]=document.createElement('canvas');c.width=f.w;c.height=f.h;const g=c.getContext('2d'),im=g.createImageData(f.w,f.h),u=new Uint32Array(im.data.buffer),k=tick>>1;for(let j=0;j<f.h;j++)for(let i=0;i<f.w;i++){const v=f.G[j*f.w+i];if(v>1e5)continue;const D=f.G[j*f.w+Math.max(0,i-6)]>1e5||f.G[j*f.w+Math.min(f.w-1,i+6)]>1e5||f.G[Math.max(0,j-6)*f.w+i]>1e5||f.G[Math.min(f.h-1,j+6)*f.w+i]>1e5,a=h2(i>>3,j>>1,k);if(a>(D?.62:.985))continue;const s=a<.035?(h2(j>>2,k,5)-.5)*60|0:0,I=i+s;if(I>=0&&I<f.w)u[j*f.w+I]=0xff000000}g.putImageData(im,0,0)}
   x.save();x.imageSmoothingEnabled=false;x.drawImage(f.pic,f.x0,f.y0,f.w*Q,f.h*Q);for(let i=3,n=0;i<f.line.length;i+=Math.max(8,f.line.length/9|0),n++){const p=f.line[i|0],r=74;if(h2(n,tick>>3,3)>.85)continue;x.fillStyle='#fff';for(let a=-r;a<r;a+=12){const h=r*.55*(1-(a/r)**2);x.fillRect(p[0]+a,p[1]-h,12,h*2)}x.fillStyle='#000';x.fillRect(p[0]-26,p[1]-30,52,60)}x.restore()}
 /* the same tearing for screens that are not its own */
 function rip(x,cv,D,W,H,cx,cy,R,real,p){power=p;if(Math.random()<real*p*2.4)burst(p*.8);tear(x,cv,D,W,H,cx,cy,R,real)}

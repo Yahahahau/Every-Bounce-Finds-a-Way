@@ -24,7 +24,7 @@ function neck(ax,ay,ar,bx,by,br,thin,bend=0){const d=Math.hypot(bx-ax,by-ay)||1,
 const drip=(x,y,r,i)=>drips.push({x,y,r,t:-i*.09});
 /* b: {W,H} of the text box in CSS pixels, tail: where the speaker is (relative to the box), bad: EyE is talking */
 function frame(real,b){
-  if(!c||!phase)return;const D=Math.min(devicePixelRatio||1,2),cw=b.W+PAD*2,ch=b.H+PAD*2+(b.more||0);if(c.width!==Math.round(cw*D)||c.height!==Math.round(ch*D)){c.width=Math.round(cw*D);c.height=Math.round(ch*D);c.style.width=cw+'px';c.style.height=ch+'px'}
+  if(!c||!phase)return;const cw=b.W+PAD*2,ch=b.H+PAD*2+(b.more||0),D=Math.min(devicePixelRatio||1,2,Math.sqrt(1.4e6/(cw*ch)));if(c.width!==Math.round(cw*D)||c.height!==Math.round(ch*D)){c.width=Math.round(cw*D);c.height=Math.round(ch*D);c.style.width=cw+'px';c.style.height=ch+'px'}
   t+=real;pt+=real;const tail=b.tail;let tw=b.W,th=b.H,live=phase==='live';
   if(phase==='fall'&&pt>.3){phase='live';live=true;pt=0;w.x=70;h.x=70;w.v=900;h.v=-260;for(let i=0;i<N;i++)o[i].v=Math.sin(i*1.9)*220}
   for(let q=Math.min(real,.05);q>0;q-=1/240){const s=Math.min(q,1/240);if(live){spr(w,tw,260,17,s);spr(h,th,300,16,s)}spr(e,b.bad?1:0,190,19,s);spr(open,b.bad&&blink<=0?1:0,240,20,s);spr(face,live&&pt>.12&&!b.bad?1:0,330,17,s);

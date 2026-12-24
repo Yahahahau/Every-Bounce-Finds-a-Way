@@ -30,7 +30,8 @@ const veil=v=>{if(o.hidden===v)o.hidden=!v};
 
 /* ---- the ball loses its place ---- */
 const bc=document.createElement('canvas'),bg=bc.getContext('2d');
-function bug(x,cv,D,X,Y,R,k){if(k<=0||calm||!env.tear())return;const r=R*2.1,s=Math.ceil(r*2*D);if(s<4)return;bc.width=bc.height=s;bg.drawImage(cv,(X-r)*D|0,(Y-r)*D|0,s,s,0,0,s,s);x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;const x0=(X-r)*D|0,y0=(Y-r)*D|0,tk=performance.now()/75|0;
+let bugK=-1;
+function bug(x,cv,D,X,Y,R,k){if(k<=0||calm||!env.tear())return;const r=R*2.1,s=Math.ceil(r*2*D);if(s<4)return;const tk=performance.now()/75|0;if(tk!==bugK||bc.width!==s){bugK=tk;bc.width=bc.height=s;bg.drawImage(cv,(X-r)*D|0,(Y-r)*D|0,s,s,0,0,s,s)}x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;const x0=(X-r)*D|0,y0=(Y-r)*D|0;
   for(let i=0,n=2+k*6|0;i<n;i++)if(h2(i,tk>>1,31)<k*.8){const a=h2(i,tk>>2,32)*6.28,d=(.5+i*.32)*R*D*k*1.3,q=s*.26|0;x.drawImage(bc,q,q,s-2*q,s-2*q,x0+q+Math.cos(a)*d|0,y0+q+Math.sin(a)*d*.6|0,s-2*q,s-2*q)}
   for(let j=0;j<s;){const h=Math.max(2,(1+h2(j,tk,33)*6)*D|0),z=h2(j,tk,34);if(z<.35+k*.5)x.drawImage(bc,0,j,s,Math.min(h,s-j),x0+(h2(j,tk,35)-.5)*R*D*2.6*k|0,y0+j,s,Math.min(h,s-j));if(z>.965){x.fillStyle=z>.982?'#fff':'#000';x.fillRect(x0+h2(j,tk,36)*s,y0+j,s*.25,h)}j+=h}x.restore()}
 
