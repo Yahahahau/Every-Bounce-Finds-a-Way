@@ -249,7 +249,7 @@ function tap(){if(!on||leaving||!held)return;if(held[1]){Talk.tap();return}if(t>
 box.addEventListener('pointerdown',e=>{if(!e.target.closest('.skp'))tap()});skp.onclick=()=>finish();
 addEventListener('keydown',e=>{if(!on)return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();finish()}else if((e.code==='Space'||e.code==='Enter')&&!Talk.on&&e.target!==skp){e.preventDefault();tap()}},true);
 
-function next(){if(si+1>=SCENES.length){finish();return}si++;t=0;p=-1;hi=0;held=null;G.next=0;G.mood=null;SCENES[si].in()}
+function next(){if(si+1>=SCENES.length){finish();return}si++;t=0;p=-1;hi=0;held=null;G.next=0;env.aim(null);G.mood=null;SCENES[si].in()}
 function start(e,cb){env=e;on=true;leaving=false;done=cb;si=-1;life=0;G={dt:.016,quiet:1};bits=[];rings=[];arms.length=0;want=1;box.hidden=false;box.className='';document.body.classList.add('film');skp.textContent=say('ข้าม');go.className='go';k=null;const a=e.audio();if(a){Foley.init(a,e.out(),e.vol);const f=()=>{if(!on||k)return;k=synth(a,e.out()||a.destination,a.currentTime,0);T0=a.currentTime;k.M.gain.value=e.vol()};a.state==='running'?f():a.resume().then(f).catch(()=>{})}next()}
 function finish(){if(leaving||!on)return;leaving=true;go.className='go';box.classList.add('bye');if(k)k.M.gain.setTargetAtTime(0,env.audio().currentTime,.08);const f=done;done=null;f&&f()}
 function stop(){on=leaving=false;document.body.classList.remove('film');box.hidden=true;Foley.stop();Talk.hide();EyE.lead(null);Glitch.bed(0);if(k)k.M.gain.value=0;k=null;held=null;rew=false;sh.r=0;sh.arms=[];G={}}
