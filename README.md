@@ -35,7 +35,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `game.js` | Main loop, drawing, menus, settings |
 | `world.js` | Maze generation and the automatic level checker |
 | `eye.js`, `crash.js`, `rot.js` | EyE, the console-style crashes, the decaying results screen |
-| `imps.js`, `talk.js` | EyE's three minions and how they get deleted, the conversation with Blue |
+| `imps.js`, `talk.js`, `drop.js` | EyE's three minions and how they get deleted, the conversation with Blue and its liquid bubble |
 | `blue.js`, `coin.js`, `skins.js` | Blue, the 3D vector coin, skins and trails |
 | `music.js`, `songs.js` | Beat follower and mixer, song list |
 | `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |
