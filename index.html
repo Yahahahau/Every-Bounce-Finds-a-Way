@@ -202,6 +202,14 @@ body:has(#set:not([hidden])) #pau{display:none}
 #shg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#shg button{display:flex;flex-direction:column;align-items:center;padding:6px 2px 9px;--rr:16px;border-radius:16px;background:color-mix(in srgb,var(--bg) 9%,transparent);transition:background-color .2s}#shg button[aria-pressed=true]{background:color-mix(in srgb,var(--bg) 22%,transparent);box-shadow:inset 0 0 0 3px var(--acc)}#shg canvas{width:66px;height:66px}#shg b{font-size:15px;font-weight:600;line-height:1.25;text-align:center}#shg small{font-size:14px;font-weight:600;opacity:.85}#shg .co{width:15px;height:15px;margin-right:3px;vertical-align:-2px}
 #shb{background:var(--bg);color:var(--ink);margin-top:10px;font-size:18px;min-height:50px}#shb:disabled{background:color-mix(in srgb,var(--bg) 16%,transparent)!important;color:var(--bg)!important}#shb:disabled .hfill{display:none}@media(max-width:899px){body:has(#shop:not([hidden])) #np{top:calc(12px + var(--sat))!important;bottom:auto!important}}
 #shop[hidden],#set[hidden]{display:none}
+#shop [hidden]{display:none!important}#shop[data-tab=C] #shp{height:clamp(96px,15vh,130px)}
+.dyh{display:flex;align-items:center;gap:12px;background:var(--bg);color:var(--ink);--rr:20px;border-radius:20px;padding:9px 18px 10px 10px;min-height:62px}.dyh span{flex:1;min-width:0}.dyh b{display:block;font-size:18px;line-height:1.3}.dyh small{display:block;font-size:14px;font-weight:500;opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:.02em}.dyh em{font-style:normal;font-weight:700;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:3px}
+#dys{flex:none;width:44px;height:44px;border:3px solid var(--ink);border-radius:50% 46% 54% 48%/48% 55% 45% 52%;animation:dys 5s linear infinite}@keyframes dys{33%{border-radius:44% 56% 47% 53%/55% 45% 56% 44%}66%{border-radius:55% 45% 52% 48%/45% 54% 46% 55%}}
+#dyc{display:block;width:100%;height:clamp(200px,29vh,290px);touch-action:none;cursor:grab;outline-offset:-4px;margin:4px 0}#dyc:active{cursor:grabbing}
+.dyw{position:relative}.dyw button{position:absolute;bottom:0;min-height:44px;padding:0 13px;border-radius:22px;background:color-mix(in srgb,var(--bg) 12%,var(--ink));font-size:15px;font-weight:600}#dyr{left:0}#dy0{right:0}#dy0[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.dyl{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;margin:6px 4px 4px}.dyl .co{width:17px;height:17px;vertical-align:-3px;margin-right:3px}#dyj{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;justify-items:center}#dyj button{width:54px;height:54px;padding:0;background:none;border-radius:50%;transition:transform .3s cubic-bezier(.2,1.9,.4,1)}#dyj button[aria-pressed=true]{transform:scale(1.16)}#dyj canvas{width:100%;height:100%;display:block}.dyt{margin:12px 4px 4px;font-size:14px;opacity:.75;text-align:center}
+@media(max-height:770px) and (max-width:700px){#shop[data-tab=C]{max-height:95vh}body:has(#shop[data-tab=C]:not([hidden])) #np{visibility:hidden}#shop[data-tab=C] #shp{height:74px}.dyh{min-height:50px;padding-block:4px}#dys{width:36px;height:36px}}
+.drp{position:fixed;z-index:99;border-radius:50%;pointer-events:none}
 .in{overflow-y:auto;overscroll-behavior:none;padding:2px 2px 6px;scrollbar-width:none}
 .in h3{font-size:16px;font-weight:700;margin:10px 0 6px}
 .ph{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px}
@@ -252,7 +260,7 @@ body:has(#set:not([hidden])) #pau{display:none}
 <section id="shop" class="card" hidden aria-label="ร้านค้า"><svg class="liq" aria-hidden="true"><path/></svg>
   <div class="ph"><span>ร้านค้า</span><span id="shm"></span><button id="shc">เสร็จแล้ว</button></div>
   <canvas id="shp" aria-label="ตัวอย่างสกินและหาง"></canvas><div class="seg" id="sht"></div>
-  <div class="in"><div id="shg"></div></div><button class="solid" id="shb"></button>
+  <div class="in"><div id="shg"></div><div id="dye" hidden><div class="dyh"><i id="dys"></i><span><b id="dyn"></b><small id="dyx"></small></span><em id="dyp"></em></div><div class="dyw"><canvas id="dyc" tabindex="0" role="application" aria-label="วงล้อผสมสี"></canvas><button id="dyr">สุ่ม</button><button id="dy0" aria-label="สีตามด่าน">ตามด่าน</button></div><div class="dyl"><span>สีล่าสุด</span><span class="dy5"></span></div><div id="dyj"></div><p class="dyt">ย้อมลูกเดิม หน้ายิ้ม และหางที่ใช้สีลูก</p></div></div><button class="solid" id="shb"></button>
 </section>
 <section id="set" class="card" hidden aria-label="ตั้งค่า"><svg class="liq" aria-hidden="true"><path/></svg>
   <div class="ph"><span>ตั้งค่า</span><button id="sc">เสร็จแล้ว</button></div>
@@ -284,7 +292,7 @@ body:has(#set:not([hidden])) #pau{display:none}
 <script src="synth.js"></script>
 <script src="chapters.js"></script>
 <script src="intro.js"></script>
-<script src="hint.js"></script><script src="blue.js"></script><script src="coin.js"></script><script src="glitch-sound.js"></script><script src="glitch.js"></script><script src="crash.js"></script><script src="eye.js"></script><script src="rot.js"></script><script src="imps.js"></script><script src="drop.js"></script><script src="talk.js"></script>
+<script src="hint.js"></script><script src="blue.js"></script><script src="coin.js"></script><script src="dye.js"></script><script src="glitch-sound.js"></script><script src="glitch.js"></script><script src="crash.js"></script><script src="eye.js"></script><script src="rot.js"></script><script src="imps.js"></script><script src="drop.js"></script><script src="talk.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

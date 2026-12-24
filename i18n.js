@@ -1,6 +1,7 @@
 /* Two languages. Thai is the source text; EN maps each Thai string to English. say() translates while a screen is being
    built, walk() switches text that is already on the page. */
 const EN={
+'สี':'Colour','สุ่ม':'Spin','สีตามด่าน':'Level colour','ตามด่าน':'Auto','เปลี่ยนไปตามแต่ละด่าน':'Changes with every level','ใช้สีตามด่าน':'Use the level colour','ฟรี':'Free','สีล่าสุด':'Last colours','ย้อมลูกเดิม หน้ายิ้ม และหางที่ใช้สีลูก':'Dyes the classic ball, the smiley and tails that follow the ball',
 'แตะแฟลชหยุด EyE พุ่งชนลูกน้องแรง ๆ เพื่อลบ':'Touch a flash to stop EyE. Hit its processes hard to delete them',
 'ข้าม':'Skip','พุ่งใส่':'dashes','วาร์ปตาม':'skips after you','ยิงจากกำแพง':'fires from walls',
 'เฮ้! ทางนี้! อย่าเพิ่งขยับ มันกำลังหานายอยู่':'Hey! Over here! Do not move, it is looking for you.',

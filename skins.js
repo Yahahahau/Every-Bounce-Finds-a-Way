@@ -12,10 +12,12 @@ function eyeOf(g,k,X,Y,w,h,q,F,col,lw){g.lineJoin='round';
   if(F.dizzy>.4){g.beginPath();for(let i=0;i<=26;i++){const a=i*.5+q.t*9*k,r=i/26*w*1.75;g.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r)}s(g,col,lw*.62);return true}
   if(F.happy>=.5){g.beginPath();g.arc(X,Y+h*.35,w*1.25,Math.PI*1.12,Math.PI*1.88);s(g,col,lw);return true}return false}
 const zzz=(g,q)=>{const F=q.face;if(!F||F.sleep<.6)return;for(let i=0;i<3;i++){const u=(q.t*.42+i/3)%1,z=.16+u*.3,X=.75+u*.85+Math.sin(u*7)*.1,Y=-.75-u*1.25;g.globalAlpha=Math.sin(u*Math.PI)*(F.sleep-.6)*2.5;for(const[c1,w]of[['#2b1d00',.2],['#ffffff',.1]]){g.beginPath();g.moveTo(X-z/2,Y-z/2);g.lineTo(X+z/2,Y-z/2);g.lineTo(X-z/2,Y+z/2);g.lineTo(X+z/2,Y+z/2);g.lineJoin=g.lineCap='round';s(g,c1,w)}g.globalAlpha=1}};
+/* a colour the player mixed; it dyes the plain ball, the smiley and every tail */
+let tint=null;const dark=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return v[0]*.3+v[1]*.59+v[2]*.11<112};
 const S=[
- {id:'ball',n:'ลูกเดิม',e:'Classic',p:0,k:'#ffd23f'},
- {id:'smile',n:'หน้ายิ้ม',e:'Smiley',p:60,k:'#ffd23f',over:zzz,d(g,q){ // the original plain face: two ovals and one line. Moods only change their shape
-   const F=q.face||F0,D='#2b1d00',[x,y]=q.look,b=lid(q,{...F,firm:0});all(g,'#ffd23f');
+ {id:'ball',n:'ลูกเดิม',e:'Classic',p:0,k:'#ffd23f',dye:1},
+ {id:'smile',n:'หน้ายิ้ม',e:'Smiley',p:60,k:'#ffd23f',dye:1,over:zzz,d(g,q){ // the original plain face: two ovals and one line. Moods only change their shape
+   const F=q.face||F0,D=tint&&dark(tint)?'#fff8e6':'#2b1d00',[x,y]=q.look,b=lid(q,{...F,firm:0});all(g,tint||'#ffd23f');
    for(const k of[-1,1]){const X=k*.34+x*.22,Y=-.14+y*.2;if(!eyeOf(g,k,X,Y,.13,.21,q,F,D,.12)){g.beginPath();g.ellipse(X,Y,.13,Math.max(.025,.21*b),0,0,Z);f(g,D)}}
    const mx=x*.2,my=.12+y*.18,m=F.hit>.35?-.6:F.smile;g.beginPath();
    if((q.aim||F.dizzy>.4)&&F.hit<=.35){const z=.85+.35*F.firm;g.ellipse(x*.22,.4+y*.18,.15*z,.17*z,0,0,Z);f(g,D)}
@@ -53,9 +55,9 @@ const T=[
 const of=(L,id)=>L.find(q=>q.id===id)||L[0];
 /* trace(): puts the ball's outline on g as the current path */
 function paint(g,id,X,Y,r,trace,ea,eb,q,rim){
-  const k=of(S,id);if(!k.d)return false;const m=Math.hypot(ea,eb),a=Math.atan2(eb,ea)/2;const put=()=>{g.translate(X,Y);g.rotate(a);g.scale(r*Math.exp(m),r*Math.exp(-m));g.rotate(-a)};
+  const k=of(S,id);if(!k.d){if(!tint)return false;trace();f(g,tint);g.strokeStyle=rim;g.lineWidth=Math.max(1.4,r*.13);g.stroke();return true}const m=Math.hypot(ea,eb),a=Math.atan2(eb,ea)/2;const put=()=>{g.translate(X,Y);g.rotate(a);g.scale(r*Math.exp(m),r*Math.exp(-m));g.rotate(-a)};
   if(k.out){g.save();put();k.out(g,q);g.restore()}
   trace();g.save();g.clip();put();if(k.roll)g.rotate(q.spin||0);g.lineCap='round';k.d(g,q);g.restore();trace();g.strokeStyle=rim;g.lineWidth=Math.max(1.4,r*.13);g.stroke();
   if(k.over){g.save();put();k.over(g,q);g.restore()}return true}
-return{S,T,of,paint};
+return{S,T,of,paint,get tint(){return tint},set tint(v){tint=v||null},/* the colour of the tail */tail:(id,plain)=>{const k=of(S,id);return tint||(k.d?k.k:plain)}};
 })();
