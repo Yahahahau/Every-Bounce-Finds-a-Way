@@ -40,6 +40,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `star.js` | The immortal core: ten seconds of breaking everything, its clock and Blue's card. Motion after pieces from uiverse-io/galaxy (MIT) by csemszepp, mobinkakei, yaroslavas2001, 0xnihilism and SelfMadeSystem |
 | `dye.js` | The colour wheel in the shop (new colour 10 coins, recent colour 5) |
 | `pix.js` | The picture behind a menu going dark and falling apart into big pixels, and coming back together |
+| `scar.js` | Damaged places: black puddles and broken traps where EyE's processes live, sparks and glitches where shots hit |
 | `music.js`, `songs.js` | Beat follower and mixer, song list |
 | `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |
 | `chapters.js`, `intro.js` | Chapter films and the opening |
@@ -49,4 +50,4 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 
 Game, Blue and EyE by Nooby4. Rounded corners adapted from [cornerKit](https://github.com/bejarcode/cornerKit) (see `cornerkit-license.txt`). 
 
-Music: *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game.
+Music: *Jazz Hop*, *Upbeat Jazz*, *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game.

@@ -19,6 +19,9 @@ const make=(p,i)=>({...p,i,hx:p.x,hy:p.y,s:'idle',t:rnd(0,1),open:0,lx:0,ly:0,r:
 function begin(m,o){L=m;env=o.env;list=[];shots=[];dels=[];bytes=[];chain=chainT=stop=0;sweep=null;killed=0;on=o.live&&o.n>0;if(!on)return;const q=m.posts&&m.posts.n===o.n?m.posts:(m.posts=Object.assign(plan(m,o.n),{n:o.n}));list=q.map(make)}
 const reset=()=>{shots=[];chain=0;for(const e of list){e.x=e.hx;e.y=e.hy;e.s='idle';e.t=0}};
 
+/* what a shot or a process cannot pass: rock, a door that is shut (any kind), the iron of a press, the disc of a saw */
+const shut=(x,y,r)=>{const h=solid(L,x,y,r);return h?{x:h.x,y:h.y,nx:h.nx,ny:h.ny}:null};
+const metal=(x,y,t)=>{for(const e of L.ents)if((e.k==='press'||e.k==='saw')&&!e.off&&Math.abs(e.x-x)<260&&Math.abs(e.y-y)<260&&dread(e,x,y,t)<6)return e;return null};
 /* ---- behaviour, on game time ---- */
 function hurt(b,x,y,r){return Math.hypot(b.x-x,b.y-y)<r+b.r*.8}
 function step(dt,b){
@@ -28,14 +31,14 @@ function step(dt,b){
     if(e.k==='blink'){
       if(e.s==='idle'){if(see&&d<360&&e.t>.3){e.s='wake';e.t=0;env.snd('wake')}else{const hx=e.hx-e.x,hy=e.hy-e.y,h=Math.hypot(hx,hy);if(h>4){e.x+=hx/h*95*dt;e.y+=hy/h*95*dt}}}
       else if(e.s==='wake'){if(e.t<.5){e.ux=X/d;e.uy=Y/d}if(e.t>.72){e.s='dash';e.t=0;env.snd('dash')}}
-      else if(e.s==='dash'){const nx=e.x+e.ux*640*dt,ny=e.y+e.uy*640*dt;if(e.t>.62||!openAt(L,nx+e.ux*24,ny+e.uy*24)){e.s='rest';e.t=0}else{e.x=nx;e.y=ny}}
+      else if(e.s==='dash'){const nx=e.x+e.ux*640*dt,ny=e.y+e.uy*640*dt;if(e.t>.62||shut(nx,ny,19)){e.s='rest';e.t=0}else{e.x=nx;e.y=ny}}
       else if(e.t>1.25){e.s='idle';e.t=0}}
     else if(e.k==='static'){
-      if(e.s==='idle'){if(see&&e.t>.45){const l=Math.min(92,Math.max(0,d-8)),x=e.x+X/d*l,y=e.y+Y/d*l;if(Math.hypot(x-e.hx,y-e.hy)<430&&openAt(L,x,y)&&env.clear(e.x,e.y,x,y)){e.s='mark';e.t=0;e.tx=x;e.ty=y}else e.t=0}else if(!see&&e.t>1.6&&Math.hypot(e.x-e.hx,e.y-e.hy)>10){e.x=e.hx;e.y=e.hy;e.t=0}}
+      if(e.s==='idle'){if(see&&e.t>.45){const l=Math.min(92,Math.max(0,d-8)),x=e.x+X/d*l,y=e.y+Y/d*l;if(Math.hypot(x-e.hx,y-e.hy)<430&&!shut(x,y,16)&&env.clear(e.x,e.y,x,y)){e.s='mark';e.t=0;e.tx=x;e.ty=y}else e.t=0}else if(!see&&e.t>1.6&&Math.hypot(e.x-e.hx,e.y-e.hy)>10){e.x=e.hx;e.y=e.hy;e.t=0}}
       else if(e.t>.34){e.ox=e.x;e.oy=e.y;e.x=e.tx;e.y=e.ty;e.s='idle';e.t=0;e.jump=1;env.snd('hop')}}
-    else{if(e.s==='idle'){if(see&&e.t>1.5){e.s='wake';e.t=0}}else if(e.t>.62){e.s='idle';e.t=0;shots.push({x:e.x+X/d*26,y:e.y+Y/d*26,vx:X/d*255,vy:Y/d*255,t:0});env.snd('spit')}}
+    else{if(e.s==='idle'){if(see&&e.t>1.5){e.s='wake';e.t=0}}else if(e.t>.62){e.s='idle';e.t=0;if(env.clear(e.x,e.y,b.x,b.y)){shots.push({x:e.x+X/d*26,y:e.y+Y/d*26,vx:X/d*255,vy:Y/d*255,t:0});env.snd('spit')}}}
     if(hurt(b,e.x,e.y,e.r+(god?8:0))){if(god){if(e.k==='static'){e.gone=1;for(let i=0;i<4;i++)puff(e.x+rnd(-20,20),e.y+rnd(-20,20),6);env.broke();return null}del(e,b);continue}if(armed){del(e,b);continue}bad={k:'imp',by:e.k}}}
-  for(const s of shots){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.t>4||!openAt(L,s.x,s.y)){s.dead=1;puff(s.x,s.y,5)}else if(hurt(b,s.x,s.y,8)){s.dead=1;if(armed||god){puff(s.x,s.y,8);env.snd('pop')}else bad={k:'imp',by:'spit'}}}
+  for(const s of shots){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;const w=shut(s.x,s.y,9),m=!w&&metal(s.x,s.y,env.time()),v=Math.hypot(s.vx,s.vy);if(w||m||s.t>4){s.dead=1;env.burn(w?w.x-w.nx*9:s.x,w?w.y-w.ny*9:s.y,w?w.nx:-s.vx/v,w?w.ny:-s.vy/v)}else if(hurt(b,s.x,s.y,8)){s.dead=1;if(armed||god){env.burn(s.x,s.y,-s.vx/255,-s.vy/255);env.snd('pop')}else bad={k:'imp',by:'spit'}}}
   if(shots.some(s=>s.dead))shots=shots.filter(s=>!s.dead);return grace>0?null:bad}
 const puff=(x,y,n)=>{for(let i=0;i<n;i++)bytes.push({x,y,vx:rnd(-120,120),vy:rnd(-150,60),t:rnd(.2,.5),c:'#000',s:6})};
 
@@ -82,5 +85,5 @@ function draw(x,real,b,dark,vis){
   x.restore()}
 /* the power around the ball: loose blue pixels, close and bright when it is fast enough to delete */
 function glow(x,b,real){if(!on||!env.pow())return;const v=Math.hypot(b.vx,b.vy),a=v>FAST?1:0;aura+=(a-aura)*(1-Math.exp(-real*14));x.save();x.fillStyle='#3a5fff';const R=b.r*(1.95-.35*aura);for(let i=0;i<6;i++){const q=now*(2.2+aura*7)+i*TAU/6,s=3+aura*3+(h2(i,tick,4)>.6?2:0);x.globalAlpha=.55+.45*aura;x.fillRect(Math.round((b.x+Math.cos(q)*R)/2)*2-s/2,Math.round((b.y+Math.sin(q)*R)/2)*2-s/2,s,s)}if(aura>.3){const ux=b.vx/(v||1),uy=b.vy/(v||1);x.globalAlpha=aura*.9;for(let i=-2;i<=2;i++){const d=b.r+9-Math.abs(i)*4;x.fillRect(b.x+ux*d-uy*i*7-4,b.y+uy*d+ux*i*7-4,8,8)}}x.restore()}
-return{begin,step,draw,glow,reset,plan,sprite,make,NAME,FAST,N,get slow(){return stop>0?.12:1},get on(){return on},get left(){return list.filter(e=>!e.gone).length},get dbg(){return{list,shots,dels,chain,sweep,killed}}};
+return{begin,step,draw,glow,reset,plan,sprite,make,NAME,FAST,N,get slow(){return stop>0?.12:1},get on(){return on},get posts(){return list},get left(){return list.filter(e=>!e.gone).length},get dbg(){return{list,shots,dels,chain,sweep,killed}}};
 })();
