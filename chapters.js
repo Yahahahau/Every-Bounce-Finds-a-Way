@@ -236,7 +236,7 @@ const SC=[
  {c:['#ffd23f','#2b1d00','#e23a22'],sub:'ลำแสงติดแล้วดับ รอจังหวะให้ดี',len:6.4,f:crowd},
  {c:['#08040d','#d9ccf5','#ff9d5c'],sub:'หลุมดำกับประตูวาร์ป',len:6.3,f:pull},
  {c:['#0f0c0b','#ffe9e2','#ff4a26'],sub:'รวมทุกอย่าง ไม่มีปรานี',len:6.6,f:walls}];
-function resize(w,h){if(!api.on)return;W=w;H=h;const d=Math.min(devicePixelRatio||1,2,Math.sqrt(2.2e6/(W*H)));cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.d=d;U=Math.min(W,H*.72);X=W/2;Y=H*.48;DG=Math.hypot(W,H)/2;fit=dots=null;past=[]}
+function resize(w,h){if(!api.on)return;W=w;H=h;const d=Math.min(View.dpr,2,Math.sqrt(2.2e6/(W*H)));cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.d=d;U=Math.min(W,H*.72);X=W/2;Y=H*.48;DG=Math.hypot(W,H)/2;fit=dots=null;past=[]}
 function sound(){const ac=A.audio?.();if(!ac||A.calm)return;const me=A,go=()=>{if(!api.on||A!==me||api.leaving)return;const k=synth(ac,A.out?.()||ac.destination,ac.currentTime+.012-t,t);S.f.score(k);master=k.M;master.gain.value=A.vol()};ac.state==='running'?go():ac.resume().then(go).catch(()=>{})}
 function hush(){const ac=A?.audio?.();if(master&&ac)master.gain.setTargetAtTime(0,ac.currentTime,.09);master=null}
 function finish(){if(done){const f=done;done=null;api.leaving=true;hush();f(B[0],B[1])}}

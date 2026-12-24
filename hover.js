@@ -14,7 +14,7 @@ function state(el){let q=live.get(el);if(!q){q={el,x:0,y:0,vx:0,vy:0,s:1,vs:0,p:
 function place(q,e){const r=q.el.getBoundingClientRect();if(!r.width||!r.height)return; // hidden: keep the last good numbers
   q.w=r.width;q.h=r.height;q.px=Math.max(0,Math.min(r.width,e.clientX-r.left));q.py=Math.max(0,Math.min(r.height,e.clientY-r.top))}
 /* how far this control may move or grow before an edge would cut it (scrolling rows, panels, the screen itself) */
-function space(el){const r=el.getBoundingClientRect();let m=Math.min(r.left,r.top,innerWidth-r.right,innerHeight-r.bottom);
+function space(el){const r=el.getBoundingClientRect();let m=Math.min(r.left,r.top,View.W-r.right,View.H-r.bottom);
   for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(s.overflowX==='visible'&&s.overflowY==='visible')continue;const b=p.getBoundingClientRect();m=Math.min(m,r.left-b.left,r.top-b.top,b.right-r.right,b.bottom-r.bottom)}
   return Math.max(0,m)}
 function reset(el){const q=live.get(el);live.delete(el);if(now===el)now=null;el.style.transform='';el.classList.remove('hv','hf');el.querySelector(':scope>.hfill')?.remove();if(el.id==='movie')el.querySelector(':scope>.hstr')?.remove();

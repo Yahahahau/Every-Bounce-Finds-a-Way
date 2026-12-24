@@ -170,7 +170,7 @@ function score(ac,dest,T0,from=0){ // schedules everything later than `from`; T0
 function sound(from){const ac=A.audio();if(!ac)return;const go=()=>{if(!api.on||master&&from!==OPEN)return;const now=skipped?Math.max(from,t):t;master=score(ac,A.out()||ac.destination,ac.currentTime+.012-now,now);master.gain.value=A.vol()};ac.state==='running'?go():ac.resume().then(go).catch(()=>{})}
 
 /* ---------- run ---------- */
-function resize(w,h){W=w;H=h;d=Math.min(devicePixelRatio||1,2,Math.sqrt(2.2e6/(W*H)));cv.width=Math.round(W*d);cv.height=Math.round(H*d);U=Math.min(W,H*.72);X=W/2;Y=H/2;DG=Math.hypot(W,H)/2;fit=dom=null;past=[]}
+function resize(w,h){W=w;H=h;d=Math.min(View.dpr,2,Math.sqrt(2.2e6/(W*H)));cv.width=Math.round(W*d);cv.height=Math.round(H*d);U=Math.min(W,H*.72);X=W/2;Y=H/2;DG=Math.hypot(W,H)/2;fit=dom=null;past=[]}
 function finish(){api.on=false;cv.remove();btn.remove();A.done()}
 const clean=()=>{run=true;down=0;t=-LEAD;t0=performance.now()+LEAD*1000;newBall();past=[];btn.style.cursor='none'};
 const api={on:false,open:false,LEAD,resize:(w,h)=>{if(api.on)resize(w,h)},score,times:{HIT,WORD,DIVE,CUT,OPEN,END},
