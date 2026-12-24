@@ -14,7 +14,7 @@ const LOOK=[()=>{},
   (A,S,w,h)=>{const o=h*(.25+Math.random()*.5)|0,bar=h*.07|0;for(let j=0;j<h;j++){const y=(j+o)%h,sl=(j*.16|0);for(let i=0;i<w;i++)A[j*w+i]=y<bar?0xff000000:S[y*w+(i+sl)%w]}}, // lost its vertical hold
   (A,S,w,h)=>{const n=2+R(2);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=i*n/w|0,b=j*n/h|0;let u=i*n%w,v=j*n%h;if((a+b)&1)u=w-1-u;A[j*w+i]=S[v*w+(u|0)]}}, // the same screen several times
   (A,S,w,h,pal)=>{const L=v=>(v&255)*.11+(v>>8&255)*.59+(v>>16&255)*.3,B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let j=0;j<h;j++)for(let i=0;i<w;i++){const l=L(S[j*w+i])/255+(B4[(j&3)*4+(i&3)]/16-.5)*.45;A[j*w+i]=l<.35?pal[3]:l<.6?pal[0]:l<.85?pal[1]:pal[8]}}, // only four colours left
-  (A,S,w,h)=>{const dx=5+R(9),dy=4+R(7),n=9;for(let k=n;k>=0;k--){const x0=(w*.18|0)-k*dx+n*dx/2|0,y0=(h*.12|0)+k*dy,W=w*.6|0,H=h*.55|0;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=x0+i,Y=y0+j;if(X>=0&&X<w&&Y<h)A[Y*w+X]=j<2||i<2||j>H-3||i>W-3?0xffffffff:S[Math.min(h-1,(h*.2|0)+j)*w+Math.min(w-1,(w*.2|0)+i)]}}}]; // dragged and never cleaned up
+  ()=>{}]; // a hung error window, dragged and never cleaned up
 let lastLook=0;
 function wreck(A,w,h,pal,q,look){
   if(look){LOOK[look](A,A.slice(),w,h,pal);if(q<.7)q*=.6}
@@ -40,7 +40,8 @@ function draw(x,cv,D,W,H,real,col){
     if(!s.plain){const im=g.getImageData(0,0,w,h),A=new Uint32Array(im.data.buffer),m=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),[bg,ink,ac,hz]=col,K=[8,8,10],pal=[m(ac,K,.45),ac,m(ac,[255,255,255],.55),K,bg,m(bg,K,.35),hz,m(ac,hz,.5),[255,255,255]].map(u32);
       let lk=s.look;if(lk===undefined||s.steps>1){do lk=R(LOOK.length);while(lk===lastLook);lastLook=lk}wreck(A,w,h,pal,Math.min(1,s.q*(.55+.45*(k+1)/s.steps)),lk);
       if(s.msg!==false){const one=s.s+'$'+s.n,L=one.length*8+8<=w?[one]:[s.s,'$'+s.n],Y=h*s.y|0;L.forEach((t,i)=>print(A,w,h,t,Math.max(3,(w-t.length*8)*(L.length>1?.35:.6)|0),Y+i*12));if(s.steps>1&&k>0)for(let i=0;i<k*2;i++){const t=(i%2?TXT[R(TXT.length)]:'')+'$'+hex8();print(A,w,h,t,R(Math.max(1,w-t.length*6)),R(h-12))}}
-      g.putImageData(im,0,0)}}
+      g.putImageData(im,0,0);
+      if(lk===5){const d=Win.dialog(Win.error('EyE.EXE',Math.random())),n=14+R(16),a=(w-d.width)/2,b=(h-d.height)/2,f=Math.random()*6;for(let i=0;i<n;i++)g.drawImage(d,a+Math.sin(f+i*.13)*Math.max(14,a)*.9|0,b+Math.sin(f*2+i*.21)*Math.max(14,b)*.9|0)}}}
   x.save();x.setTransform(D,0,0,D,0,0);x.imageSmoothingEnabled=false;x.drawImage(c,0,0,c.width*s.z,c.height*s.z);x.restore();return true}
 return{F,LOOKS:LOOK.length,start,draw,stop(){on=null},get on(){return!!on},get loud(){return on&&!on.plain}};
 })();

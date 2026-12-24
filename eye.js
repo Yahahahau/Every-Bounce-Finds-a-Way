@@ -20,16 +20,17 @@ function dusk(c){const H=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hx=a=>'#
   const[r,g,b]=H(c[2]),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m||1;let hue=(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)*60;if(hue>325||hue<18)hue=225;const L0=hue>40&&hue<190?.36:.46,f=n=>{const k=(n+hue/30)%12;return 255*(L0-.92*L0*Math.max(-1,Math.min(k-3,9-k,1)))},a=[f(0),f(8),f(4)];return[hx([0,1,2].map(i=>mix(246,a[i],.07))),'#0a0a0c',hx(a),'#cf1140']}
 
 /* ---------- how far every square is from the place it came in ---------- */
-function field(L){
-  const b=L.box,M=220,x0=Math.floor((b[0]-M)/Q)*Q,y0=Math.floor((b[1]-M)/Q)*Q,w=Math.ceil((b[2]+M-x0)/Q),h=Math.ceil((b[3]+M-y0)/Q),n=w*h,air=new Uint8Array(n),wd=new Float32Array(n).fill(1e6),D=new Float32Array(n).fill(1e6);
+function field(L,o){
+  const b=o?o.box:L.box,M=o?0:220,x0=Math.floor((b[0]-M)/Q)*Q,y0=Math.floor((b[1]-M)/Q)*Q,w=Math.ceil((b[2]+M-x0)/Q),h=Math.ceil((b[3]+M-y0)/Q),n=w*h,air=new Uint8Array(n),wd=new Float32Array(n).fill(1e6),D=new Float32Array(n).fill(1e6);
   for(let j=0;j<h;j++){const ty=Math.round((y0+(j+.5)*Q)/T);for(let i=0;i<w;i++)air[j*w+i]=L.isOpen(Math.round((x0+(i+.5)*Q)/T),ty)?1:0}
   const near=new Int32Array(n).fill(-1),B=Q*1.414; // distance to the wall, in air and in rock alike
   const seedW=(k,o)=>{if(air[k]!==air[o])wd[k]=Q/2};for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=j*w+i;seedW(k,k-1);seedW(k,k+1);seedW(k,k-w);seedW(k,k+w);if(air[k])near[k]=k;else if(wd[k]<1e5)near[k]=air[k-1]?k-1:air[k+1]?k+1:air[k-w]?k-w:k+w}
   const rel=(k,o,c)=>{if(air[k]===air[o]&&wd[o]+c<wd[k]){wd[k]=wd[o]+c;if(!air[k])near[k]=near[o]}};
   for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=j*w+i;rel(k,k-1,Q);rel(k,k-w,Q);rel(k,k-w-1,B);rel(k,k-w+1,B)}for(let j=h-2;j>0;j--)for(let i=w-2;i>0;i--){const k=j*w+i;rel(k,k+1,Q);rel(k,k+w,Q);rel(k,k+w+1,B);rel(k,k+w-1,B)}
-  const s=L.segs[0],sx=-s.dx*2.4*T,sy=-s.dy*2.4*T,at=(x,y)=>Math.floor((y-y0)/Q)*w+Math.floor((x-x0)/Q),bk=[];const push=(k,d)=>{if(d<D[k]){D[k]=d;(bk[d/Q|0]||(bk[d/Q|0]=[])).push(k)}};push(at(sx,sy),0);
+  const s=L.segs[0],sx=o?o.x:-s.dx*2.4*T,sy=o?o.y:-s.dy*2.4*T,at=(x,y)=>Math.floor((y-y0)/Q)*w+Math.floor((x-x0)/Q),bk=[];const push=(k,d)=>{if(d<D[k]){D[k]=d;(bk[d/Q|0]||(bk[d/Q|0]=[])).push(k)}};push(at(sx,sy),0);
   for(let q=0;q<bk.length;q++){const a=bk[q];if(!a)continue;for(let m=0;m<a.length;m++){const k=a[m],d=D[k];if((d/Q|0)!==q)continue;for(const[o,c]of[[1,Q],[-1,Q],[w,Q],[-w,Q],[w+1,B],[w-1,B],[-w+1,B],[-w-1,B]])if(air[k+o])push(k+o,d+c)}bk[q]=null}
   const G=new Float32Array(n);for(let k=0;k<n;k++){if(air[k]){const u=Math.max(0,1-wd[k]/74);G[k]=D[k]-175*u*u}else G[k]=near[k]>=0&&wd[k]<190?D[near[k]]-175+wd[k]*1.9:1e6}
+  if(o)return{x0,y0,w,h,G,D};
   const line=[],pts=[[sx,sy]];for(const g of L.segs)pts.push([(g.x+g.dx*g.L)*T,(g.y+g.dy*g.L)*T]);for(let i=1;i<pts.length;i++){const[a,c]=[pts[i-1],pts[i]],l=Math.hypot(c[0]-a[0],c[1]-a[1]);for(let u=0;u<l;u+=16){const X=a[0]+(c[0]-a[0])*u/l,Y=a[1]+(c[1]-a[1])*u/l,d=D[at(X,Y)];if(d<1e5&&(!line.length||d>line.at(-1)[2]))line.push([X,Y,d])}}
   return{x0,y0,w,h,G,D,at,line,sx,sy,dx:s.dx,dy:s.dy}}
 const cell=(A,x,y)=>{const f=L.F,i=Math.floor((x-f.x0)/Q),j=Math.floor((y-f.y0)/Q);return i<0||j<0||i>=f.w||j>=f.h?1e6:A[j*f.w+i]},distOf=b=>cell(L.F.D,b.x,b.y);
@@ -63,13 +64,13 @@ function goo(x,vx0,vy0,vx1,vy1){
   if(hold&&hold.f===f&&hold.k===tick&&i0>=hold.i0&&j0>=hold.j0&&i1<=hold.i1&&j1<=hold.j1&&Math.abs(F-hold.F)<Q*4)return lay(x,f,hold);
   i0=Math.max(0,i0-8);j0=Math.max(0,j0-8);i1=Math.min(f.w,i1+8);j1=Math.min(f.h,j1+8);const w=i1-i0,h=j1-j0;if(w<1||h<1)return;let a0=w,b0=h,a1=-1,b1=-1;
   if(gc.width!==w||gc.height!==h||!img){gc.width=w;gc.height=h;img=gx.createImageData(w,h);u32=new Uint32Array(img.data.buffer)}
-  const t=tick/12,tk=tick>>1,K=0xff000000,far=calm?0:270,S1=new Float32Array(w),amp=stun>0?1.7:1;for(let i=0;i<w;i++)S1[i]=Math.sin((i+i0)*.23+t*1.7)*13;
-  for(let j=0;j<h;j++){const J=j+j0,s2=Math.sin(J*.29-t*1.3)*12;for(let i=0;i<w;i++){const I=i+i0,g=f.G[J*f.w+I]-F;let v=0;
-    if(g<far){if(g<-70)v=K;else{const n=(S1[i]+s2+Math.sin((I+J)*.11+t*2.3)*14+(h2(I>>1,J>>1,tk)-.5)*20)*amp;v=g+n<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-46&&a>.972)v=0}else if(a>1-.02*(1-g/far))v=K}}}u32[j*w+i]=v;if(v){if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;b1=j}}}
+  [a0,b0,a1,b1]=flood(u32,w,h,f,F,i0,j0,tick,stun>0?1.7:1);
   gt={f,k:tick,F,i0,j0,i1,j1,a:a0,b:b0,w:a1-a0+1,h:b1-b0+1};if(a1>=0)gx.putImageData(img,0,0,a0,b0,gt.w,gt.h);lay(x,f,gt)}
-/* the same rule for a small piece that EyE has left somewhere: G distances, F how far it has spread, rim a colour for the edge or nothing */
-function ooze(u,w,h,G,F,i0,j0,tk0,rim){const t=tk0/12,tk=tk0>>1,K=0xff000000;for(let j=0;j<h;j++){const J=j+j0,s2=Math.sin(J*.29-t*1.3)*7;for(let i=0;i<w;i++){const I=i+i0,k=j*w+i,g=G[k]-F;let v=0;if(g<120){if(g<-46)v=K;else{const n=Math.sin(I*.23+t*1.7)*8+s2+Math.sin((I+J)*.11+t*2.3)*9+(h2(I>>1,J>>1,tk)-.5)*18;v=g+(calm?0:n)<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-30&&a>.972)v=0}else if(a>1-.016*(1-g/120))v=K}}}u[k]=v}}
-  if(rim)for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=j*w+i;if(!u[k]&&(u[k-1]===K||u[k+1]===K||u[k-w]===K||u[k+w]===K))u[k]=rim}}
+/* the slime itself: which squares are black at this tick. f: the distances, F: how far it has come, (i0,j0): the corner of the piece that is wanted */
+function flood(u32,w,h,f,F,i0,j0,tick,amp){let a0=w,b0=h,a1=-1,b1=-1;
+  const t=tick/12,tk=tick>>1,K=0xff000000,far=calm?0:270,S1=new Float32Array(w);for(let i=0;i<w;i++)S1[i]=Math.sin((i+i0)*.23+t*1.7)*13;
+  for(let j=0;j<h;j++){const J=j+j0,s2=Math.sin(J*.29-t*1.3)*12;for(let i=0;i<w;i++){const I=i+i0,g=f.G[J*f.w+I]-F;let v=0;
+    if(g<far){if(g<-70)v=K;else{const n=(S1[i]+s2+Math.sin((I+J)*.11+t*2.3)*14+(h2(I>>1,J>>1,tk)-.5)*20)*amp;v=g+n<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-46&&a>.972)v=0}else if(a>1-.02*(1-g/far))v=K}}}u32[j*w+i]=v;if(v){if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;b1=j}}}return[a0,b0,a1,b1]}
 function lay(x,f,g){if(g.w<1)return;x.save();x.imageSmoothingEnabled=false;x.drawImage(gc,g.a,g.b,g.w,g.h,f.x0+(g.i0+g.a)*Q,f.y0+(g.j0+g.b)*Q,g.w*Q,g.h*Q);x.restore()}
 
 /* ---------- the eye, on its own small grid ---------- */
@@ -77,11 +78,18 @@ const ec=document.createElement('canvas');ec.width=ec.height=44;const ex=ec.getC
 function lids(c,X,Y,r,open,lx,ly,ink,paper){c.fillStyle=ink;c.beginPath();c.arc(X,Y,r,0,TAU);c.fill();if(open<.04){c.fillStyle=paper;c.fillRect(X-r*.72,Y-r*.03,r*1.44,Math.max(1,r*.06));return}
   const a=r*.78,h=r*.92*open;c.save();c.beginPath();c.moveTo(X-a,Y);c.quadraticCurveTo(X,Y-h,X+a,Y);c.quadraticCurveTo(X,Y+h,X-a,Y);c.clip();c.fillStyle=paper;c.fillRect(X-r,Y-r,r*2,r*2);c.fillStyle=ink;c.beginPath();c.arc(X+lx*r*.19,Y+ly*r*.12,r*.43,0,TAU);c.fill();c.restore()}
 const crisp=(c,w,h)=>{const d=c.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){const o=a[i+3]>110;a[i+3]=o?255:0;const v=a[i]>120?255:0;a[i]=a[i+1]=a[i+2]=v}c.putImageData(d,0,0)};
+/* the eye with its rows slipping, from its own small sheet */
+function orb(x,ec,eye,power,seed=0){const n=ec.width,X=Math.round((eye.x+eye.gx)/P)*P,Y=Math.round((eye.y+eye.gy)/P)*P,z=n*P;x.save();x.imageSmoothingEnabled=false;
+  for(let j=0;j<n;){const h=1+Math.floor(h2(j,tick>>1,7+seed)*6),a=h2(j,tick>>1,3+seed),o=calm?0:a>.9-.25*power?Math.round((h2(j,tick>>1,5+seed)-.5)*(8+22*power))*P:0;if(!(a>.97&&!calm))x.drawImage(ec,0,j,n,Math.min(h,n-j),X-z/2+o,Y-z/2+j*P,z,Math.min(h,n-j)*P);j+=h}
+  x.restore()}
+/* an eye that stays in one place: the same body, the same look, the same lids and nerves as the one that hunts */
+function still(x,y){const c=document.createElement('canvas');c.width=c.height=66;return{x,y,lx:0,ly:0,open:0,blink:0,nb:rnd(.5,3),big:.9,gx:0,gy:0,c,g:c.getContext('2d',{willReadFrequently:true}),k:-1}}
+function mind(E,b,real,near,shut){const X=b.x-E.x,Y=b.y-E.y,l=Math.hypot(X,Y)||1,e=1-Math.exp(-real*9);E.lx+=(X/l-E.lx)*e;E.ly+=(Y/l-E.ly)*e;if(!calm&&!shut&&Math.random()<real*1.6){E.gx=rnd(-18,18);E.gy=rnd(-12,12)}else if(Math.random()<real*12)E.gx=E.gy=0;
+  E.nb-=real;if(E.nb<0){E.nb=rnd(1.6,4.5);E.blink=.16}E.blink-=real;const o=shut||E.blink>0?0:.86+.14*near;E.open+=(o-E.open)*(1-Math.exp(-real*(shut?5:26)));E.big+=((shut?.8:.92+.08*near)-E.big)*(1-Math.exp(-real*9))}
+function iris(x,E,tk,power,seed){if(E.k!==tk){E.k=tk;E.g.clearRect(0,0,66,66);lids(E.g,33,33,Math.min(31,46*E.big/P),E.open,E.lx,E.ly,'#000','#fff');crisp(E.g,66,66)}orb(x,E.c,E,power,seed)}
 function body(x){
   if(!on||scene&&scene.t<CUT[2]+.35)return;const n=66;if(ec.k!==tick){ec.k=tick;if(ec.width!==n)ec.width=ec.height=n;ex.clearRect(0,0,n,n);lids(ex,n/2,n/2,Math.min(31,46*eye.big/P),eye.open,eye.lx,eye.ly,'#000','#fff');crisp(ex,n,n)}
-  const X=Math.round((eye.x+eye.gx)/P)*P,Y=Math.round((eye.y+eye.gy)/P)*P,z=n*P;x.save();x.imageSmoothingEnabled=false;
-  for(let j=0;j<n;){const h=1+Math.floor(h2(j,tick>>1,7)*6),a=h2(j,tick>>1,3),o=calm?0:a>.9-.25*power?Math.round((h2(j,tick>>1,5)-.5)*(8+22*power))*P:0;if(!(a>.97&&!calm))x.drawImage(ec,0,j,n,Math.min(h,n-j),X-z/2+o,Y-z/2+j*P,z,Math.min(h,n-j)*P);j+=h}
-  x.restore();
+  orb(x,ec,eye,power);
   if(gaze&&gaze.t>.12){const q=gaze,len=q.len||far(eye.x,eye.y,q.ux,q.uy),fire=q.t>1.15&&q.t<1.5;x.fillStyle='#000';for(let d=46;d<len;d+=Q){const a=h2(d/Q|0,tick,11),X=eye.x+q.ux*d,Y=eye.y+q.uy*d;if(fire){const w=(20+a*26)*(1-sg(q.t,1.4,1.5));x.fillRect(Math.round((X-w/2)/Q)*Q,Math.round((Y-w/2)/Q)*Q,Math.round(w/Q+1)*Q,Math.round(w/Q+1)*Q)}else if(q.t<1.15&&a>(q.len?.3:.62)){const w=q.len?6:4;x.fillRect(X-w/2,Y-w/2,w,w)}}
     if(fire){x.fillStyle='#fff';for(let d=46;d<len;d+=Q)if(h2(d/Q|0,tick,12)>.35)x.fillRect(eye.x+q.ux*d-3,eye.y+q.uy*d-3,7,7)}}
 }
@@ -158,7 +166,7 @@ function cam(b){if(scene){const t=scene.t,z=Math.min(1.9,1);if(t<CUT[1])return[b
 /* ---------- caught: the ball hangs, repeats itself, and the picture is taken away ---------- */
 function caught(b,snap){if(end)return;end={t:0,x:b.x,y:b.y,vx:b.vx,vy:b.vy,snap,box:[]};gaze=null;burst(1);sound.dead();}
 function corpse(x,b,ac){if(!end)return;const t=end.t,n=Math.min(26,1+(t*20|0)),R=b.r;let px=end.x,py=end.y;x.save();for(let i=0;i<n;i++){const a=h2(i,3,end.x|0)*TAU;if(i){px+=Math.cos(a)*15;py+=Math.sin(a)*11}const j=h2(i,tick,6);if(j>.88)continue;x.fillStyle=i%5===3?'#000':ac;for(let k=-3;k<3;k++){const y=(k+.5)/3*R,w=Math.sqrt(Math.max(0,R*R-y*y)),o=(h2(k+9,i,tick>>1)-.5)*(14+t*34);x.fillRect(px-w+o,py+k*R/3,w*2,R/3-(j>.6?2:0))}}
-  if(t>.3)for(let i=0,m=Math.min(9,(t-.3)*11|0);i<=m;i++){const X=end.x-70+i*15,Y=end.y-120+i*15;x.fillStyle='#000';x.fillRect(X-3,Y-3,138,64);x.fillStyle='#fff';x.fillRect(X,Y,132,58);x.fillStyle='#000';x.fillRect(X+4,Y+4,124,14);x.fillStyle='#fff';x.fillStyle='#000';x.font='700 22px Fredoka,Mitr,sans-serif';x.textAlign='center';x.textBaseline='middle';if((tick>>1)%7!==i%7)x.fillText('ERROR',X+66,Y+37);x.fillStyle='#fff';x.fillRect(X+118,Y+6,7,7)}x.restore()}
+  if(t>.3){const d=Win.dialog({title:'EyE.EXE - Application Error',icon:'x',text:'The memory could not be "read".',buttons:['OK']}),u=Win.unit(x);for(let i=0,m=Math.min(16,(t-.3)*19|0);i<=m;i++)Win.put(x,d,end.x+(i*9-60)*u,end.y-150*u+i*9*u)}x.restore()}
 
 /* ---------- full-screen parts ---------- */
 const nx=document.createElement('canvas'),ng=nx.getContext('2d',{willReadFrequently:true});
@@ -189,5 +197,5 @@ function rip(x,cv,D,W,H,cx,cy,R,real,p){power=p;if(Math.random()<real*p*2.4)burs
 /* what a deleted process costs it */
 function hurt(n){if(!on||end)return;stun=Math.max(stun,.7+.2*n);F-=60+20*Math.min(3,n);burst(.35);eye.gx=rnd(-26,26)}
 let hushed=false;
-return{ooze,look,hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
+return{field,flood,still,mind,iris,look,hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p)=>sound.song(r,p),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
 })();

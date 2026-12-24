@@ -100,7 +100,7 @@ function step(dt){
   die(b)}
 function die(b){if(!sim&&Star.safe(b))return;const e=L.eye&&EyE.hit(b)||(Imps.on?impHit:null)||deadly(L,b.x,b.y,wt,b.r*.8,front);if(e)kill(e)}
 let warped=0;
-function arrive(){if(st==='demo'){begin(cfg,'demo');Pix.set(calm?0:.85);return}if(st==='win')return;st='win';overT=calm||sim?.6:1.95;ball.vx=ball.vy=0;wave(L.exit.x,L.exit.y,8,420);burst(L.exit.x,L.exit.y,40,2,1.5);if(sim)return;if(calm)play('win',.8);else{vx={t:0,a:Math.atan2(ball.y-L.exit.y,ball.x-L.exit.x),d:Math.hypot(ball.x-L.exit.x,ball.y-L.exit.y)};suckScore()}
+function arrive(){if(st==='demo'){begin(cfg,'demo');Pix.set(calm?0:.85);return}if(st==='win')return;st='win';overT=calm||sim?.6:1.95;ball.vx=ball.vy=0;wave(L.exit.x,L.exit.y,8,420);burst(L.exit.x,L.exit.y,40,2,1.5);if(sim)return;Star.leave();if(calm)play('win',.8);else{vx={t:0,a:Math.atan2(ball.y-L.exit.y,ball.x-L.exit.x),d:Math.hypot(ball.x-L.exit.x,ball.y-L.exit.y)};suckScore()}
   delete fell[deep?'d':lv];if(deep){earn(10+deep.n*5);deep.n++;sv.deep=Math.max(sv.deep||0,deep.n);save();return}
   const id=cfg.id,first=!sv.done[id],bonus=(first?25+cfg.ch*10:8)+(cfg.eye?40:0);delete fate[lv];sv.done[id]=1;earn(bonus);sv.last=LV[Math.min(LV.length-1,lv+1)].id;sv.ch=LV[at(sv.last)].ch;save();why={bonus,first}}
 /* the pull of the door: everything slides down to one point, stops, and lands on a chord */
@@ -266,7 +266,6 @@ function draw(real){
   if(jr){const P0=wallPath(jr.old);x.save();x.translate(jr.P[0][0]-jr.old.exit.x,jr.P[0][1]-jr.old.exit.y);x.fillStyle=blendc(bg,ink,.13);x.fill(P0);x.strokeStyle=css(ink,.5);x.lineWidth=2/S;x.stroke(P0);if(jr.old.eye)EyE.eaten(x,jr.old);x.restore()}
   /* what is wrong inside the rock: walls without texture, and the part of the slime that has soaked in */
   const FC4=[css(bg),css(ink),css(ac),css(hz)];if(!home&&!jr&&!Talk.on){const e=EyE.at;Mosh.world(x,L,[vx0,vy0,vx1,vy1],L.eye&&EyE.ate?[[e.x,e.y,520,.12+.3*EyE.dbg.power]]:Scar.src,FC4)}
-  if(!home&&!jr)Scar.floor(x,[vx0,vy0,vx1,vy1],b,ink[0]+ink[1]+ink[2]>380&&!ate?0x55ffffff:0);
   /* the way */
   const P=wallPath(L);
   if(sv.set.viz!=='off'&&pn){ // every wall is an equaliser: blocks are knocked into the rock by the song
@@ -278,7 +277,7 @@ function draw(real){
   for(const e of L.ents)if(e.k==='flow'&&seen(e.x,e.y,700)){const l=Math.hypot(e.fx,e.fy),ux=e.fx/l,uy=e.fy/l,W0=Math.abs(e.dx)*e.hw+Math.abs(e.nx)*e.hh,H0=Math.abs(e.dy)*e.hw+Math.abs(e.ny)*e.hh;x.fillStyle=css(ac,.13);x.fillRect(e.x-W0,e.y-H0,W0*2,H0*2);x.strokeStyle=css(ac,.5);x.lineWidth=4;x.beginPath();for(let a=-W0+36;a<W0;a+=74)for(let c=-H0+36;c<H0;c+=74){const m=((t*l*.32+a*7+c*3)%74+74)%74-37,X=e.x+a+ux*m,Y=e.y+c+uy*m,k=11;x.moveTo(X-ux*k-uy*k,Y-uy*k+ux*k);x.lineTo(X,Y);x.lineTo(X-ux*k+uy*k,Y-uy*k-ux*k)}x.stroke()}
   if(L.chase&&front>0){x.fillStyle=css(hz,.88);x.beginPath();for(const[k,d]of L.dist)if(d<front+1){const X=(Math.floor(k/4096)-2048)*T,Y=(k%4096-2048)*T;if(!seen(X,Y,60))continue;const g=clamp(front-d,0,1);if(g>=1)x.rect(X-T/2-.6,Y-T/2-.6,T+1.2,T+1.2);else{x.moveTo(X,Y);x.arc(X,Y,T*.72*g*(1+.08*Math.sin(now*7+X)),0,TAU)}}x.fill()}
   for(const w of waves){w.t+=real*1.7;if(w.t>=1)continue;const k=1-(1-w.t)**3;gonP(w.x,w.y,w.r*k+8,Math.max(3,w.n),w.n+w.t);x.strokeStyle=css(col[w.c],(1-w.t)*.7);x.lineWidth=5*(1-w.t)+1;x.stroke()}waves=waves.filter(w=>w.t<1).slice(-40);
-  if(!home&&!jr){Scar.step(paused?0:real);Scar.floor(x,[vx0,vy0,vx1,vy1],b,ink[0]+ink[1]+ink[2]>380&&!ate?0x55ffffff:0)}
+  if(!home&&!jr){Scar.step(paused?0:real)}
   /* traps that live in the open */
   for(const e of L.ents){if(e.off>=1||!seen(e.x,e.y,320))continue;const t=e.bug?Scar.time(e):wt;
     if(e.k==='hole'&&!Hole.calm)Hole.floor(x,e,hz,css,ink);
@@ -307,12 +306,15 @@ function draw(real){
     if(d.sides&&o<.9){const k=1-o;x.fillStyle=css(bg);x.beginPath();x.arc(d.x+j,d.y,42*k,0,TAU);x.fill();x.strokeStyle=css(ac);x.lineWidth=6;gonP(d.x+j,d.y,33*k,d.sides,-TAU/4);x.stroke();x.fillStyle=css(ink);x.font='700 28px Fredoka,Mitr,sans-serif';Txt(x,d.sides,d.x+j,d.y+2*k,k)}
     if(d.timed&&d.t>0){x.strokeStyle=css(d.t<2?hz:ac);x.lineWidth=7;x.beginPath();x.arc(d.x,d.y,24,-TAU/4,-TAU/4+TAU*d.t/d.timed);x.stroke()}}
   for(const q of bits){q.t-=real*1.4;q.x+=q.vx*real;q.y+=q.vy*real;q.vx*=1-real*2;q.vy*=1-real*2;if(q.t<=0)continue;x.fillStyle=css(col[q.c]||ac,Math.min(1,q.t*2));gonP(q.x,q.y,q.r*Math.min(1,q.t*2),q.k||4,(q.a||0)+q.t*6);x.fill()}bits=bits.filter(q=>q.t>0).slice(-260);
-  if(!jr&&!home){Scar.label(x,[vx0,vy0,vx1,vy1]);Scar.sparks(x);if(Imps.on&&!EyE.filming)Imps.draw(x,paused?0:real,b,!!L.eye&&!EyE.filming||ink[0]+ink[1]+ink[2]<380,[vx0,vy0,vx1,vy1]);if(!dead&&!vx)Imps.glow(x,b,real);Talk.world(x,b);if(!vx)Star.draw(x,b,paused?0:real,{ac:css(ac),ink:css(ink),bg:css(bg),hz:css(hz),acc:css(ac)})}
+  if(!jr&&!home){if(!dead&&!vx)Imps.glow(x,b,real);Talk.world(x,b);if(!vx)Star.draw(x,b,paused?0:real,{ac:css(ac),ink:css(ink),bg:css(bg),hz:css(hz),acc:css(ac)})}
   if(!jr&&!vx){{const q=Skins.tail(sv.skin);Hole.lens(x,cv,D,W,H,L,(a,c)=>[ox+a*S,oy+c*S],S,hz,ac,css(bg),Hole.sw||!dead&&st!=='lose'?{x:b.x,y:b.y,r:BR,c:q?hex(q):ac}:null)}Hole.arms(x,css(ac));
     if(Hole.sw)Hole.body(x,BR,Skins.tint||css(ac),r=>{const tr=()=>{x.beginPath();x.arc(0,0,r,0,TAU)};if(!Skins.paint(x,sv.skin,0,0,r,tr,0,0,skinQ(b,now),css(ink,.92))){x.fillStyle=Skins.tint||css(ac);tr();x.fill()}})}
   if(!dead&&st!=='lose'&&!vx&&!jr){{const q=Skins.tail(sv.skin);if(!Star.god)Hole.stream(x,b,BR,css(q?hex(q):ac))}drawBall(b,ac,ink,now,real);if(!home)Star.shell(x,b,paused?0:real,{ink:css(ink),bg:css(bg)})}
   x.restore();
   x.strokeStyle=css(ink,.95);x.lineWidth=Math.max(3.4,2.2/S)+Math.max(0,bump)*9;x.stroke(P);if(amp>.05){x.strokeStyle=css(ac,.34*amp);x.lineWidth=15*amp;x.stroke(P)}
+  /* in front of the maze: the slime that stays, those who live in it, then EyE */
+  if(!jr&&!home){Scar.front(x,[vx0,vy0,vx1,vy1],b,paused?0:real);Scar.sparks(x);if(Imps.on&&!EyE.filming)Imps.draw(x,paused?0:real,b,!!L.eye&&!EyE.filming||ink[0]+ink[1]+ink[2]<380,[vx0,vy0,vx1,vy1])}
+  const M0=x.getTransform();
   if(L.eye&&!jr){EyE.goo(x,vx0,vy0,vx1,vy1);EyE.body(x);if(EyE.lost)EyE.corpse(x,b,Skins.tint||css(ac))}
   for(const p of pops){p.t-=real*1.2;if(p.t<=0)continue;x.fillStyle=css(ac,Math.min(1,p.t*1.6));x.font='700 34px Fredoka,Mitr,sans-serif';Txt(x,p.s,p.x,p.y,(.8+.45*Math.max(0,p.t-.7))*(1+.5*Math.max(0,bump)))}pops=pops.filter(p=>p.t>0).slice(-12);
   if(!dead&&!jr&&!EyE.busy&&!Talk.on)drawAim(b,ac,ink,hz);
@@ -321,6 +323,7 @@ function draw(real){
   if(vx&&!vx.snap){const k=Math.min(1,Math.sqrt(1.5e6/(cv.width*cv.height)));vx.snap=document.createElement('canvas');vx.snap.width=cv.width*k|0;vx.snap.height=cv.height*k|0;vx.snap.getContext('2d').drawImage(cv,0,0,vx.snap.width,vx.snap.height);vx.gl=Warp.load(vx.snap);vx.x=(ox+(L.exit.x)*S);vx.y=(oy+(L.exit.y)*S);vx.s=S}
   if(L.eye&&!jr&&!home){const e=EyE.at;EyE.tear(x,cv,D,W,H,ox+e.x*S,oy+e.y*S,(EyE.busy?430:330)*S,real);x.setTransform(D,0,0,D,0,0);EyE.over(x,W,H,say,b)}
   if(!home&&!jr&&!vx&&!Talk.on&&!EyE.busy)Scar.draw(x,cv,D,W,H,(a,b)=>[ox+a*S,oy+b*S],S,sv.set.tear);
+  if(!home&&!jr&&!vx&&!Talk.on&&!EyE.busy){x.save();x.setTransform(M0);Scar.windows(x,[vx0,vy0,vx1,vy1],b);Imps.windows(x);Star.windows(x,b);x.restore()}
   if(!home&&!jr&&!vx&&!Talk.on&&!EyE.busy){const X=ox+b.x*S,Y=oy+b.y*S;if(L.eye&&st==='play'&&!paused){const e=EyE.at;Mosh.watch(real,EyE.dbg.power,ox+e.x*S,oy+e.y*S)}else if(st==='play'&&!paused&&!dead)nestWatch(real,b,ox,oy,S);
     Mosh.spikes(x,D,W,H,cv,real,[X,Y],FC4);Mosh.draw(x,D,W,H,real,{ball:[X,Y],vel:[b.vx*S,b.vy*S],cam:[ox,oy],col})}
   Talk.over(x,W,H);

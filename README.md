@@ -35,12 +35,13 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `game.js` | Main loop, drawing, menus, settings |
 | `world.js` | Maze generation and the automatic level checker |
 | `eye.js`, `crash.js`, `rot.js` | EyE, the console-style crashes, the decaying results screen |
-| `imps.js`, `talk.js`, `drop.js` | EyE's three minions and how they get deleted, the conversation with Blue and its liquid bubble |
+| `imps.js`, `talk.js`, `drop.js` | EyE's five minions and how they get deleted, the conversation with Blue and its liquid bubble |
 | `blue.js`, `coin.js`, `skins.js` | Blue, the 3D vector coin, skins and trails |
 | `star.js` | The immortal core: ten seconds of breaking everything, its clock and Blue's card. Motion after pieces from uiverse-io/galaxy (MIT) by csemszepp, mobinkakei, yaroslavas2001, 0xnihilism and SelfMadeSystem |
 | `dye.js` | The colour wheel in the shop (new colour 10 coins, recent colour 5) |
 | `pix.js` | The picture behind a menu going dark and falling apart into big pixels, and coming back together |
-| `scar.js` | Damaged places: black puddles and broken traps where EyE's processes live, sparks and glitches where shots hit |
+| `scar.js` | Damaged places: EyE's own slime and broken traps where its processes live, sparks and glitches where shots hit |
+| `win.js` | Error windows drawn pixel by pixel, and the copies a hung window leaves behind |
 | `mosh.js` | Broken pictures: datamoshing (the old frame stays and is replaced block by block), stretched polygons, missing textures |
 | `bounce.js`, `bouncesounds.js` | The voice of the ball: one recording split into tap, body and thud, mixed again for every hit by speed, angle, material and space |
 | `hole.js` | Black holes: the lens that bends the picture, the tide on the ball, the spiral in and the rebirth |
@@ -51,6 +52,6 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 
 ## Credits
 
-Game, Blue and EyE by Nooby4. Rounded corners adapted from [cornerKit](https://github.com/bejarcode/cornerKit) (see `cornerkit-license.txt`). 
+Game, Blue and EyE by Nooby4. Rounded corners adapted from [cornerKit](https://github.com/bejarcode/cornerKit) (see `cornerkit-license.txt`). System font in the error windows: "MS Sans Serif" by lou, CC BY-SA 3.0 (see `winfont-license.txt`). 
 
 Music: *Jazz Hop*, *Upbeat Jazz*, *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game.
