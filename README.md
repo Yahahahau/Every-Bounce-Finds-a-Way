@@ -8,11 +8,11 @@ A floating ball, a zigzag maze, and a slingshot that slows time. Plain HTML, CSS
 
 Hold anywhere to aim (time slows down), pull back, let go. Short pulls go gently, long pulls go hard, and a tap brakes. Reach the door.
 
-- 48 levels in eight chapters, plus an endless dive
-- Part two, "Riddle of the Keys": five kinds of puzzle door, stone dice, mirrors and light, floating moulds. No traps, no dying
+- 48 levels: chapter 1 has six zones, chapter 2 has two, plus an endless dive
+- Chapter 2, "Riddle of the Keys": five kinds of puzzle door, stone dice, mirrors and light, floating moulds. No traps, no dying
 - Coins, skins and trails
 - **Blue**, a small pixel friend who helps when a trap keeps beating you
-- **EyE**, who owns the last level of each of the first six chapters and sometimes turns up elsewhere. Do not leave the results screen open too long.
+- **EyE**, who owns the last level of every zone in chapter 1 and sometimes turns up elsewhere. Do not leave the results screen open too long.
 - **BLINK, STATIC and SPIT**, its minions. After Blue gives you his power, hit them hard to delete them; three in a row clears the screen.
 
 The EyE scenes flash and tear the picture. Turn that off in Settings → Picture, or use your system's reduced motion setting.

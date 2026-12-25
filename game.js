@@ -592,11 +592,17 @@ function art(l){ // a small map of the way: start, bends and door
   return `<svg class="art" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="${d}" fill="${k}" fill-opacity=".9" fill-rule="evenodd"/><g class="bl"><circle cx="${X(0)}" cy="${Y(0)}" r="5" fill="${a}" stroke="${l.c[0]}" stroke-width="1.5"/></g><circle cx="${X(m.exit.x)}" cy="${Y(m.exit.y)}" r="5.5" fill="${l.c[0]}" stroke="${a}" stroke-width="3.5"/></svg>`;
 }
 const vars=c=>`--b:${c[0]};--i:${c[1]};--a:${c[2]};--o:${onAcc(c)}`;
+const ICO=['<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l12 5 5 12-5 12-12 5-12-5L3 20 8 8z" fill="currentColor"/><path d="M8.500 20C13 13.500 27 13.500 31.500 20C27 26.500 13 26.500 8.500 20z" fill="var(--k)"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg>','<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M20 2l9.500 6.900-3.600 11.200H23V24h6v5h-6v3h4v5H17V20.100h-2.900L10.500 8.900zM20 8.300l-4 2.900 1.500 4.700h5l1.500-4.700z"/></svg>'];
 const chDone=c=>LV.filter(l=>l.ch===c&&sv.done[l.id]).length;
 function grid(){
-  $('chs').innerHTML=CH.map((t,i)=>`<button data-c="${i}" aria-pressed="${i===sv.ch}"><b>${i+1}. ${say(t)}</b><small>${chDone(i)}/6</small></button>`).join('');
-  $('grid').innerHTML=LV.map((l,i)=>l.ch===sv.ch?`<button class="tile" data-i="${i}" style="${vars(l.c)};--index:${i%6}" aria-label="${LANG==='en'?'Level':'ด่าน'} ${i+1} ${say(l.name)}${sv.done[l.id]?(LANG==='en'?', cleared':', ผ่านแล้ว'):''}">${art(l)}<b>${say(l.name)}</b>${sv.done[l.id]?TICK:''}</button>`:'').join('');
-  $('movie2').hidden=sv.ch!==5&&sv.ch!==7;$('movie').hidden=sv.ch===7;const b=$('chs').children[sv.ch];$('chs').scrollLeft=b.offsetLeft-$('chs').clientWidth/2+b.offsetWidth/2;enter('grid');
+  /* on top the two chapters; under them only the zones of the one you are in, each in its own colours, with the levels it holds */
+  const pt=partOf(sv.ch),P=PARTS[pt],nth=n=>LANG==='en'?`Levels ${n*6+1}-${n*6+6}`:`ด่าน ${n*6+1}-${n*6+6}`,box=$('parts');
+  if(box.dataset.l!==LANG){box.dataset.l=LANG;box.innerHTML='<i class="pill"></i>'+PARTS.map((q,i)=>`<button data-p="${i}">${ICO[i]}<span><b>${say('บทที่ '+(i+1))}</b><em>${say(q.name)}</em><small><u><i></i></u><s></s></small></span></button>`).join('')}
+  if(box.dataset.p!==''+pt){box.classList.remove('mv');void box.offsetWidth;if(box.dataset.p)box.classList.add('mv');box.dataset.p=pt;box.style.setProperty('--p',pt);enter('chs')}
+  box.querySelectorAll('button').forEach((b,i)=>{const q=PARTS[i],all=(q.to-q.from)*6;let n=0;for(let c=q.from;c<q.to;c++)n+=chDone(c);b.setAttribute('aria-pressed',i===pt);b.querySelector('s').textContent=`${n}/${all}`;b.querySelector('u i').style.transform=`scaleX(${n/all})`});
+  $('chs').className=($('chs').className.includes('enter')?'enter ':'')+'n'+(P.to-P.from);$('chs').innerHTML=CH.slice(P.from,P.to).map((t,k)=>{const i=P.from+k,c=PALS[i][0],n=chDone(i);return`<button data-c="${i}" style="${vars(c)};--index:${k}" aria-pressed="${i===sv.ch}"><b>${say(t)}</b><small>${nth(i)}</small><span class="dt" aria-label="${n}/6">${LV.slice(i*6,i*6+6).map(l=>`<i${sv.done[l.id]?' class="on"':''}></i>`).join('')}</span></button>`}).join('');
+  $('grid').innerHTML=LV.map((l,i)=>l.ch===sv.ch?`<button class="tile" data-i="${i}" style="${vars(l.c)};--index:${i%6}" aria-label="${LANG==='en'?'Level':'ด่าน'} ${i+1} ${say(l.name)}${sv.done[l.id]?(LANG==='en'?', cleared':', ผ่านแล้ว'):''}"><i class="no">${i+1}</i>${art(l)}<b>${say(l.name)}</b>${sv.done[l.id]?TICK:''}</button>`:'').join('');
+  /* the films of this chapter; an ending once it has been seen, or on the zone it comes after */$('movie').lastChild.data=say(pt?'ฉากเปิดบทที่ 2':'ฉากเปิดโซน');$('movie2').lastChild.data=say(pt?'ฉากจบบทที่ 2':'ฉากจบบทที่ 1');$('movie2').hidden=!(pt?sv.tale2:sv.tale)&&sv.ch!==P.to-1;enter('grid');
 }
 function homeText(){
   const en=LANG==='en',l=LV[at(sv.last)];
@@ -795,9 +801,11 @@ const toDoor=(e,b)=>wipe(...from(e,b),['#4b3bb3','#f6f1e4','#ffd23f'],()=>Tale.s
 /* seen from the list and left half way, it goes back to the list */
 function ending(e){wake();const list=!!e;wipe(...(e?from(e,null):[W/2,H/2]),['#4b3bb3','#f6f1e4','#ffd23f'],()=>{sv.tale=1;save();Tale.start(taleEnv(),full=>full||!list?inside(full):wipe(W/2,H/2,cfg.c,()=>{Tale.stop();sv.ch=5;home()},true))})}
 function ending2(e){wake();wipe(...(e?from(e,null):[W/2,H/2]),['#4b3bb3','#f6f1e4','#ffd23f'],()=>{sv.tale2=1;save();Tale.start(taleEnv(),()=>wipe(W/2,H/2,cfg.c,()=>{Tale.stop();sv.ch=7;home()},true),10,10)})}
-$('movie2').onclick=e=>sv.ch===7?ending2(e):ending(e);
+$('movie2').onclick=e=>partOf(sv.ch)?ending2(e):ending(e);
 $('movie').onclick=e=>{wake();if(sv.ch>5)return toDoor(e);film(sv.ch,e,null,(px,py)=>{const l=LV[at(sv.last)],ch=sv.ch;wipe(px,py,l.c,()=>{Cine.stop();sv.ch=ch;home()},true)})};
 $('chs').onclick=e=>{const b=e.target.closest('button');if(b){sv.ch=+b.dataset.c;save();grid()}};
+/* a chapter opens on the zone you were last in, or else the first one with something left to do */
+$('parts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=+b.dataset.p,P=PARTS[p];if(p===partOf(sv.ch))return;(sv.zone=sv.zone||[])[partOf(sv.ch)]=sv.ch;let c=sv.zone[p];if(c==null){c=P.from;while(c<P.to-1&&chDone(c)>=6)c++}sv.ch=c;save();grid();play('spring',.22,p?1.25:1)};
 $('grid').onclick=e=>{const b=e.target.closest('.tile');if(b){wake();goLevel(+b.dataset.i,e,b)}};
 const goFree=(e,b)=>{const l=Forge.get(0);deep={n:0,lives:3,next:l};wipe(...from(e,b),l.c,()=>playDeep(1))};
 $('go').onclick=e=>{wake();goLevel(at(sv.last),e)};$('free').onclick=e=>{wake();goFree(e)};
@@ -857,9 +865,8 @@ $('fps').hidden=!sv.set.fps;
 /* rubber edges, everywhere something scrolls */
 Stretch.setMode(()=>sv.set.edge);
 const kids=(e,q)=>[...e.querySelectorAll(q)],LS=$('list'),wideUI=()=>W>=900;
-Stretch.area($('home'),{when:()=>!wideUI(),items:()=>[$('title'),$('go'),$('free'),$('gear'),LS,$('lh'),$('chs'),...kids($('grid'),'.tile')],parent:e=>e!==LS&&LS.contains(e)?LS:null,still:e=>e===LS});
-Stretch.area(LS,{when:wideUI,items:()=>[$('lh'),$('chs'),...kids($('grid'),'.tile')]});
-Stretch.area($('chs'),{x:1,items:()=>[...$('chs').children]});
+Stretch.area($('home'),{when:()=>!wideUI(),items:()=>[$('title'),$('go'),$('free'),$('gear'),LS,$('lh'),$('parts'),$('chs'),...kids($('grid'),'.tile'),$('films')],parent:e=>e!==LS&&LS.contains(e)?LS:null,still:e=>e===LS});
+Stretch.area(LS,{when:wideUI,items:()=>[$('lh'),$('parts'),$('chs'),...kids($('grid'),'.tile'),$('films')]});
 setA=Stretch.area(setIn,{items:()=>kids(setIn,'h3,.seg,.sl,.sw,#pv,.rst').filter(e=>e.offsetWidth)});
 const shopIn=$('shg').parentElement;Stretch.area(shopIn,{items:()=>[...$('shg').children]});
 const demoEdge=()=>{setA.settle();setA.kick(-1900,-1)}; // choosing a style shows it right away

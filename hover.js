@@ -7,7 +7,7 @@
    hovering Pencil) even though the device itself says it has no hover. A finger gets the same
    springs on contact: the button gives way under it, follows it a little, and springs back past its size on release. */
 const Hover=(()=>{
-const NS='http://www.w3.org/2000/svg',FILL='.solid,.line,.pb,.chips button,#chs button,.tile',TEXT='.ph button,#movie',LEAN=FILL+','+TEXT+',#pau button,#sht button',ALL=LEAN+',.seg button,.kn,.kn-sw,.sw>span';
+const NS='http://www.w3.org/2000/svg',FILL='.solid,.line,.pb,.chips button,#chs button,.tile',TEXT='.ph button,#movie,#movie2,#parts button',LEAN=FILL+','+TEXT+',#pau button,#sht button',ALL=LEAN+',.seg button,.kn,.kn-sw,.sw>span';
 const live=new Map();let on=()=>true,enterTile=()=>{},leaveTile=()=>{},snd=()=>{},now=null,mx=0,my=0;
 const svg=(host,cls)=>{const s=document.createElementNS(NS,'svg');s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');s.append(document.createElementNS(NS,'path'));host.append(s);return s};
 function state(el){let q=live.get(el);if(!q){q={el,x:0,y:0,vx:0,vy:0,s:1,vs:0,p:0,vp:0,in:false,down:false,cx:0,cy:0,rot:Math.random()*6,b:0,vb:0};live.set(el,q)}return q}

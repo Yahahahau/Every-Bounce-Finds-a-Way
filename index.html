@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Every Bounce Finds a Way</title>
-<meta name="claude:search" content="A precision slingshot platformer. A soft floating ball flies through long zigzag mazes: hold to brake time and aim, let go to dash, and re-aim in mid air as often as you like. 36 levels in six chapters with thorns, saws, presses, currents, mines, lasers, black holes, warp gates, switch doors, timed doors and polygon locks opened by counting wall bounces, plus an endless mode. Coins along the way buy ball skins and trails in the shop. Opening film, chapter films, music, Thai and English.">
+<meta name="claude:search" content="A precision slingshot platformer. A soft floating ball flies through long zigzag mazes: hold to brake time and aim, let go to dash, and re-aim in mid air as often as you like. 48 levels in two chapters, with thorns, saws, presses, currents, mines, lasers, black holes, warp gates, switch doors, timed doors and polygon locks opened by counting wall bounces, then twelve puzzle rooms full of living doors, plus an endless mode. Coins along the way buy ball skins and trails in the shop. Opening film, zone films, two endings, music, Thai and English.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f0c0b">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +52,7 @@ svg{display:block}
 .act .hf,.act .hf .hfill{--a:var(--acc)}
 .hstr{position:absolute;left:4px;right:4px;bottom:0;width:calc(100% - 8px);height:20px;overflow:visible;pointer-events:none}.hstr path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .ph .hstr{overflow:hidden}.ph .hv .hstr{overflow:visible}
-#movie,#movie2{position:relative}#movie2:not([hidden]){margin-right:auto}
+#movie,#movie2{position:relative}
 .ic{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 #movie.hv .ic{transform:translateX(3px) scale(1.15)}#re.hv .ic{transform:rotate(-200deg)}#pz.hv .ic{transform:scaleY(1.22)}#gear.hv .ic,#gear2.hv .ic{transform:rotate(90deg)}
 #ov{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none}
@@ -94,9 +94,19 @@ svg{display:block}
 #cta .line{flex:none;background:var(--bg)}#cta .sq{padding:0 12px}
 #chs,.chips{overscroll-behavior:none}
 #list{box-shadow:0 240px 0 var(--ink)}
-#chs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-8px -14px 6px;padding:8px 14px;position:relative}
-#chs button{flex:none;display:flex;gap:7px;align-items:baseline;padding:9px 14px;border-radius:22px;font-size:15px;background:color-mix(in srgb,var(--bg) 9%,transparent);transition:background-color .3s,color .3s}#chs small{font-size:13px;opacity:.75}
-#chs button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+#parts{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:26px;background:color-mix(in srgb,var(--bg) 10%,transparent);margin-bottom:12px}
+#parts .pill{position:absolute;left:5px;top:5px;bottom:5px;width:calc(50% - 5px);border-radius:21px;background:var(--bg);transform:translateX(calc(var(--p,0)*100%));transition:transform .5s cubic-bezier(.3,1.25,.45,1)}#parts.mv .pill{animation:pil .5s ease-out}@keyframes pil{35%{border-radius:30px;clip-path:inset(7% 0 7% 0 round 30px)}}
+#parts button{position:relative;display:flex;gap:10px;align-items:center;text-align:left;padding:9px 12px 10px 10px;border-radius:21px;min-width:0;color:var(--bg);--k:var(--ink);transition:color .3s}#parts button[aria-pressed=true]{color:var(--ink);--k:var(--bg)}
+#parts svg{width:38px;height:38px;flex:none;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}#parts button[aria-pressed=true] svg{color:var(--acc);transform:rotate(360deg)}#parts button[aria-pressed=false] svg{opacity:.55;transform:scale(.86)}
+#parts span{min-width:0;flex:1}#parts b{display:block;font-size:17px;line-height:1.25}#parts em{display:block;font-style:normal;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+#parts small{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:3px}#parts s{text-decoration:none;opacity:.85}#parts u{flex:1;height:5px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,currentColor 22%,transparent)}#parts u i{display:block;height:100%;border-radius:9px;background:currentColor;transform-origin:0 0;transition:transform .5s}#parts button[aria-pressed=true] u i{background:var(--acc)}
+#chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}#chs.n2{grid-template-columns:1fr 1fr}
+#chs button{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 11px 10px;border-radius:17px;min-width:0;background:color-mix(in srgb,var(--bg) 8%,transparent);transition:background-color .3s,color .3s,transform .3s var(--out)}
+#chs b{font-size:15px;line-height:1.3;max-width:100%}#chs small{font-size:13px;line-height:1.3;opacity:.75;font-variant-numeric:tabular-nums}#chs .dt{display:flex;gap:4px;margin-top:5px}#chs .dt i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,currentColor 22%,transparent)}#chs .dt .on{background:currentColor}
+#chs button[aria-pressed=true]{background:var(--b);color:var(--i)}#chs button[aria-pressed=true] .dt .on{background:var(--a)}#chs.enter button{animation:tile .45s var(--out) backwards;animation-delay:calc(var(--index)*.03s)}
+#films{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}#films button{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;border-radius:22px;padding:0 16px;min-height:44px;background:color-mix(in srgb,var(--bg) 9%,transparent);margin:0}#films [hidden]{display:none}#films .ic{width:15px;height:15px}
+#chs.n2~#films{margin-bottom:75px}@media(max-width:430px){#parts button{gap:7px;padding:9px 8px 10px 8px}#parts svg{width:31px;height:31px}#parts em{font-size:13px}}
+#grid .tile{position:relative;padding-top:23px}.tile .no{position:absolute;left:11px;top:6px;font-style:normal;font-weight:700;font-size:14px;opacity:.8;font-variant-numeric:tabular-nums;z-index:1}
 #list{background:linear-gradient(transparent 39px,var(--ink) 39px);color:var(--bg);padding:16px 14px calc(26px + var(--sab));position:relative;--r:22}
 #lh{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:18px;padding:0 4px 12px}
 #lh button{border-radius:12px;margin:-10px 0 -10px 10px;margin-inline-end:auto;display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600}#lh .ic{width:14px;height:14px}
@@ -122,8 +132,9 @@ svg{display:block}
     <div id="cta"><button class="solid" id="go">เล่นต่อ</button><button class="line" id="free">โหมดไม่รู้จบ</button><button class="line sq" id="bk1" aria-label="วิธีเล่น"><svg class="ic" viewBox="0 0 24 24"><path d="M12 7c-2-1.800-5-2.300-8-2v13c3-.300 6 .200 8 2c2-1.800 5-2.300 8-2V5c-3-.300-6 .200-8 2zM12 7v13"/></svg></button><button class="line sq" id="gear" aria-label="ตั้งค่า"><svg class="ic" viewBox="0 0 24 24"><path d="M10.17 4.62L10.40 1.93L13.60 1.93L13.83 4.62L15.92 5.49L18.00 3.75L20.25 6.00L18.51 8.08L19.38 10.17L22.07 10.40L22.07 13.60L19.38 13.83L18.51 15.92L20.25 18.00L18.00 20.25L15.92 18.51L13.83 19.38L13.60 22.07L10.40 22.07L10.17 19.38L8.08 18.51L6.00 20.25L3.75 18.00L5.49 15.92L4.62 13.83L1.93 13.60L1.93 10.40L4.62 10.17L5.49 8.08L3.75 6.00L6.00 3.75L8.08 5.49ZM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z" fill="currentColor" fill-rule="evenodd" stroke-width="1.3"/></svg></button></div>
   </section>
   <section id="list"><svg class="liq" aria-hidden="true"><path/></svg>
-    <div id="lh"><span>เลือกด่าน</span><button id="movie"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>ฉากเปิดบท</button><button id="movie2" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M5 5h14v14H5z M9 5v14 M15 5v14 M5 9.700h4 M5 14.300h4 M15 9.700h4 M15 14.300h4" fill="none" stroke="currentColor" stroke-width="2"/></svg>ฉากจบ</button><button id="total"></button></div>
-    <div id="chs"></div><div id="grid"></div>
+    <div id="lh"><span>เลือกด่าน</span><button id="total"></button></div>
+    <div id="parts"></div><div id="chs"></div><div id="grid"></div>
+    <div id="films"><button id="movie"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>ฉากเปิดบท</button><button id="movie2" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M5 5h14v14H5z M9 5v14 M15 5v14 M5 9.700h4 M5 14.300h4 M15 9.700h4 M15 14.300h4" fill="none" stroke="currentColor" stroke-width="2"/></svg>ฉากจบ</button></div>
   </section>
 </main>
 

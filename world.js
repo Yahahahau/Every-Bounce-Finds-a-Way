@@ -200,6 +200,8 @@ function solid(L,x,y,r,bare){
 
 /* ---------- chapters and levels ---------- */
 const CH=['ทางหนาม','โรงเลื่อย','ใต้น้ำ','ห้องแสง','มิติบิด','แกนกลาง','ประตูห้าแบบ','ห้องเครื่อง'];
+/* two chapters, and the zones (CH) that belong to each */
+const PARTS=[{name:'เขาวงกตของ EyE',from:0,to:6},{name:'ปริศนาของกุญแจ',from:6,to:8}],partOf=c=>c<6?0:1;
 const PALS=[
  [['#1d1436','#f6efff','#ffd23f','#ff5468'],['#262b63','#eceeff','#ffb52e','#ff5c6c'],['#14342b','#e4fff4','#ffd86b','#ff5a5f']],
  [['#ffd23f','#2b1d00','#2a2af0','#d3175a'],['#33231a','#ffeeda','#ffc03d','#ff5436'],['#ff9a62','#2e0d05','#5b1bd1','#c40f3c']],
