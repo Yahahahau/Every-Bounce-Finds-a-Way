@@ -148,7 +148,7 @@ const corner={len:4,in(){for(const q of M.maze.doors){q.want=0;q.open=0}G.hole=5
   [.3,.8,1.25].forEach((T,i)=>at(T,()=>{Glitch.play('chop',{v:.4,r:1.3-.2*i});fly('hit2',{v:.6,r:1.1-.2*i});quake(.4);G.w=i+1;const c=[[-66,-74],[-96,-6],[70,30]][i];G.wp=[b.x+c[0],b.y+c[1]]}));at(1.45,()=>fly('riser',{v:.6,r:.75}));at(3.0,()=>{fly('horror',{v:1});fly('boom',{v:.8});quake(1.2);EyE.jolt(.5);ringAt(E.x,E.y,460,.5);G.w=0})},
   draw(){if(G.w&&t<1.7){o.save();o.translate(...G.wp);o.scale(.72,.72);win(denied(G.w-1),0,0);o.restore()}},
   top(){if(t>2.95)flat(()=>{const S=env.scale?1:1,q=G.pos(2620,-330),a=G.pos(2720,-330);bigEye(q[0],q[1],(a[0]-q[0])*2.1,1.15*back(sg(t,2.95,3.3))*(life%3.7<.1?.15:1),.75,.8)})},
-  hold:[[4,()=>[{w:'eye',s:'จ น มุ ม แ ล้ ว',m:'terror'},{w:'eye',s:'ไ ม่ มี ใ ค ร ห นี อ อ ก จ า ก นี่ ไ ด้',m:'terror'}]]]};
+  hold:[[4,()=>[{w:'eye',s:'จ น มุ ม แ ล้ ว',m:'terror'},{w:'eye',s:'ไ ม่  มี  ใ ค ร  ห นี  อ อ ก  จ า ก  นี่  ไ ด้',m:'terror'}]]]};
 
 /* 4. deleted, nearly */
 const devour={len:5,in(){E.open=0;G.ash=[]},f(dt){const b=env.ball;b.x=2985+(calm||t>2.2&&t<2.5?0:Math.sin(life*51)*(t<2.2?.7:.35));b.y=135;const e=io(sg(t,0,3));G.hole=mix(74,30,e)+4*(G.pump||0);E.field=keep(b.x,b.y,G.hole);E.power=.02;E.x=b.x-300;E.y=b.y-260;G.pump=Math.max(0,(G.pump||0)-dt*4);
@@ -184,7 +184,7 @@ let want=1;const talk={len:.6,in(){sh.ok=.97;want=.97;sh.next=.8;G.soft=1;G.li=0
     {p:'look',m:'awe',b:'ball',s:'วงนี้คืออาณาเขตของฉัน บั๊กทุกชนิดเข้ามาไม่ได้'},
     {p:'look',m:'curious',b:'tilt',near:1,s:'นายหายใจก่อนก็ได้ ถามมาเลย',ask:['มันจะอยู่ได้นานแค่ไหน','นายทำแบบนี้ได้ยังไง'],re:['ถ้ามันหยุดทุบ ก็อีกนานเลย แต่ดูท่ามันจะไม่หยุดนะ','อยู่ในกำแพงมานาน ก๊อป วาง ย้อนกลับ ฉันทำได้หมดแหละ'],m2:['worry','awe']},
     {p:'scared',m:'fear',b:'eye',s:'อึก... มันเริ่มแกะโค้ดของวงนี้ออกแล้ว',fx(){want=.62;fly('glass',{v:.8});Glitch.any();quake(.9);lash(-2.3,.8);lash(-1.4,1)}},
-    {w:'eye',p:'scared',m:'terror',b:'eye',s:'ไ ฟ ล์ นี้ เ ป็ น ข อ ง ข้ า',fx(){want=.5;fly('horror',{v:.7,r:.9});quake(1);EyE.jolt(.5);lash(-2.7,.7);lash(-1.6,.8);lash(-1.3,.9)}},
+    {w:'eye',p:'scared',m:'terror',b:'eye',s:'ไ ฟ ล์  นี้  เ ป็ น  ข อ ง  ข้ า',fx(){want=.5;fly('horror',{v:.7,r:.9});quake(1);EyE.jolt(.5);lash(-2.7,.7);lash(-1.6,.8);lash(-1.3,.9)}},
     {p:'point',m:'curious',holo:1,b:'holo',s:'ฟังนะ ข้างหน้ามีที่ที่มันตามเข้าไปไม่ได้ ชื่อว่า ปริศนาของกุญแจ',fx(){want=.48;fly('magic',{v:.6,r:1.2})}},
     {p:'fight',m:'worry',b:'ball',s:'ฉันจะถ่วงมันไว้ตรงนี้ นายต้องไปคนเดียว',fx(){want=.38;fly('glass',{v:.6,r:.85});lash(-2,.8)}},
     {p:'wave',m:'brave',b:'brave',near:1,s:'ไม่ต้องทำหน้าแบบนั้น ฉันไม่ได้ลบกันง่าย ๆ หรอก'}]]]};
