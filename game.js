@@ -10,7 +10,7 @@ try{const n=localStorage.getItem('zz.v1');if(n)Object.assign(sv,JSON.parse(n));}
 for(const k in sv.stars||{})sv.done[k]=1;delete sv.stars;delete sv.best; // first version kept stars
 if(sv.tale&&sv.last===LV[PART2-1].id&&sv.done[sv.last]){sv.last=LV[PART2].id;sv.ch=6}
 sv.set={...SET0,...sv.set};LANG=sv.set.lang;document.documentElement.lang=LANG;walk(document.body);const SD={...SET0};let FX=sv.set; // the bots always play with default feel
-const save=()=>{try{localStorage.setItem('zz.v1',JSON.stringify(sv))}catch{}},at=id=>Math.max(0,LV.findIndex(l=>l.id===id));
+let kept=true;const save=()=>{sv.t=Date.now();try{localStorage.setItem('zz.v1',JSON.stringify(sv));kept=true}catch{kept=false}Cloud.touch()},at=id=>Math.max(0,LV.findIndex(l=>l.id===id));
 /* ---------- sound: samples only, pitched along a pentatonic scale ---------- */
 let AC,buf={},lastPing=0;
 function wake(){
@@ -763,7 +763,7 @@ function closeSet(){if($('set').hidden)return;bye('set');if((st==='play'||st==='
 /* categories */
 const TABS=[['play','การเล่น'],['ball','ลูกบอล'],['snd','เสียง'],['pic','ภาพ'],['gen','ทั่วไป']],TICO={play: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 20L15 9M15 9l-5.500.500M15 9l-.500 5.500"/></svg>', ball: '<svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8.500" ry="6"/><path d="M3 21h18M8 4.500v-1M12 4.500v-2M16 4.500v-1"/></svg>', snd: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>', pic: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 20v-6M9.300 20V8M14.700 20v-9M20 20V4"/></svg>', gen: '<svg class="ic" viewBox="0 0 24 24"><path d="M10.17 4.62L10.40 1.93L13.60 1.93L13.83 4.62L15.92 5.49L18.00 3.75L20.25 6.00L18.51 8.08L19.38 10.17L22.07 10.40L22.07 13.60L19.38 13.83L18.51 15.92L20.25 18.00L18.00 20.25L15.92 18.51L13.83 19.38L13.60 22.07L10.40 22.07L10.17 19.38L8.08 18.51L6.00 20.25L3.75 18.00L5.49 15.92L4.62 13.83L1.93 13.60L1.93 10.40L4.62 10.17L5.49 8.08L3.75 6.00L6.00 3.75L8.08 5.49ZM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z" fill="currentColor" fill-rule="evenodd" stroke-width="1.3"/></svg>'};let setTab='play',setA={settle(){}};const setIn=$('set').querySelector('.in');
 const showTab=v=>{const o=TABS.findIndex(q=>q[0]===setTab),n=TABS.findIndex(q=>q[0]===v);setTab=v;setA.settle?.();for(const e of setIn.children){e.style.setProperty('--from',(n<o?-46:46)+'px');e.hidden=e.dataset.s!==v}setIn.scrollTop=0;SK?.forEach(k=>k.sync())};
-segment($('stb'),TABS.map(([k,n])=>[k,TICO[k]+`<span>${n}</span>`]),()=>setTab,showTab);
+segment($('stb'),TABS.map(([k,n])=>[k,TICO[k]+`<span>${say(n)}</span>`]),()=>setTab,showTab);
 const GROUP={play:['sens','line','slow'],ball:['pre','soft','stretch','wob','hold'],snd:['mus','vol','mute','bnc','focus'],pic:['q','punch','shake','viz','tear','fps'],gen:['edge','ui','hov','intro']};
 for(const b of document.querySelectorAll('.rst'))b.onclick=()=>{for(const k of GROUP[b.dataset.r])SS[k]=SET0[k];save();SK.forEach(k=>k.sync());$('fps').hidden=!SS.fps;View.mode(SS.ui);cut=1;cuts=0;size();window.tickSnd?.(.7)};
 const pv={b:null,t:0,i:0};
@@ -887,6 +887,22 @@ else{const bar=document.querySelector('meta[name=theme-color]'),H1=$('title'),HM
     reveal(){theme(c);begin(LV[at(sv.last)],'demo');enter('grid');enter('hero');slosh('list');camPop()},
     done(){H1.style.visibility='';HM.inert=false;wake()}})}
 requestAnimationFrame(loop);setTimeout(()=>Warp.make(),1500);
+/* ---------- where the save lives: save.js does the work, this shows it ---------- */
+{let last='',tt;
+const ago=()=>{const m=Math.floor((Date.now()-Cloud.at)/60000),en=LANG==='en';return m<1?(en?'just now':'เมื่อสักครู่'):m<60?(en?`${m} min ago`:`${m} นาทีที่แล้ว`):new Date(Cloud.at).toLocaleString(en?'en-GB':'th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const T={ok:'เซฟในบัญชีแล้ว',busy:'กำลังเซฟ',link:'กำลังเชื่อมกับบัญชี',wait:'เซฟในเครื่องไว้ก่อน',local:'เซฟในเครื่องนี้แล้ว',none:'เบราว์เซอร์นี้ไม่ยอมให้เซฟ'};
+const draw=()=>{const s=Cloud.state==='local'&&!kept?'none':Cloud.state,en=LANG==='en',n=Object.keys(sv.done).length,box=$('svb');box.dataset.s=s;
+  const a=say(T[s]),b=s==='wait'?say('ต่อเน็ตได้เมื่อไร จะส่งขึ้นบัญชีเอง'):s==='none'?say('ปิดโหมดส่วนตัวแล้วลองใหม่'):(en?`${n} of ${LV.length} levels, ${sv.coins||0} coins`:`ผ่าน ${n} จาก ${LV.length} ด่าน ${sv.coins||0} เหรียญ`)+(s==='ok'&&Cloud.at?', '+ago():'');
+  if(last===a+b)return;last=a+b;$('svn').textContent=a;$('svm').textContent=b;$('svt').hidden=!Cloud.linked};
+$('svt').onclick=()=>{Cloud.now();window.tickSnd?.(1)};setInterval(()=>{if(!$('set').hidden)draw()},1500);
+Cloud.setup({get:()=>sv,put(d,first){
+  const keep={};for(const k of['ui','q','fps','lang'])keep[k]=sv.set[k];const S=sv.set,more=Object.keys(d.done||{}).length>Object.keys(sv.done).length||(d.coins||0)>(sv.coins||0);
+  for(const k in sv)if(k!=='set')delete sv[k];const set=d.set;delete d.set;Object.assign(sv,{done:{},big:{},own:{},coins:0,skin:'ball',trail:'ribbon',last:LV[0].id,ch:0},d);Object.assign(S,SET0,set,keep);
+  try{localStorage.setItem('zz.v1',JSON.stringify(sv))}catch{}
+  if(SK)SK.forEach(k=>k.sync());$('bk1').classList.toggle('nw',!sv.book);
+  if(!$('home').hidden&&st==='demo'){if(Intro.on||wiping||!$('set').hidden||!$('shop').hidden){homeText();grid()}else home()}
+  if(first&&more){const e=$('svp');e.textContent=say('โหลดเซฟจากบัญชีแล้ว');e.hidden=false;clearTimeout(tt);requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('in')));tt=setTimeout(()=>{e.classList.remove('in');setTimeout(()=>e.hidden=true,500)},2800)}
+}},draw)}
 
 window.EB={book:at=>openBook({currentTarget:$('bk1')},at),core(){const i=Star.item;if(i){ball.x=i.x;ball.y=i.y;ball.vx=ball.vy=0}return i},faceNow:()=>({...FC}),eye(i,seed){fate[i]=EyE.level(LV[i],i,seed);playLevel(i)},prove(i,seed,lag=0,max=14000){const l=EyE.level(LV[i],i,seed);sim=true;const S=FX;FX=SD;let f=0,wait=0;try{lv=i;begin(l,'play');pilot.stuck=pilot.fail=0;pilot.go=null;for(;f<max&&st==='play'&&!pilot.stuck;f++){const go=pilot.go;tick(1/60,1/60);if(wait>0){wait-=1/60;ball.vx=ball.vy=0}else{pilot.think();if(go&&pilot.go!==go){wait=lag*(.5+Math.random());if(wait){pilot.go=null;ball.vx=ball.vy=0}}}}}catch(e){console.log(e.stack)}FX=S;sim=false;const r=[st,deaths,Math.round(f/60),lastHit,Math.round(EyE.dbg.F),L.F.line.at(-1)[2]|0];return r},LV,playLevel,playDeep,film:c=>{Cine.start(c,{W,H,...cineA,calm,F:sv.set,name:say(CH[c]),next:say(LV[c*6].name)},()=>Cine.stop())},dbg:()=>({ball,L,st,deaths,gemsGot,front,leg:pilot.leg,cam,deep,time}),auto(on){EB.robot=on;pilot.go=null;pilot.path=null;pilot.leg=0},set(k,v){if(k==='ball')Object.assign(ball,v);else sv[k]=v},go:l=>{begin(l||cfg,'play')},shop:openShop,fpos,home,stop:()=>Cine.stop(),mood:null};
 }

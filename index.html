@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Every Bounce Finds a Way</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A precision slingshot platformer. A soft floating ball flies through long zigzag mazes: hold to brake time and aim, let go to dash, and re-aim in mid air as often as you like. 48 levels in two chapters, with thorns, saws, presses, currents, mines, lasers, black holes, warp gates, switch doors, timed doors and polygon locks opened by counting wall bounces, then twelve puzzle rooms full of living doors, plus an endless mode. Coins along the way buy ball skins and trails in the shop. Opening film, zone films, two endings, music, Thai and English.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f0c0b">
@@ -106,6 +107,9 @@ svg{display:block}
 #chs button{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 13px 11px;--rr:19px;border-radius:19px;min-width:0;background:color-mix(in srgb,var(--bg) 8%,transparent);transition:background-color .3s,color .3s,transform .3s var(--out)}
 #chs b{font-size:15px;line-height:1.3;max-width:100%}#chs small{font-size:13px;line-height:1.3;opacity:.75;font-variant-numeric:tabular-nums}#chs .dt{display:flex;gap:4px;margin-top:5px}#chs .dt i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,currentColor 22%,transparent)}#chs .dt .on{background:currentColor}
 #chs button[aria-pressed=true]{background:var(--b);color:var(--i)}#chs button[aria-pressed=true] .dt .on{background:var(--a)}#chs.enter button{animation:tile .45s var(--out) backwards;animation-delay:calc(var(--index)*.03s)}
+#svb{display:flex;align-items:center;gap:12px;padding:12px 14px;--rr:22px;border-radius:22px;background:color-mix(in srgb,var(--bg) 10%,transparent);margin:4px 0 12px}#svb svg{width:40px;height:40px;flex:none;overflow:visible}#svb .cl{fill:var(--bg);transform-origin:50% 60%}#svb .ck2{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;transition:stroke-dashoffset .5s .1s}#svb:is([data-s=busy],[data-s=link],[data-s=wait],[data-s=none]) .ck2{stroke-dashoffset:18.500;opacity:0}#svb:is([data-s=busy],[data-s=link]) .cl{animation:svc .6s ease-in-out infinite alternate}@keyframes svc{from{transform:scale(1.08,.9)}to{transform:translateY(-3px) scale(.95,1.06)}}#svb:is([data-s=wait],[data-s=none]) .cl{opacity:.5}
+#svb span{flex:1;min-width:0}#svb b{display:block;font-size:16px;line-height:1.35}#svb small{display:block;font-size:14px;line-height:1.35;opacity:.8;font-variant-numeric:tabular-nums}#svt{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:700}#svt:active{transform:scale(1.04,.92)}
+#svp{position:fixed;left:50%;top:calc(16px + var(--sat));z-index:9;padding:10px 20px 11px;border-radius:99px;background:var(--acc);color:var(--on);font-weight:700;font-size:16px;white-space:nowrap;pointer-events:none;transform:translate(-50%,-90px) scale(.5,1.3);transition:transform .5s cubic-bezier(.2,1.5,.35,1)}#svp.in{transform:translate(-50%,0)}#svp[hidden]{display:none}
 #films{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}#films button{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;border-radius:22px;padding:0 16px;min-height:44px;background:color-mix(in srgb,var(--bg) 9%,transparent);margin:0}#films [hidden]{display:none}#films .ic{width:15px;height:15px}
 #chs.n2~#films{margin-bottom:75px}@media(max-width:430px){#parts button{gap:7px;padding:9px 8px 10px 8px}#parts svg{width:31px;height:31px}#parts em{font-size:13px}}
 #grid .tile{position:relative;padding-top:23px}.tile .no{position:absolute;left:11px;top:6px;font-style:normal;font-weight:700;font-size:14px;opacity:.8;font-variant-numeric:tabular-nums;z-index:1}
@@ -325,10 +329,10 @@ body:has(#set:not([hidden])) #pau{display:none}
     <div class="sec" data-s="ball" hidden><canvas id="pv" aria-label="ตัวอย่างลูกบอลเด้งบนพื้นตรง โดม แอ่ง และลูกบอลอีกลูก"></canvas><h3>แบบสำเร็จ</h3><div class="seg" id="sp"></div><h3>ปรับเอง</h3><div class="sls" id="s1"></div><button class="rst" data-r="ball">คืนค่าเริ่มต้นหมวดนี้</button></div>
     <div class="sec" data-s="snd" hidden><div class="sls" id="s4"></div><div class="tog one" id="s6"></div><h3>เลือกเพลง</h3><div class="seg" id="sk"></div><h3>เสียงชนขอบ</h3><div class="seg" id="sb"></div><h3>เวลาเสียงตีกัน</h3><div class="seg" id="sf"></div><button class="rst" data-r="snd">คืนค่าเริ่มต้นหมวดนี้</button></div>
     <div class="sec" data-s="pic" hidden><h3>คุณภาพภาพ</h3><div class="seg" id="sq"></div><div class="sls" id="s5"></div><h3>แท่งตามเพลง</h3><div class="seg" id="sz"></div><div class="tog one" id="s7"></div><button class="rst" data-r="pic">คืนค่าเริ่มต้นหมวดนี้</button></div>
-    <div class="sec" data-s="gen" hidden><h3>ภาษา</h3><div class="seg" id="sl"></div><h3>เลื่อนสุดแล้วยืด</h3><div class="seg" id="se"></div><h3>ขนาดหน้าจอเกม</h3><div class="seg" id="su"></div><div class="tog one" id="s8"></div><button class="rst" data-r="gen">คืนค่าเริ่มต้นหมวดนี้</button></div>
+    <div class="sec" data-s="gen" hidden><h3>เซฟเกม</h3><div id="svb"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="cl" d="M12 31a8 8 0 0 1-1.500-15.860A10.500 10.500 0 0 1 30.600 17.200 7 7 0 0 1 30 31z"/><path class="ck2" d="M14.500 23l4 4 7.500-8"/></svg><span aria-live="polite"><b id="svn"></b><small id="svm"></small></span><button id="svt" hidden>เซฟเลย</button></div><h3>ภาษา</h3><div class="seg" id="sl"></div><h3>เลื่อนสุดแล้วยืด</h3><div class="seg" id="se"></div><h3>ขนาดหน้าจอเกม</h3><div class="seg" id="su"></div><div class="tog one" id="s8"></div><button class="rst" data-r="gen">คืนค่าเริ่มต้นหมวดนี้</button></div>
   </div>
 </section>
-<canvas id="cine" hidden aria-hidden="true"></canvas><p id="cap" class="vh" aria-live="polite"></p><p id="fps" hidden></p><div id="np" aria-live="polite"></div>
+<canvas id="cine" hidden aria-hidden="true"></canvas><p id="cap" class="vh" aria-live="polite"></p><p id="fps" hidden></p><div id="np" aria-live="polite"></div><div id="svp" role="status" hidden></div>
 <canvas id="ov" hidden></canvas>
 <canvas id="intro" aria-hidden="true"></canvas><button id="tap" aria-label="เริ่มเกม"></button>
 <script src="sounds.js"></script>
@@ -341,6 +345,7 @@ body:has(#set:not([hidden])) #pau{display:none}
 <script src="stretch.js"></script>
 <script src="bouncesounds.js"></script>
 <script src="bounce.js"></script>
+<script src="save.js"></script>
 <script src="songs.js"></script>
 <script src="songs2.js"></script>
 <script src="music.js"></script>

@@ -9,8 +9,8 @@
    smoothing eases off instead of bending the arc. */
 const Corner=(()=>{
 /* everything with corners. PILL: fully round ends, eased the way a capsule is on iOS. LIFT: things with a hard shadow, whose body and shadow are both drawn from the curve */
-const S=.6,CARD='.solid,.line,.tile,#pv,#shp,.dyh,.seg,.seg>i,#np,.cov,.flag,#info,#shg button,#parts,#parts .pill,#chs button,.toc button,.ck button,.nt,.ch6 button,.ch6 img,.ch6.rm b,.th12>div,.tabs2 button,#book kbd,#core .cc,#core .he',
- PILL='#total,#cash,#films button,.chips button,.dyw button,#pow,#core em,#tale .skp,#talk b,#talk .ask button,#talk .skp,.np2,.try,.sw2,.lst button,.soon,.go2,.tip,#bk2,.tl b,.ch6 b:not(.rm b),#tale .go',LIFT='#core .cc,#tale .go,#talk .ask button',SEL=CARD+','+PILL,root=document.documentElement,sup=v=>{try{return CSS.supports(...v)}catch{return false}};
+const S=.6,CARD='.solid,.line,.tile,#pv,#shp,.dyh,.seg,.seg>i,#np,.cov,.flag,#info,#shg button,#parts,#parts .pill,#chs button,#svb,.toc button,.ck button,.nt,.ch6 button,.ch6 img,.ch6.rm b,.th12>div,.tabs2 button,#book kbd,#core .cc,#core .he',
+ PILL='#total,#cash,#films button,#svt,#svp,.chips button,.dyw button,#pow,#core em,#tale .skp,#talk b,#talk .ask button,#talk .skp,.np2,.try,.sw2,.lst button,.soon,.go2,.tip,#bk2,.tl b,.ch6 b:not(.rm b),#tale .go',LIFT='#core .cc,#tale .go,#talk .ask button',SEL=CARD+','+PILL,root=document.documentElement,sup=v=>{try{return CSS.supports(...v)}catch{return false}};
 const mode=window.CORNER||(sup(['corner-shape','superellipse(1.78)'])?'native':window.ResizeObserver&&(sup(['clip-path','path("M0 0L9 0L9 9Z")'])||(()=>{const d=document.createElement('i');d.style.clipPath='path("M0 0L9 0L9 9Z")';return!!d.style.clipPath})())?'clip':'round');
 root.classList.add('ck-'+mode);
 /* one rule for all of them, so nothing can be forgotten in a style sheet */
