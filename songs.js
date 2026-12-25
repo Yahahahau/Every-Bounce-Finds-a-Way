@@ -1,4 +1,4 @@
-/* The songs the game plays: chillhop only. bpm, off (first beat, seconds) and w (weight of the four beats) drive the visuals; scale tunes the bounce notes.
+/* The songs the game plays. bpm, off (first beat, seconds) and w (weight of the four beats) drive the visuals; scale tunes the bounce notes.
    cue = [[from second, new off], ...] for songs whose beat shifts on the way.
    To add one: put the mp3 and a square cover in music/ and add a line. Only add music you have the right to share. */
 window.SONGS=[ // every song is in A minor or its twin, C major, so the bounce notes use one scale for all of them
