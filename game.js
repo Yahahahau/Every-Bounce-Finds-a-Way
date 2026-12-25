@@ -262,7 +262,7 @@ function air(dt,seen,v){const D0=dust,A=(v[2]-v[0])*(v[3]-v[1])/1e6,b=ball;
   {const e=L.exit;if((e.s??1)>.98&&seen(e.x,e.y,80))D0.every('exit',9,dt,()=>{const a=rnd(TAU),d=rnd(110,170);D0.add('mote',e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,-Math.sin(a)*150,Math.cos(a)*150,rnd(.6,1),rnd(1.8,3.6),2,{d:0,to:[e.x,e.y]})})}}
 /* which way: arrows on the floor ahead of a ball that waits. They light up one after the other, all rest, and the wave comes again */
 let lost=0;const ways=new WeakMap(),wayOf=L=>{let w=ways.get(L);if(!w){const P=[];for(const s of L.segs)if(s.L>0&&isFinite(s.dx+s.dy))P.push([s.x*T,s.y*T,(s.x+s.dx*s.L)*T,(s.y+s.dy*s.L)*T]);ways.set(L,w=P)}return w};
-function guide(real,b,ac){const idle=!dead&&!aim&&!Talk.on&&!EyE.busy&&!Tale.on&&!L.pz&&(st==='ready'||st==='play')&&Math.hypot(b.vx,b.vy)<40;lost=idle?Math.min(9,lost+real):Math.max(0,Math.min(lost,3.4)-real*8);const vis=clamp((lost-2.6)/.7,0,1);if(vis<=0||calm)return;
+function guide(real,b,ac){const idle=!Desk.on&&!dead&&!aim&&!Talk.on&&!EyE.busy&&!Tale.on&&!L.pz&&(st==='ready'||st==='play')&&Math.hypot(b.vx,b.vy)<40;lost=idle?Math.min(9,lost+real):Math.max(0,Math.min(lost,3.4)-real*8);const vis=clamp((lost-2.6)/.7,0,1);if(vis<=0||calm)return;
   const P=wayOf(L);if(!P.length)return;let bi=0,bu=0,bd=1e18;P.forEach((s,i)=>{const X=s[2]-s[0],Y=s[3]-s[1],l=X*X+Y*Y||1,u=clamp(((b.x-s[0])*X+(b.y-s[1])*Y)/l,0,1),d=(s[0]+X*u-b.x)**2+(s[1]+Y*u-b.y)**2;if(d<=bd+1){bd=d;bi=i;bu=u}});if(bd>200*200)return;
   let i=bi,at=bu*Math.hypot(P[i][2]-P[i][0],P[i][3]-P[i][1])+74;const c=performance.now()/1000%2.5;
   x.save();x.lineWidth=9;x.lineCap=x.lineJoin='round';for(let k=0;k<5;k++,at+=46){while(i<P.length&&at>Math.hypot(P[i][2]-P[i][0],P[i][3]-P[i][1])){at-=Math.hypot(P[i][2]-P[i][0],P[i][3]-P[i][1]);i++;if(i<P.length&&Math.hypot(P[i][0]-P[i-1][2],P[i][1]-P[i-1][3])>90)i=P.length}if(i>=P.length)break;const s=P[i],l=Math.hypot(s[2]-s[0],s[3]-s[1])||1,ux=(s[2]-s[0])/l,uy=(s[3]-s[1])/l,q=c-k*.13,e=q>0&&q<.62?Math.sin(q/.62*Math.PI)**1.4:0,X=s[0]+ux*(at+e*11),Y=s[1]+uy*(at+e*11);if(!openAt(L,X,Y))break;const h=13*(1+.22*e);
@@ -405,7 +405,7 @@ const stillPtr=real=>{ptr.v*=Math.exp(-real*7);ptr.shake=Math.max(0,ptr.shake-re
 function feelMain(real){
   const b=ball;if(!b||!L)return;const S=cam.s,r=fpos.r||20,k=S/(r||20)*.5;let danger=0;if(!jr&&!vx&&st!=='win'&&!dead&&!Star.god)for(const e of L.ents){if(e.k==='flow'||e.k==='gate'||e.k==='sw'||Math.abs(e.x-b.x)>330||Math.abs(e.y-b.y)>330)continue;danger=Math.max(danger,1-(dread(e,b.x+b.vx*.09,b.y+b.vy*.09,wt)-b.r-6)/62)}danger=clamp(danger,0,1);
   const fl=jr?[(flyPos(jr.t)[0]-flyPos(jr.t-.016)[0])/.016*S/r*.5,(flyPos(jr.t)[1]-flyPos(jr.t-.016)[1])/.016*S/r*.5]:vx?[0,0]:[b.vx*k*2,b.vy*k*2];
-  feel(FC,fpos.x,fpos.y,r,real,{vx:fl[0],vy:fl[1],aim:aim&&aim.p>.06&&!jr&&!vx?aim:null,danger,hit:!jr&&!vx&&b.hold>0?b.hf*1.3+.2:0,joy:vx&&vx.t>1.3?1-FC.sleep:comboT>0&&combo>3?1:0,awake:!!jr,mood:st==='demo'?null:sceneMood()});
+  feel(FC,fpos.x,fpos.y,r,real,{vx:fl[0],vy:fl[1],aim:aim&&aim.p>.06&&!jr&&!vx?aim:null,danger,hit:!jr&&!vx&&b.hold>0?b.hf*1.3+.2:0,joy:vx&&vx.t>1.3?1-FC.sleep:comboT>0&&combo>3?1:0,awake:!!jr||Desk.on,mood:st==='demo'?null:sceneMood()});
   if(window.EB?.mood)Object.assign(FC,EB.mood);
   const over=!aim&&!paused&&!ptr.touch&&Math.hypot(ptr.x-fpos.x,ptr.y-fpos.y)<r*1.15;if(over&&!FC.on&&!jr&&!vx){b.va+=(rnd()<.5?-1:1)*3.4*FX.wob;b.vb+=rnd(-2,2)*FX.wob;if(AC&&st!=='demo')play('tick',.14,1.5)}FC.on=over} // poked by the mouse
 function look2(b,real){b.lx=FC.x;b.ly=FC.y;b.spin+=(b.vx+(Math.abs(b.vy)>Math.abs(b.vx)?b.vy*.6:0))*Math.min(real,.05)*(aim?.1:1)/BR*.45}
@@ -518,12 +518,13 @@ function mini(m,c,w,h,bare){const e=document.createElement('canvas');e.width=Mat
 let up95=null;const hush95=(s=.35)=>{if(!up95)return;const g=up95.g.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+s);up95.s.stop(t+s+.05);up95=null};
 function boot95(cut){if(!AC||!buf.start95)return false;hush95(.05);const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=buf.start95;g.gain.value=.62*sv.set.vol;s.connect(g).connect(Music.sfx||AC.destination);s.start();const me=up95={s,g};s.onended=()=>{if(up95===me)up95=null};
   if(cut){g.gain.setValueAtTime(.62*sv.set.vol,t+cut-.9);g.gain.linearRampToValueAtTime(0,t+cut+.4);Music.rest(cut-.5)}else Music.enter('win95',5.3);return true}
-let was95=false;const place95=()=>{const v=Desk.on&&!Desk.open;if(v===was95)return;was95=v;if(v){if(!up95)Music.enter('win95')}else{hush95();Music.leave();$('np').classList.remove('in')}};
+let was95=false;const place95=()=>{const v=Desk.on&&!Desk.past;if(v===was95)return;was95=v;if(v){if(!up95)Music.enter('win95')}else{hush95();Music.leave();$('np').classList.remove('in')}};
 function desktop(l,setup,land){
   const snap=document.createElement('canvas');snap.width=Math.round(W);snap.height=Math.round(H);snap.getContext('2d').drawImage(cv,0,0,snap.width,snap.height);const c0=col.map(c=>[...c]),old=L,D2=n=>String(n).padStart(2,'0'),n0=deep?deep.n:lv+1,c1=[l.c[0],l.c[1],l.c[2],l.c[3]||'#ff5468'].map(hex);
   const name=n=>(deep?'DEPTH_':'LEVEL_')+D2(n)+'.EXE';
   Desk.begin({W:()=>W,H:()=>H,dpr:()=>Math.min(View.dpr,4),foot:sabOf,head:sabOf('--sat'),calm,say,seen:sv.desk||0,snap,old,maze:mazeOf(l),next:{c:l.c.map(v=>v),eye:!!l.eye},c0,rgb0:c0,rgb1:c1,was:name(n0),will:name(n0+1),mini,
     ac:()=>AC,boot:boot95,out:()=>Music.sfx||AC.destination,vol:()=>!AC||sv.set.mute?0:sv.set.vol,play:(k,v,r)=>{if(AC)play(k,v,r)},squish:(h,r,p,v,o)=>squish(h,r,p,v,o),chime,wake,earn(n){sv.coins=(sv.coins||0)+n;clearTimeout(saveT);saveT=setTimeout(save,500)},
+    beat:()=>beatS.x*.08*sv.set.punch,view:()=>cv,bend(r,b){Music.bug.rate(r);if(!Shatter.bit(b))Music.bug.grit(b*.7)},
     bars:()=>Music.bars,slow:()=>sv.set.slow?.1:.4,pull:pullLen,ink:a=>css(c1[1],a),
     feel(real,X,Y,r,s){feel(FC,X,Y,r,real,{...s,awake:true,joy:0,mood:s.mood?{...MOOD[s.mood]}:null});stillPtr(real)},
     ball(g,X,Y,r,ea,eb,ln){const m=x;x=g;try{if(ln){x.beginPath();x.arc(X,Y,r*1.13,0,TAU);x.fillStyle=css(c1[0],.35);x.fill()}soulBall(X,Y,r,ea,eb,0,performance.now()/1000,c1[2],c1[1])}finally{x=m}},

@@ -220,7 +220,7 @@ function step(real){if(halt>0){halt-=real;T+=real;tick=Math.floor(T*12);quake=Ma
   for(const q of voids)q.t+=real;voids=voids.filter(q=>q.t<q.d);if(ball&&st!=='intro')wounds(real);T+=real;tick=Math.floor(T*12);quake*=Math.exp(-real*7);if(quake<.2)quake=0;inv=Math.max(0,inv-real);ball&&(ball.hit=Math.max(0,ball.hit-real*3.5));if(say_&&(say_.t+=real)>say_.d)say_=null;
   for(const q of bits){q.t+=real;q.x+=q.vx*real;q.y+=q.vy*real;q.vy+=(q.g||0)*real;q.r=(q.r||0)+(q.vr||0)*real}bits=bits.filter(q=>q.t<q.d);for(const q of zooms)q.t+=real;zooms=zooms.filter(q=>q.t<q.d);
   if(ball)for(let s=real;s>0;s-=1/240){const h=Math.min(s,1/240);ball.va+=(-520*ball.ea-17*ball.va)*h;ball.vb+=(-520*ball.eb-17*ball.vb)*h;ball.ea=cl(ball.ea+ball.va*h,-.42,.42);ball.eb=cl(ball.eb+ball.vb*h,-.42,.42)}
-  t+=real;
+  t+=real*(st==='dock'&&rush?3:1);
   if(st==='intro'){if(t>=INTRO){st='play';t=0;tell('go',6)}return}
   if(st==='eat'){const q=hold,u=t/.55;if(u<1){w.x+=(q.x-WW/2-w.x)*(1-Math.exp(-real*12));w.y+=(q.y-WH/2-w.y)*(1-Math.exp(-real*12))}else{const e=q.from??0,x=cl(q.x+Math.cos(e)*(q.r+70),WW/2+6,GW-WW/2-6),y=cl(q.y+Math.sin(e)*(q.r+36),WH/2+6,GH-WH/2-6);zooms.push({p:{x:q.x-10,y:q.y-10,w:20,h:12},q:{x:x-WW/2,y:y-WH/2,w:WW,h:WH},t:0,d:.22});place(x,y);st='play';hold=null;for(let i=0;i<14;i++)bits.push({c:'#ffffff',s:3,x:q.x,y:q.y-18,vx:rnd(-130,130),vy:rnd(-240,-60),g:330,t:0,d:1});S.opens();hurt('bin',Math.cos(e)*.5,Math.sin(e)*.5)}camera(real);return}
   if(st==='down'){fall(real);return}
@@ -310,11 +310,11 @@ function fall(real){
 const quietNow=()=>st==='down'&&t>DOWN[1]&&t<DOWN[3];
 
 /* ---------- there: the ball goes over into the other window, and that one is made as large as the screen ---------- */
-const DOCK=[.38,.8,1.02,1.62];
+const DOCK=[.5,1.25,1.55,5.5];let rush=false;
 function dock(real){const q=1-Math.exp(-real*13),gx=goal.x+goal.w/2-WW/2,gy=goal.y+goal.h/2-WH/2+6;if(t<DOCK[0]+.1){w.x+=(gx-w.x)*q;w.y+=(gy-w.y)*q;w.vx=w.vy=0}
   if(t>DOCK[0]&&!goal.on){goal.on=1;S.close();zooms.push({p:{x:w.x,y:w.y,w:WW,h:WH},q:{x:goal.x+goal.w/2-20,y:goal.y+goal.h/2-8,w:40,h:18},t:0,d:.2,s:'FINDAWAY.EXE'});goal.bx=w.x+3+ball.x;goal.by=w.y+22+ball.y;E.play('dash',.4,1.2)}
   if(t>DOCK[1]&&!goal.dn){goal.dn=1;S.click(1.3)}
-  if(t>DOCK[2]&&!open){open=true;S.opens();if(k){const T=now();k.pad([-12,-5,0,4],T,1.2,.1,1500);k.air(T,.5,.2,400,3000,.2,.3)}E.enter()}
+  if(t>DOCK[2]&&!open){morphOn();open=true;a.clearRect(0,0,A.width,A.height);c.clearRect(0,0,C.width,C.height);B.style.visibility='hidden';S.opens();if(k)k.pad([-24,-17,-12,-8],now(),3,.1,700);E.enter()}
   if(t>DOCK[3]){finish()}
   const x=cl(goal.x+goal.w/2-viewW()/2,0,Math.max(0,worldW()-viewW())),y=cl(goal.y+goal.h/2-viewH()/2,0,Math.max(0,worldH()-viewH()));const e=1-Math.exp(-real*7);cam.x+=(x-cam.x)*e;cam.y+=(y-cam.y)*e}
 function finish(){const e=E;stop();e.done(harm,crashes)}
@@ -441,26 +441,52 @@ function blue(g){if(!ghost.t){const n=Math.min(64,(lw/8|0)-4),h=()=>(Math.random
 
 /* ---------- a frame ---------- */
 const spot=()=>[Math.round(w.x+w.ox)+3+ball.x-cam.x,Math.round(w.y+w.oy)+22+ball.y-cam.y];
-function draw(real){const sx=quake&&!E.calm?Math.round(rnd(-quake,quake)):0,sy=quake&&!E.calm?Math.round(rnd(-quake,quake)*.7):0;a.globalAlpha=1;
+function draw(real){if(open){morph();return}const sx=quake&&!E.calm?Math.round(rnd(-quake,quake)):0,sy=quake&&!E.calm?Math.round(rnd(-quake,quake)*.7):0;a.globalAlpha=1;
   d.clearRect(0,0,lw,lh);const cover=broken();
-  if(!cover||t>DOWN[3]){world();over();const fx=-(cam.x-Math.floor(cam.x))*z+sx*z,fy=-(cam.y-Math.floor(cam.y))*z+sy*z;for(const e of[A,C])e.style.transform=`translate(${fx.toFixed(2)}px,${fy.toFixed(2)}px)`;if(!cover){if(st!=='intro'||t>1.2)chart();else hot=[];if(open)hot=[];note();popMenu();if(shock){shock.t+=real;smash()}if(open)grow()}}
+  if(!cover||t>DOWN[3]){world();over();const fx=-(cam.x-Math.floor(cam.x))*z+sx*z,fy=-(cam.y-Math.floor(cam.y))*z+sy*z;for(const e of[A,C])e.style.transform=`translate(${fx.toFixed(2)}px,${fy.toFixed(2)}px)`;if(!cover){if(st!=='intro'||t>1.2)chart();else hot=[];note();popMenu();if(shock){shock.t+=real;smash()}}}
   /* the ball, sharp */
   let q=null,r=BRR,ea=ball.ea,eb=ball.eb,mood=null;if(st==='play'||st==='dock'&&t<DOCK[0]){q=spot()}else if(st==='dock'&&goal.on&&!open){const u=sm(sg(t,DOCK[0],DOCK[1])),e=goal.x+goal.w/2,f=goal.y+goal.h/2+9;q=[mix(goal.bx,e,u)-cam.x,mix(goal.by,f,u)-Math.sin(u*Math.PI)*34-cam.y];r=BRR*(1+.3*Math.sin(u*Math.PI));mood='joy'}else if(st==='intro'&&t>.5){const p=t<1.6&&t>.78?grip():null;if(p)q=[p[0]-2-cam.x,p[1]+8-cam.y];else if(t<=.78)q=[home0.x+home0.w/2-cam.x,home0.y+home0.h/2+18-cam.y];else q=spot();mood=t<1.7?'shock':'worry';if(p){ea=-.16+.1*Math.sin(t*22);eb=.08*Math.sin(t*17)}}
   B.style.visibility=q&&!cover?'visible':'hidden';B.style.zIndex=st==='intro'?1:3;if(q&&!cover){const x=q[0]*z+sx*z,y=q[1]*z+sy*z,R0=B.r,s=B.width/(R0*2);B.style.transform=`translate(${(x-R0*z).toFixed(2)}px,${(y-R0*z).toFixed(2)}px)`;b_.setTransform(1,0,0,1,0,0);b_.clearRect(0,0,B.width,B.height);b_.setTransform(s,0,0,s,0,0);
     if(!mood)mood=st==='dock'?'joy':hold&&hold.s==='grab'?'terror':ball.zap>0?'shock':inv>.7?'dizzy':bins.some(p=>p.s>.6)?'fear':hands.some(h=>h.s==='come'||h.s==='dive')?'worry':null;E.feel(real,x,y,r*z,{vx:ball.vx*.02,vy:ball.vy*.02,aim:aim&&aim.p?aim:null,hit:ball.hit,danger:0,mood});
     if(aim)reach(b_,R0,R0,r);E.ball(b_,R0,R0,r,ea,eb,1);if((st==='play'||st==='down')&&ball)wreckBall(b_,B,s*z,3+ball.x-B.width/(s*z)/2,22+ball.y-B.width/(s*z)/2)}}
 function reach(g,X,Y,r){const f=aim.f||0;g.lineCap='butt';g.lineWidth=2.6;g.strokeStyle=E.ink(.3);g.beginPath();g.arc(X,Y,r+6,0,TAU);g.stroke();if(!aim.p)return;g.strokeStyle=E.next.c[2];g.beginPath();g.arc(X,Y,r+6,-TAU/4,-TAU/4+TAU*Math.max(.02,f));g.stroke();const l=aim.p,ux=aim.dx/l,uy=aim.dy/l,q=r+11+f*13;g.fillStyle='#ffffff';g.strokeStyle='#000000';g.lineWidth=1.4;g.beginPath();g.moveTo(X+ux*(q+9),Y+uy*(q+9));g.lineTo(X+ux*q-uy*6,Y+uy*q+ux*6);g.lineTo(X+ux*q+uy*6,Y+uy*q-ux*6);g.closePath();g.fill();g.stroke()}
-/* the window with the next level becomes the screen: inside it the real level is already there */
-function grow(){const u=sm(sg(t,DOCK[2],DOCK[3]-.06)),X=mix(goal.x-cam.x,-4,u)|0,Y=mix(goal.y-cam.y,-23,u)|0,w0=Math.ceil(mix(goal.w,lw+9,u)),h0=Math.ceil(mix(goal.h,lh+29,u));d.clearRect(X,Y,w0,h0);a.clearRect(X-3,Y-3,w0+6,h0+6);c.clearRect(X-3,Y-3,w0+6,h0+6);const g=d;strip(g,X+3,Y+3,w0-6,goal.title,0,'_ox');R(g,FACE,X,Y,w0,3);R(g,FACE,X,Y,4,h0);R(g,FACE,X+w0-4,Y,4,h0);R(g,FACE,X,Y+h0-5,w0,5);R(g,'#ffffff',X,Y,w0,1);R(g,'#ffffff',X,Y,1,h0);R(g,'#000000',X+w0-1,Y,1,h0);R(g,'#000000',X,Y+h0-1,w0,1)}
-function frame(real){if(!on)return;real=Math.min(real,.05);if(st==='intro')introTick();step(real);if(on)draw(real)}
+/* The window with the next level becomes the screen, slowly. The desktop falls into bigger and bigger pixels ahead of the frame; behind it the level comes up out of the same big pixels, sixteen to one, in few colours first.
+   Rows of blocks slip past each other on the way, the picture moves in steps like an old machine, and the frame leaves its own copies behind. A finished block is a hole: under it lies the real, sharp level.
+   life of a block: below 0 it still belongs to the desktop, 0 to 1 it is on the way, from 1 on it is a hole */
+const CELL=16,SIZES=[1,2,4,8,16],DTH=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];let mo=null;
+function sheets(src,sw,sh){const m={};let p=src,pw_=sw,ph=sh;for(const S of SIZES){const w0=Math.ceil(lw/S),h0=Math.ceil(lh/S),q=mk(w0,h0),g=q.getContext('2d',S===4?{willReadFrequently:true}:undefined);g.imageSmoothingEnabled=S>1||sw!==lw;g.drawImage(p,0,0,pw_,ph,0,0,S===1?lw:pw_/2,S===1?lh:ph/2);
+    if(S>=4){const im=g.getImageData(0,0,w0,h0),D2=im.data,n=S===4?6:4;for(let y=0,i=0;y<h0;y++)for(let x=0;x<w0;x++,i+=4){const b=(DTH[(y&3)*4+(x&3)]/16-.47)*(S===4?.8:.45);for(let c=0;c<3;c++)D2[i+c]=cl(Math.round(D2[i+c]/255*n+b),0,n)*255/n}g.putImageData(im,0,0)}
+    m[S]=q;p=q;pw_=S===1?lw:pw_/2;ph=S===1?lh:ph/2}return m}
+function morphOn(){const O=mk(lw,lh);O.getContext('2d').drawImage(flat(),0,0);mo={at:0,n:0,O:sheets(O,lw,lh),N:null,tr:[],lv:0};mo.x=Math.round(goal.x-cam.x);mo.y=Math.round(goal.y-cam.y)}
+const mp=()=>sg(t,DOCK[2],DOCK[3]);
+function morphSound(p){/* slower and lower, fewer bits, and a second copy that is always a little late; then the next song comes up out of the same dirt */
+  const late=p>.74;E.bend(late?1:1-.55*sm(p/.72),late?1-sg(p,.76,.98):sm(p/.55))}
+function morph(){const p=mp();morphSound(p);if(t<mo.at)return;mo.at=t+1/mix(8,22,p);const n=mo.n++,g=d,x0=mo.x,y0=mo.y,gw=goal.w,gh=goal.h;
+  if(n===1||n%12===7){const v=E.view();mo.N=sheets(v,v.width,v.height)}
+  if(k&&p<.93){const T=now(),b=-7-24*p+[0,7,3,10,-2,5][n%6];if(n%2===0){k.blip(b,T,.1,.11,-.5);k.blip(b-.35,T+.028+.05*p,.085,.13,.5)}if(n%5===0){k.air(T,.05,.12,1800-1300*p,300,.001,.03,3);k.osc('square',60-26*p,T,.12).connect(k.env(T,.004,.09,.1)).connect(k.M)}}
+  const lvl=p<.3?0:p<.55?1:p<.78?2:3;if(lvl!==mo.lv){mo.lv=lvl;quake=0;if(k){k.thump(now(),.55,120-22*lvl)}Glitch.play('chop',{v:.2,r:.8-.13*lvl})}
+  g.clearRect(0,0,lw,lh);g.imageSmoothingEnabled=false;const O=mo.O,N=mo.N,L=x0+4,R1=Math.max(8,lw+5-x0-gw),U=y0+23,D1=Math.max(8,lh+5-y0-gh);
+  for(let cy=0,j=0;cy<lh;cy+=CELL,j++){const row=h2(j,n>>2,3),row2=h2(j,n>>1,5);for(let cx=0,i=0;cx<lw;cx+=CELL,i++){
+      const mx=cx+8,my=cy+8,e=Math.max(0,(x0-mx)/L,(mx-x0-gw)/R1,(y0-my)/U,(my-y0-gh)/D1),life=(p-.03-(Math.min(1,e)*.62+h2(i,j,9)*.13)*.88)/.3;
+      if(life>=1)continue;const on_=life>=0&&N,l=on_?life:Math.min(0,life);let S,am;
+      if(on_){S=l<.24?16:l<.46?8:l<.68?4:l<.86?2:1;am=(1-l)**1.4*46}else{S=l>-.16?16:l>-.36?8:l>-.62?4:l>-.95?2:1;am=Math.max(0,1+l*.8)*34+(row2>.9?10:0)}
+      /* whole rows slip together, and some blocks a little further than their row */
+      const q=Math.max(S,2),dx=Math.round((row-.5)*2*am/q)*q+(h2(i,j,n>>1)>.86?q*2:0),dy=h2(i>>2,j,n>>2)>.88?Math.round(am*.3/q)*q:0,src=(on_?N:O)[S],c=CELL/S,sx=cl(Math.floor((cx+dx)/S),0,Math.max(0,src.width-c)),sy=cl(Math.floor((cy+dy)/S),0,Math.max(0,src.height-c));g.drawImage(src,sx,sy,c,c,cx,cy,CELL,CELL)}}
+  /* the frame, and where it was */
+  const u=sm(sg(p,.04,.7)),s8=v=>Math.round(v/8)*8,X=s8(mix(x0,-14,u)),Y=s8(mix(y0,-34,u)),w0=s8(mix(gw,lw+28,u)),h0=s8(mix(gh,lh+50,u)),F=(X,Y,w0,h0,f)=>{strip(g,X+3,Y+3,w0-6,goal.title,f,'_ox');R(g,FACE,X,Y,w0,3);R(g,FACE,X,Y,4,h0);R(g,FACE,X+w0-4,Y,4,h0);R(g,FACE,X,Y+h0-5,w0,5);R(g,'#ffffff',X,Y,w0,1);R(g,'#ffffff',X,Y,1,h0);R(g,'#000000',X+w0-1,Y,1,h0);R(g,'#000000',X,Y+h0-1,w0,1)};
+  if(u<1){mo.tr.forEach((q,i)=>{if(i%2===0)strip(g,q[0]+3,q[1]+3,q[2]-6,goal.title,1,'_ox');else dotted(g,...q,n,'#ffffff','#000000')});F(X,Y,w0,h0,0);const z0=mo.tr[mo.tr.length-1];if(!z0||z0[0]!==X||z0[1]!==Y)mo.tr.push([X,Y,w0,h0]);if(mo.tr.length>5)mo.tr.shift()}}
+function frame(real){if(!on)return;real=Math.min(real,.05);if(st==='intro')introTick();step(real);if(!on)return;draw(real);
+  /* the camera jumps with the song, on the same spring as the name of the game on the title screen */
+  bk=1+Math.max(0,E.beat())*(open?Math.max(0,1-mp()*1.5):1);const s=bk<1.0004?'':`scale(${bk.toFixed(4)})`;if(s!==bs){bs=s;box.style.transform=s}}
+let bk=1,bs='';
 
 /* ---------- finger, mouse, keys ---------- */
-const spotAt=e=>[e.clientX/z,e.clientY/z],hotAt=e=>{const[x,y]=spotAt(e);return[...hot].reverse().find(q=>x>=q.x-3&&x<q.x+q.w+3&&y>=q.y-3&&y<q.y+q.h+3)};
+const spotAt=e=>[((e.clientX-W/2)/bk+W/2)/z,((e.clientY-H/2)/bk+H/2)/z],hotAt=e=>{const[x,y]=spotAt(e);return[...hot].reverse().find(q=>x>=q.x-3&&x<q.x+q.w+3&&y>=q.y-3&&y<q.y+q.h+3)};
 function pull(e){const dx=start[0]-e.clientX,dy=start[1]-e.clientY,l=Math.hypot(dx,dy),B=14,f=cl((l-B)/(E.pull()-B),0,1),p=l<=B?0:.07+.93*f;aim=p?{dx:dx/l*p,dy:dy/l*p,p,f}:{dx:0,dy:0,p:0,f:0};const n=p?1+Math.floor(f*10):0;if(n!==notch){notch=n;E.play('tick',.13,.6+n*.07)}}
 function skip(){if(!skippable())return;menu=null;crashes=Math.max(1,crashes);harm=Math.max(1,harm);ghost=null;hold=null;shock=null;st='dock';t=0;S.close();zooms.push({p:{x:w.x,y:w.y,w:WW,h:WH},q:{x:goal.x,y:goal.y,w:goal.w,h:18},t:0,d:.3,s:'FINDAWAY.EXE'});place(goal.x+goal.w/2-WW*.5,goal.y+goal.h/2)}
 function toggle(v){menu=v===undefined?(menu?null:{h:''}):v;aim=null;S.click()}
 function act(id){if(id==='start')toggle();else if(id==='skip'||id==='m:skip'){S.click();skip()}else if(id==='m:go')toggle(null);else if(id==='m:home'){S.click();const e=E;stop();e.home()}}
-function downAt(e){E.wake();if(!k)S.make();if(open)return;const h=hotAt(e);if(h){if(!h.no){press.id=h.id;act(h.id);press.id=''}return}if(menu){toggle(null);return}if(st==='intro'){t=Math.max(t,INTRO-.01);return}if(st==='down'){if(t>DOWN[1]+.3&&t<DOWN[2])t=DOWN[2];return}if(st!=='play'||aim)return;pid=e.pointerId;try{box.setPointerCapture(pid)}catch{}start=[e.clientX,e.clientY];notch=0;aim={dx:0,dy:0,p:0,f:0}}
+function downAt(e){E.wake();if(!k)S.make();if(st==='dock'){rush=true;return}const h=hotAt(e);if(h){if(!h.no){press.id=h.id;act(h.id);press.id=''}return}if(menu){toggle(null);return}if(st==='intro'){t=Math.max(t,INTRO-.01);return}if(st==='down'){if(t>DOWN[1]+.3&&t<DOWN[2])t=DOWN[2];return}if(st!=='play'||aim)return;pid=e.pointerId;try{box.setPointerCapture(pid)}catch{}start=[e.clientX,e.clientY];notch=0;aim={dx:0,dy:0,p:0,f:0}}
 function moveAt(e){if(aim&&e.pointerId===pid)pull(e);else if(menu){const h=hotAt(e),n=h&&h.id.startsWith('m:')?h.id.slice(2):'';if(n!==menu.h){menu.h=n;if(n)S.tick(1.2)}}}
 function upAt(e){if(!aim||e.pointerId!==pid)return;if(e.type!=='pointercancel')pull(e);const q=aim;aim=null;if(e.type==='pointercancel'||st!=='play')return;if(q.p>.06)shoot(q.dx,q.dy,q.f);else{const v=Math.hypot(w.vx,w.vy);w.vx*=.12;w.vy*=.12;ball.vx*=.3;ball.vy*=.3;ball.qx=ball.qy=0;if(v>40){E.play('tick',.5,.55);S.rub(2)}}}
 function key(e){if(!on||open)return;const q={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(e.key==='Escape'){toggle();e.preventDefault();e.stopPropagation()}else if(q&&st==='play'&&!menu){if(!e.repeat)shoot(q[0],q[1],.62);e.preventDefault();e.stopPropagation()}else if(st==='down'&&t>DOWN[1]+.3&&t<DOWN[2])t=DOWN[2]}
@@ -471,10 +497,10 @@ const POOL=['pop','load','mine','bin','lag','hand'],FIRST=[['pop','bin','pop'],[
 function begin(e){E=e;seed=(Math.random()*1e9|0)+1;const n=e.seen||0;if(e.kinds)kinds=e.kinds;else if(n<FIRST.length)kinds=FIRST[n];else{const p=[...POOL].sort(()=>Math.random()-.5),[x,y]=p;kinds=any([[x,y,x],[x,y,p[2]],[y,x,y]])}
   delete P.ipc;ping={t:1.2,on:9,a:0};warp=0;paper=Math.random()*PAPER.length|0;if(!n)paper=0;box=document.createElement('div');box.id='dsk';box.setAttribute('role','application');box.setAttribute('aria-label',e.say('หน้าต่างเดินทาง'));box.style.cssText='position:fixed;inset:0;z-index:8;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default';
   const L=n=>{const q=document.createElement('canvas');q.style.cssText='position:absolute;left:0;top:0;pointer-events:none;will-change:transform;image-rendering:pixelated';if(n)q.style.imageRendering='auto';box.append(q);return q};A=L();B=L(1);C=L();D=L();C.style.zIndex=2;D.style.zIndex=4;a=A.getContext('2d');b_=B.getContext('2d');c=C.getContext('2d');d=D.getContext('2d',{willReadFrequently:false});
-  st='intro';t=T=0;hp=3;slabs=[];bolts=[];storm=halt=thud=0;litAt=-9;rag={on:0,t:1,p:[],m:[],g:[]};voids=[];TN.clear();inv=0;crashes=harm=got=nag=0;cp=null;aim=null;menu=null;say_=null;shock=null;ghost=null;hold=null;quake=0;bestU=0;open=false;dream={};wreck=-1;GW=0;on=true;size(true);place(...begin0);snapCam();document.body.append(box);box.onpointerdown=downAt;box.onpointermove=moveAt;box.onpointerup=box.onpointercancel=upAt;S.make();if(E.boot&&k)E.boot()}
-function stop(){on=open=false;if(hum){hum=false;Glitch.bed(0)}S.end();if(box)box.remove();box=null;Shatter.level(0);aim=null;E=null}
+  st='intro';t=T=0;hp=3;slabs=[];bolts=[];storm=halt=thud=0;litAt=-9;rag={on:0,t:1,p:[],m:[],g:[]};voids=[];TN.clear();inv=0;crashes=harm=got=nag=0;cp=null;aim=null;menu=null;say_=null;shock=null;ghost=null;hold=null;quake=0;bestU=0;open=rush=false;bk=1;bs='';dream={};wreck=-1;GW=0;on=true;size(true);place(...begin0);snapCam();document.body.append(box);box.onpointerdown=downAt;box.onpointermove=moveAt;box.onpointerup=box.onpointercancel=upAt;S.make();if(E.boot&&k)E.boot()}
+function stop(){if(E&&open)E.bend(1,0);on=open=false;mo=null;if(hum){hum=false;Glitch.bed(0)}S.end();if(box)box.remove();box=null;Shatter.level(0);aim=null;E=null}
 /* about one time in three, never twice running, and the next chance after the game was updated always */
 let since=9;function pick(first,free){if(E||matchMedia('(prefers-reduced-motion:reduce)').matches||!free)return false;if(first){since=0;return true}since++;const p=since<2?0:since===2?.38:since===3?.6:1;if(Math.random()<p){since=0;return true}return false}
 /* the name of the song, in a little window of the same metal */
 function tag(name){const w=wide(name)+44,q=mk(w,45),g=q.getContext('2d');R(g,FACE,0,0,w,45);Win.edge(g,0,0,w,45);strip(g,3,3,w-6,'CD Player',false,'x');R(g,'#000000',10,34,4,3);R(g,'#000000',13,26,1,9);R(g,'#000000',17,32,4,3);R(g,'#000000',20,25,1,8);R(g,'#000000',13,25,8,2);txt(g,name,28,36,'#000000');q.style.width=w*z+'px';q.style.height=45*z+'px';return q}
-return{begin,stop,frame,pick,tag,resize(){if(on&&!open)size(false)},POOL,get on(){return on},get open(){return open},get quiet(){return on&&quietNow()},get dbg(){return{st,t,hp,w,ball,GW,GH,WW,WH,land,kinds,zones,solids,mines,bins,lags,hands,icons,coins,disks,links,fakes,goal,begin0,crashes,harm,cam,z,lw,lh,cp,menu,inv,aim,hot,guess,known,ping,paper}},cheat:cheats=Object.assign(cheats,{shoot:(...q)=>shoot(...q),place,hurt,down,skip,set(q){if('t'in q)t=q.t;if('st'in q)st=q.st;if('hp'in q)hp=q.hp;if('inv'in q)inv=q.inv;if('crashes'in q)crashes=q.crashes;if('paper'in q)paper=q.paper;if('seen'in q)seen=q.seen},aim(q){aim=q}})}})();
+return{begin,stop,frame,pick,tag,resize(){if(on&&!open)size(false)},POOL,get on(){return on},get open(){return open},/* the last part of the way: the next level's own song may begin */get past(){return open&&mp()>.74},get quiet(){return on&&quietNow()},get dbg(){return{st,t,hp,w,ball,GW,GH,WW,WH,land,kinds,zones,solids,mines,bins,lags,hands,icons,coins,disks,links,fakes,goal,begin0,crashes,harm,cam,z,lw,lh,cp,menu,inv,aim,hot,guess,known,ping,paper}},cheat:cheats=Object.assign(cheats,{shoot:(...q)=>shoot(...q),place,hurt,down,skip,set(q){if('t'in q)t=q.t;if('st'in q)st=q.st;if('hp'in q)hp=q.hp;if('inv'in q)inv=q.inv;if('crashes'in q)crashes=q.crashes;if('paper'in q)paper=q.paper;if('seen'in q)seen=q.seen},aim(q){aim=q}})}})();
