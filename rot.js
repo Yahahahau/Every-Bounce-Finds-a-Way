@@ -13,6 +13,7 @@ function ui(p){const r=$('res');if(!keep)keep={rh:$('rh').textContent,rp:$('rp')
   const bands=[];let y=0;while(y<100){const h=rnd(4,26);bands.push([y,Math.min(100,y+h),calmNow?0:Math.random()<.25+p*.5?rnd(-1,1)*p*9:0]);y+=h}
   r.style.clipPath=calmNow?'':'polygon('+bands.map(b=>`${(-3+b[2]).toFixed(1)}% ${b[0].toFixed(1)}%,${(-3+b[2]).toFixed(1)}% ${b[1].toFixed(1)}%`).join()+','+bands.reverse().map(b=>`${(103+b[2]).toFixed(1)}% ${b[1].toFixed(1)}%,${(103+b[2]).toFixed(1)}% ${b[0].toFixed(1)}%`).join()+')';
   r.style.translate=calmNow?'':`${rnd(-1,1)*p*16|0}px ${rnd(-1,1)*p*9|0}px`;for(const e of r.children)if(e.tagName!=='svg')e.style.translate=!calmNow&&Math.random()<p?`${rnd(-1,1)*p*46|0}px ${rnd(-1,1)*p*8|0}px`:'';
+  if(!calmNow&&Math.random()<p*.6)Shatter.see('code',p,.1+.3*p);
   for(const k in keep)$(k).textContent=[...keep[k]].map(c=>c===' '||Math.random()>p*p*.75?c:JUNK[Math.random()*JUNK.length|0]).join('')}
 function mend(){const r=$('res');r.style.clipPath=r.style.translate='';for(const e of r.children)e.style.translate='';if(keep)for(const k in keep)$(k).textContent=keep[k];keep=null}
 
@@ -51,12 +52,15 @@ function stop(){on=false;Vram.stop();mend();veil(false);said=99;Glitch.bed(0);Mu
 function step(real,w){
   if(stage){st+=stage==='boot'?0:real;if(stage==='hang'&&!Crash.on){stage='dark';st=0;B.hidden=false;pre.textContent='';veil(false);Glitch.play('die',{v:.5,r:.7})}else if(stage==='dark'&&st>2.6){stage='boot';boot()}else if(stage==='boot'&&bootStep(real)){stage='';B.hidden=true;fresh=.001;env.again();Glitch.play('chop',{v:.35,r:.8});Glitch.play('die',{v:.25,rev:1,r:1.4})}return stage==='dark'||stage==='boot'}
   acc+=real*12;let nt=0;while(acc>=1){acc--;tick++;nt=1}
-  if(fresh){fresh+=real;const h=$('hud');if(fresh>2.8){fresh=0;h.style.opacity=''}else h.style.opacity=fresh<.7?0:h2(tick,7,7)<.5&&fresh<1.5?.25:1}
+  if(fresh){fresh+=real;Shatter.level(.6*Math.max(0,1-fresh/2.6));const h=$('hud');if(fresh>2.8){fresh=0;h.style.opacity=''}else h.style.opacity=fresh<.7?0:h2(tick,7,7)<.5&&fresh<1.5?.25:1}
   born=Math.max(0,born-real);
   if(!w.res||calm||!w.tear){if(on){const e=wasEye;stop();if(e&&!calm&&w.tear)ghost=1.7}if(ghost>0){ghost-=real;if(ghost<=0)veil(false);else if(nt){veil(true);paint(w.W,w.H,.34*Math.min(1,ghost/1.2),Math.min(1,ghost),null)}if(Math.random()<real*3*ghost)Glitch.any()}else if(!on)left=LIFE;return false}
   if(!on){on=true;left=LIFE;wasEye=w.eye;uiT=0;sfx=.1;said=99;ghost=0;veil(false)}
-  left-=real;const p=pw();if(p<=0)return false;
-  EyE.song(real,p*.9);Glitch.bed(p*.2,1-.45*cl((4-left)/4,0,1));if((sfx-=real)<0){sfx=rnd(.25,1.7)*(1.25-p);Glitch.any()}
+  left-=real;const p=pw();
+  /* the sound is as broken as the picture: a first hair crack with the first stuck frame, then in step with it, and in the last four seconds the motor dies as well */
+  if(p<=0){if(left<27)Shatter.level(.12*(27-left)/10);return false}
+  const end=cl((4-left)/4,0,1);if(Music.bug)Music.bug.rate(1-.05*p-.42*end*end);
+  EyE.song(real,p*.9,.12+.88*Math.pow(p,1.15));Glitch.bed(p*.2,1-.45*cl((4-left)/4,0,1));if((sfx-=real)<0){sfx=rnd(.25,1.7)*(1.25-p);Glitch.any()}
   if((uiT-=real)<0){uiT=rnd(.05,.22);ui(p)}
   Vram.step(real,$('res'),p);const n=Math.max(0,Math.ceil(left));if(n<=10&&n!==said){said=n;if(n>0){Glitch.play('chop',{v:.3+.03*(10-n),r:1.25-.06*(10-n)});env.beep(n)}}
   if(nt){veil(true);paint(w.W,w.H,cover(),p,n<=10?n:null)}

@@ -38,7 +38,7 @@ function draw(x,cv,D,W,H,real,p,X,Y,R,col){
   if(left>0){left-=real;if(left<=0){rest=rnd(.2,1.2)*(1.12-p);if(p>.8)rest*=.25;if(Math.random()<.4*p)rest=0;plan=null}}
   else if((rest-=real)<=0){left=rnd(.35,.9)+p*rnd(.3,1.2);plan=null;want=1}
   if(left<=0)return;z=Math.max(2,Math.round(W/300));const w=Math.ceil(W/z),h=Math.ceil(H/z);
-  if(want||!plan){want=0;nt=1;plan=lay(w,h,cl(.12+p*rnd(.65,1.05),0,1),Math.random()<.3?1:0)}
+  if(want||!plan){want=0;nt=1;plan=lay(w,h,cl(.12+p*rnd(.65,1.05),0,1),Math.random()<.3?1:0);Shatter.see(plan.mode?'palette':'garbage',plan.q,Math.max(.12,left))}
   if(c.width!==w||c.height!==h){c.width=w;c.height=h;nt=1}
   if(nt){g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,w*z*D,h*z*D,0,0,w,h);const im=g.getImageData(0,0,w,h);wreck(new Uint32Array(im.data.buffer),w,h,plan,col,X/z,Y/z,R*1.12/z);g.putImageData(im,0,0)}
   x.save();x.setTransform(D,0,0,D,0,0);x.imageSmoothingEnabled=false;x.drawImage(c,0,0,w*z,h*z);x.restore()}
@@ -50,12 +50,12 @@ function twin(){const q=el.cloneNode(true);q.removeAttribute('aria-live');q.styl
 /* a piece [x,y,w,h] of the card (in its own pixels), pulled sx,sy times as long from its own corner */
 function pull(a,sx,sy,dx,dy,sk){const q=twin(),[X,Y,w,h]=a;q.style.clipPath=`inset(${Y}px ${Math.max(0,box.w-X-w)}px ${Math.max(0,box.h-Y-h)}px ${X}px)`;q.style.transformOrigin=`${X}px ${Y}px`;q.style.transform=`translate(${dx}px,${dy}px) skewX(${sk}deg) scale(${sx},${sy})`;front.append(q)}
 /* a thin row is held and drawn again and again: a smear. Then a part of that smear is taken and pulled, and a part of that one too */
-function stretch(p){front.textContent='';const n=1+(Math.random()*p*2.4|0);for(let m=0;m<n;m++){let y=rnd(.06,.8)*box.h,t=rnd(3,9),len=rnd(.16,.3+.45*p)*box.h,X=0,w=box.w,dx=rnd(-1,1)*18*p;
+function stretch(p){Shatter.see('smear',p,.25+.4*p);front.textContent='';const n=1+(Math.random()*p*2.4|0);for(let m=0;m<n;m++){let y=rnd(.06,.8)*box.h,t=rnd(3,9),len=rnd(.16,.3+.45*p)*box.h,X=0,w=box.w,dx=rnd(-1,1)*18*p;
     /* often it is drawn out over the edge of the card, up into the picture */const out=Math.random()<.45?-(y+len*rnd(.45,.95)):0;pull([0,y,w,t],1,len/t,dx,out,rnd(-1,1)*9*p);
     for(let d=0,D=1+(Math.random()*(1.4+p*2)|0);d<D;d++){/* where it lands is inside the piece before it */ const u=rnd(0,.55),W2=w*rnd(.28,.6),x2=X+(w-W2)*Math.random(),t2=rnd(2,7),y2=cl(y+rnd(-26,26),0,box.h-8),at=y+(d?0:out)+len*u;
       if(d%2){const nar=rnd(5,16),H2=rnd(16,40);pull([x2,y2,nar,H2],W2*1.5/nar,1.1,dx+rnd(-20,20)*p,at-y2,0);len=H2}else{const l2=len*rnd(.5,1.25);pull([x2,y2,W2,t2],1.15,l2/t2,dx+rnd(-34,34)*p,at-y2,rnd(-1,1)*14*p);len=l2}y=at;X=x2;w=W2}}}
 /* the card hangs while something pulls it about: every place it has been keeps a copy, and the copies keep what they showed then */
-function hang(p){trail={t:0,n:0,max:7+(p*13|0),a:rnd(3.7,5.7),b:rnd(.03,.17)*(Math.random()<.5?-1:1),x:0,y:0,p,hold:rnd(.5,1.3)}}
+function hang(p){Shatter.see('copies',p,.4+.5*p);trail={t:0,n:0,max:7+(p*13|0),a:rnd(3.7,5.7),b:rnd(.03,.17)*(Math.random()<.5?-1:1),x:0,y:0,p,hold:rnd(.5,1.3)}}
 function step(real,e,p){
   if(calm)return;if(!back.isConnected)e.parentNode.insertBefore(back,e),document.body.append(front);el=e;const tr=e.style.translate,cp=e.style.clipPath;e.style.translate='';const r=e.getBoundingClientRect();e.style.translate=tr;box={x:r.left,y:r.top,w:r.width,h:r.height};
   if((smear-=real)<=0){if(front.firstChild&&Math.random()<.55-.35*p){front.textContent='';smear=rnd(.1,.7)*(1.2-p)}else{stretch(p);smear=Math.random()<.3?rnd(.3,.8):rnd(.06,.16)}}

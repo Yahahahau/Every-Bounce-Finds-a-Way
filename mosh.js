@@ -43,7 +43,7 @@ function make(){if(gl||bad)return!!gl;try{gc=document.createElement('canvas');gl
   T=[0,1].map(()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST]])gl.texParameteri(gl.TEXTURE_2D,k,v);return{t,f:gl.createFramebuffer()}});
   gc.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;on=null;T=[]});return true}catch(e){console.warn('mosh',e);gl=null;bad=true;return false}}
 /* keep what is on the glass now (or a given picture) and let go of it block by block. at: [x,y,radius] on screen, to break only one place */
-function hold(dur,o={}){if(calm||!env||!env.tear()||!make())return false;const[W,H]=env.size(),cv=o.pic||env.cv(),k=Math.min(1,620/Math.max(W,H)),nw=Math.round(W*k/2)*2,nh=Math.round(H*k/2)*2;
+function hold(dur,o={}){if(calm||!env||!env.tear()||!make())return false;Shatter.see('mosh',.6,Math.min(1.1,dur*.6));const[W,H]=env.size(),cv=o.pic||env.cv(),k=Math.min(1,620/Math.max(W,H)),nw=Math.round(W*k/2)*2,nh=Math.round(H*k/2)*2;
   if(on&&!o.pic&&!o.force)return false;
   w=nw;h=nh;sc.width=w;sc.height=h;sg.imageSmoothingEnabled=false;sg.drawImage(cv,0,0,w,h);if(gc.width!==w||gc.height!==h){gc.width=w;gc.height=h}
   try{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);for(const i of[0,1]){gl.bindTexture(gl.TEXTURE_2D,T[i].t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sc);gl.bindFramebuffer(gl.FRAMEBUFFER,T[i].f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T[i].t,0)}}catch{return false}
