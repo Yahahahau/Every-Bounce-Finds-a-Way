@@ -496,7 +496,7 @@ function soulBall(X,Y,r,ea,eb,an,now,ac,ink){fpos.x=X;fpos.y=Y;fpos.r=Math.max(8
 let jr=null;const HOP=[0,.62,1.2,2.25],FLY=2.25,lerp=(a,b,u)=>a+(b-a)*u,sm01=u=>u*u*(3-2*u);
 function fly(l,setup,land,then){
   if(calm||!vx||!vx.snap||wiping||vx.fly){wipe(scr.x,scr.y,l.c,then);return}
-  mazeOf(l);bye('res');vx.fly=1;vx.go=0;const id=Roads.pick(l);vx.launch=()=>{
+  mazeOf(l);bye('res');vx.fly=1;vx.go=0;if(!window.EB?.robot&&Desk.pick(!sv.desk&&(deep?deep.n>0:lv>0),true)){vx.launch=()=>desktop(l,setup,land);return}const id=Roads.pick(l);vx.launch=()=>{
     const c0=col.map(c=>[...c]),old=L,sn=document.createElement('canvas');sn.width=cv.width;sn.height=cv.height;const sg_=sn.getContext('2d');sg_.drawImage(cv,0,0);const sx=scr.x,sy=scr.y;/* the ball leaves the picture it was in */{const z=fpos.r*2.1;sg_.setTransform(D,0,0,D,0,0);for(let i=5;i>0;i--){sg_.beginPath();for(let k=0;k<3+i;k++){const a=i*.7+k/(3+i)*TAU;sg_.lineTo(fpos.x+Math.cos(a)*z*i/5,fpos.y+Math.sin(a)*z*i/5)}sg_.closePath();sg_.fillStyle=blendc(c0[0],i%2?c0[1]:c0[2],.1+.03*i);sg_.fill()}}
     const was=deep?'':String(lv+1);
     setup();theme(l.c);begin(l,'ready');$('hud').hidden=true;
@@ -510,6 +510,21 @@ function fly(l,setup,land,then){
     jr={t:0,old,sn,sx,sy,land,P:[[px,py],K(.36,.17),K(.68,-.15),[0,0]],s0:view().s*.85,s1:Math.min((W-50)/(ub[2]-ub[0]),(H-(tall?270:170))/(ub[3]-ub[1])),mx:(ub[0]+ub[2])/2,my:(ub[1]+ub[3])/2,...nm,id,road,was,c0,len:road?Roads.len(id):FLY,box0:[B[0]-old.exit.x+px,B[1]-old.exit.y+py,B[2]-old.exit.x+px,B[3]-old.exit.y+py],box1:A,hit:0,fast:0};cam.x=px;cam.y=py;cam.s=jr.s0;look.x=look.y=0};
   flyScore(id);
 }
+/* a small picture of a whole maze. bare: only its walls, to be looked through */
+function mini(m,c,w,h,bare){const e=document.createElement('canvas');e.width=Math.round(w);e.height=Math.round(h);const g=e.getContext('2d'),q=c.map(v=>typeof v==='string'?hex(v):v),B=m.box,s=Math.min((w-14)/(B[2]-B[0]),(h-14)/(B[3]-B[1]));if(!bare){g.fillStyle=css(q[0]);g.fillRect(0,0,w,h)}g.translate(w/2,h/2);g.scale(s,s);g.translate(-(B[0]+B[2])/2,-(B[1]+B[3])/2);const P=wallPath(m);if(!bare){g.fillStyle=blendc(q[0],q[1],.16);g.fill(P)}g.strokeStyle=css(q[1]);g.lineWidth=(bare?2:1.3)/s;g.stroke(P);
+  if(!bare){const z=(X,Y,r,k)=>{g.beginPath();g.arc(X,Y,r/s,0,TAU);g.fillStyle=css(k);g.fill()};z(m.exit.x,m.exit.y,4.5,q[1]);z(m.exit.x,m.exit.y,2.4,q[0]);z(0,0,4,q[2])}return e}
+/* the other way to travel: desk.js. It brings its own sheets and its own clock; this lends it the ball, the mazes and the noises */
+function desktop(l,setup,land){
+  const snap=document.createElement('canvas');snap.width=Math.round(W);snap.height=Math.round(H);snap.getContext('2d').drawImage(cv,0,0,snap.width,snap.height);const c0=col.map(c=>[...c]),old=L,D2=n=>String(n).padStart(2,'0'),n0=deep?deep.n:lv+1,c1=[l.c[0],l.c[1],l.c[2],l.c[3]||'#ff5468'].map(hex);
+  const name=n=>(deep?'DEPTH_':'LEVEL_')+D2(n)+'.EXE';
+  Desk.begin({W:()=>W,H:()=>H,dpr:()=>Math.min(View.dpr,4),foot:sabOf,head:sabOf('--sat'),calm,say,seen:sv.desk||0,snap,old,maze:mazeOf(l),next:{c:l.c.map(v=>v),eye:!!l.eye},c0,rgb0:c0,rgb1:c1,was:name(n0),will:name(n0+1),mini,
+    ac:()=>AC,out:()=>Music.sfx||AC.destination,vol:()=>!AC||sv.set.mute?0:sv.set.vol,play:(k,v,r)=>{if(AC)play(k,v,r)},squish:(h,r,p,v,o)=>squish(h,r,p,v,o),chime,wake,earn(n){sv.coins=(sv.coins||0)+n;clearTimeout(saveT);saveT=setTimeout(save,500)},
+    bars:()=>Music.bars,slow:()=>sv.set.slow?.1:.4,pull:pullLen,ink:a=>css(c1[1],a),
+    feel(real,X,Y,r,s){feel(FC,X,Y,r,real,{...s,awake:true,joy:0,mood:s.mood?{...MOOD[s.mood]}:null});stillPtr(real)},
+    ball(g,X,Y,r,ea,eb,ln){const m=x;x=g;try{if(ln){x.beginPath();x.arc(X,Y,r*1.13,0,TAU);x.fillStyle=css(c1[0],.35);x.fill()}soulBall(X,Y,r,ea,eb,0,performance.now()/1000,c1[2],c1[1])}finally{x=m}},
+    enter(){setup();theme(l.c);begin(l,'ready');col=tgt.map(c=>[...c]);$('hud').hidden=true},
+    done(){sv.desk=(sv.desk||0)+1;save();land();wave(0,0,8,320);shake=.5;if(AC)squish(900,26,0,1,{mat:'land'})},home(){home()}})}
+const sabOf=(v='--sab')=>{const e=document.createElement('i');e.style.cssText='position:fixed;visibility:hidden;height:var('+v+')';document.body.append(e);const h=e.getBoundingClientRect().height;e.remove();return v==='--sat'?h:Math.min(h*.6,24)};
 function flyPos(t){const J=jr;if(J.road)return J.road.pos(t);t=clamp(t,0,FLY);let i=t<HOP[1]?0:t<HOP[2]?1:2;const u=(t-HOP[i])/(HOP[i+1]-HOP[i]),a=J.P[i],b=J.P[i+1],e=i<2?lerp(u,1-(1-u)**2,.45):1-(1-u)**3,dx=b[0]-a[0],dy=b[1]-a[1],k=(i%2?-1:1)*.16*Math.sin(Math.PI*e);return[a[0]+dx*e-dy*k,a[1]+dy*e+dx*k]}
 function flyCam(){
   const J=jr,t=J.t,p=flyPos(t),v=view(),out=sm01(sgm(t,.02,.72)),inn=io3(sgm(t,J.len-1.13,J.len)),far=out*(1-inn),s=Math.exp(lerp(Math.log(t<1?J.s0:v.s),Math.log(J.s1),t<1?out:1-inn));
@@ -876,7 +891,7 @@ const pz=()=>{if(st==='win'||st==='lose'||st==='demo'||wiping)return;paused=!pau
 $('gear').onclick=$('gear2').onclick=()=>{wake();$('set').hidden?openSet():closeSet()};$('sc').onclick=closeSet;
 addEventListener('keydown',e=>{if(Book.on||Intro.on||Talk.on||Tale.on)return;if(Cine.on){if(!wiping)Cine.skip();return}if(wiping||jr||vx&&vx.fly||$('hud').hidden||e.target.getAttribute?.('role')||!$('set').hidden)return;if(e.code==='Space'&&!e.target.closest?.('button')){e.preventDefault();pz()}if(e.code==='KeyR')again();if(e.code==='Escape')pz();if(e.code==='KeyM'){sv.set.mute=!sv.set.mute;save()}});
 addEventListener('visibilitychange',()=>{Music.visible(!document.hidden);if(document.hidden&&st==='play'&&!paused)pz()});
-addEventListener('resize',()=>{size();Cine.resize(W,H);Tale.resize(W,H);Intro.resize(W,H);for(const i of['list','res','set','shop'])slosh(i)});
+addEventListener('resize',()=>{size();Cine.resize(W,H);Tale.resize(W,H);Intro.resize(W,H);Desk.resize();for(const i of['list','res','set','shop'])slosh(i)});
 
 /* title scrambles in, like the clip */
 function scramble(){const t='Every Bounce Finds a Way',el=$('title'),ch='aBcdeHkPqSuWZ0123456789';el.setAttribute('aria-label',t);if(calm)return;let i=0;const f=setInterval(()=>{i+=.7;el.textContent=t.slice(0,i)+[...t.slice(i)].map(c=>c===' '?' ':ch[rnd(ch.length)|0]).join('');if(i>=t.length){clearInterval(f);el.textContent=t}},35)}
@@ -897,11 +912,12 @@ function clock(now){
 let rest=0,restT=0;
 /* loop */function loop(now){
   requestAnimationFrame(loop);const real=clock(now);
-  Music.muffle(paused&&$('set').hidden&&!Cine.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Book.on||Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark);Music.frame(real);if(Book.on){Book.frame(real);if(!calm)Coin.frame(real);return}if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
+  Music.muffle(paused&&$('set').hidden&&!Cine.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Book.on||Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark||Desk.quiet);Music.frame(real);if(Book.on){Book.frame(real);if(!calm)Coin.frame(real);return}if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
   if(Music.hit)beatS.v+=5.5+9*Music.hit;for(let q=real;q>0;q-=1/240){const h=Math.min(q,1/240);beatS.v+=(620*(Music.env*.22-beatS.x)-25*beatS.v)*h;beatS.x+=beatS.v*h}
   if(st==='demo'&&!calm)$('title').style.transform=`scale(${(1+beatS.x*.055*sv.set.punch).toFixed(4)})`;
   if(Intro.on){Intro.frame(real);if(!Intro.open)return}
   if(Tale.on)Tale.step(real);
+  if(Desk.on){Desk.frame(real);if(!Desk.open)return}
   if(Cine.on){Cine.frame(real);drawWipe(now);return}
   /* the next floor, or the first one while the menu is up */if(!wiping&&!jr&&!Tale.on&&!Cine.on&&!Book.on&&!Crash.on){if(deep&&st!=='lose')Forge.want(st==='win'?deep.n:deep.n+1);else if(!deep&&st==='demo')Forge.want(0);if(!vx)Forge.work(real>.02?1:2.5)}
   flyStep(real);if(!paused&&!jr&&!Crash.on){Talk.step(real);if(Talk.on)restShape(real)}if(!paused&&!jr&&!(vx&&vx.fly)&&!Crash.on&&!Talk.on&&(st==='demo'?Pix.k<1:Pix.k<.12)){const slow=(aim&&!dead?(sv.set.slow?.1:.4):1)*(calm?1:Imps.slow*Star.slow);tick(real*slow,real);if((st==='win'||st==='lose')&&overT>0&&(overT-=real)<=0){if(deep&&st==='win'){deep.sum=(deep.sum||0)+runCoins;const l=Forge.get(deep.n);deep.next=l;fly(l,()=>{lv=-1;deep.next=null},()=>arriveAt(),()=>playDeep(1))}else if(st==='win'&&!deep&&lv===PART2-1&&!sv.tale)ending();else if(st==='win'&&!deep&&lv===LV.length-1&&!sv.tale2)ending2();else showRes()}}
@@ -949,7 +965,7 @@ function clean(d){d=d&&typeof d==='object'?d:{};const o={},I=(v,a,b)=>Number.isF
   o.done={};o.big={};for(const l of LV){if(obj(d.done)[l.id])o.done[l.id]=1;const g=I(obj(d.big)[l.id]||0,0,7);if(g)o.big[l.id]=g}
   o.own={};for(const T of'ST')for(const q of Skins[T])if(obj(d.own)[T+q.id])o.own[T+q.id]=1;const ok=(T,id,z)=>{const q=Skins[T].find(q=>q.id===id);return q&&(!q.p||o.own[T+id])?id:z};
   o.coins=I(d.coins||0,0,999999);o.skin=ok('S',d.skin,'ball');o.trail=ok('T',d.trail,'ribbon');o.last=LV.some(l=>l.id===d.last)?d.last:LV[0].id;o.ch=I(d.ch||0,0,CH.length-1);
-  o.seen={};for(let i=0;i<CH.length;i++)if(obj(d.seen)[i])o.seen[i]=1;for(const k of['tale','tale2','pow','hi','core','book'])if(d[k])o[k]=1;if(d.talk)o.talk=I(d.talk,1,2);if(d.deep)o.deep=I(d.deep,0,9999);if(d.page)o.page=I(d.page,0,999);if(d.t)o.t=I(d.t,0,Date.now());
+  o.seen={};for(let i=0;i<CH.length;i++)if(obj(d.seen)[i])o.seen[i]=1;for(const k of['tale','tale2','pow','hi','core','book'])if(d[k])o[k]=1;if(d.talk)o.talk=I(d.talk,1,2);if(d.deep)o.deep=I(d.deep,0,9999);if(d.desk)o.desk=I(d.desk,0,9999);if(d.page)o.page=I(d.page,0,999);if(d.t)o.t=I(d.t,0,Date.now());
   o.marks=arr(d.marks).slice(0,64).map(v=>I(v,0,99));o.zone=[0,1].map(i=>{const v=arr(d.zone)[i];return v==null?null:clamp(I(v,0,7),PARTS[i].from,PARTS[i].to-1)});if(hx(d.tint))o.tint=d.tint;o.tints=arr(d.tints).filter(hx).slice(0,5);
   o.set={};const S=obj(d.set);for(const k in SET0){const v=S[k],z=SET0[k];if(['ui','q','fps','lang'].includes(k)||typeof v!==typeof z)continue;if(typeof z==='number'){if(Number.isFinite(v))o.set[k]=clamp(v,k==='sens'?.5:0,k==='mus'||k==='vol'?1:2)}else if(typeof z==='boolean')o.set[k]=v;else if(PICK[k]&&PICK[k].includes(v))o.set[k]=v}return o}
 /* buttons under the card, and the sheet they open */

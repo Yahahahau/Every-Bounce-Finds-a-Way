@@ -51,5 +51,5 @@ const WORDS=[(n,s)=>({title:n+' - Application Error',icon:'x',text:`The instruct
   n=>({title:'End Program - '+n,icon:'!',text:'This program is not responding.\nIt may be busy, or it may have stopped.',buttons:['End Now','Cancel'],max:210}),
   (n,s)=>({title:n+' - Fatal Error',icon:'x',text:`Unhandled exception at 0x00${hex(s)}: stack overflow.`,buttons:['Abort','Retry','Ignore'],max:200})];
 const error=(name,s)=>WORDS[Math.floor(s*997)%WORDS.length](name,s);
-return{dialog,tag,put,unit,Trail,error,get ready(){return ready}};
+return{dialog,tag,put,unit,Trail,error,edge,icon,push,text,fnt,get ready(){return ready}};
 })();
