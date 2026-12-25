@@ -1,5 +1,6 @@
 /* Black holes. The picture round one is bent like light round a heavy thing (a lens drawn on the graphics chip),
-   the ball lies under the same lens and is bent by it, and if it goes in it winds round and round and is born again. */
+   the ball lies under the same lens and is bent by it, and if it goes in it winds round and round and is born again.
+   The way out has the same glass and the same pull, only friendly: nothing to be seen until the ball comes near, then a dark heart opens in the door and takes it in */
 const Hole=(()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU_=Math.PI*2,SUCK=1.2,ZONE=.95; // the lens covers this much of the pull
 const cl=v=>v<0?0:v>1?1:v,sm=v=>(v=cl(v))*v*(3-2*v),h=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
@@ -9,11 +10,11 @@ let gl=null,gc=null,u={},bad=false;const TX=[],bc=document.createElement('canvas
 function make(){if(gl||bad)return!!gl;try{gc=document.createElement('canvas');gl=gc.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false});if(!gl)throw 0;
   const sh=(t,q)=>{const o=gl.createShader(t);gl.shaderSource(o,q);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o},p=gl.createProgram();
   gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D s,b;uniform float bl,sk;uniform float N,w,t,h,fl,br,ba,fed;uniform vec2 bp;uniform vec3 A,B,C;
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D s,b;uniform float bl,sk;uniform float N,w,t,h,fl,br,ba,fed,m0;uniform vec2 bp;uniform vec3 A,B,C;
   void main(){vec2 p=vec2(gl_FragCoord.x,N-gl_FragCoord.y)/N*2.-1.;float r=length(p);if(r>=1.){gl_FragColor=vec4(0.);return;}
   float fall=1.-r,f=pow(fall,1.5),rh=h*(1.+.2*w+.55*fl),db=length(p-bp);
   float rr=r-(1.15+2.9*w)*rh*rh/max(r,.03)*smoothstep(1.,.35,r)+sin(r*36.-t*10.)*.015*w*fall+sin(db*42.-t*15.)*.022*ba*exp(-db*4.)*smoothstep(1.,.7,r);
-  float a=atan(p.y,p.x)-f*(.32+3.7*w+.2*sin(t*1.7)*w);
+  float a=atan(p.y,p.x)-f*(.32*m0+3.7*w+.2*sin(t*1.7)*w);
   vec3 col=texture2D(s,clamp(vec2(cos(a),sin(a))*rr*.5+.5,.001,.999)).rgb;
   /* the ball is one more picture under the same glass: bent by the very same rule as the grid, and drawn out along the way it turns */
   vec4 k=vec4(0.);if(bl>.5){for(int i=0;i<16;i++){float o=float(i)/15.,q=a+sk*o;vec4 v=texture2D(b,vec2(cos(q),sin(q))*rr*.5+.5);v*=i==0?1.:.62*(1.-o);k+=v*(1.-k.a);if(abs(sk)<.004)break;}}
@@ -40,21 +41,30 @@ function make(){if(gl||bad)return!!gl;try{gc=document.createElement('canvas');gl
   k*=smoothstep(rh-.008,rh+.008,r);float e=smoothstep(1.,.88,r);gl_FragColor=vec4(col*e*(1.-k.a)+k.rgb,e*(1.-k.a)+k.a);}`));
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);gl.useProgram(p);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(p,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-  for(const k of['N','w','t','h','fl','A','B','C','br','ba','fed','bp','s','b','bl','sk'])u[k]=gl.getUniformLocation(p,k);
+  for(const k of['N','w','t','h','fl','A','B','C','br','ba','fed','m0','bp','s','b','bl','sk'])u[k]=gl.getUniformLocation(p,k);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.uniform1i(u.s,0);gl.uniform1i(u.b,1);for(const i of[1,0]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,TX[i]=gl.createTexture());for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
   gc.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null});return true}catch(e){console.warn('lens',e);gl=null;bad=true;return false}}
 /* ---------- sound ---------- */
 function rumble(v){const a=env&&env.audio();if(!a)return;if(!hum){if(v<.001)return;const g=a.createGain(),f=a.createBiquadFilter();g.gain.value=0;f.type='lowpass';f.frequency.value=150;for(const[t,q]of[['sawtooth',41],['sawtooth',43.5],['sine',31]]){const o=a.createOscillator();o.type=t;o.frequency.value=q;o.connect(f);o.start()}f.connect(g).connect(env.out()||a.destination);hum={g,f,v:0}}
   if(Math.abs(v-hum.v)>.004||!v&&hum.v){hum.v=v;hum.g.gain.setTargetAtTime(v,a.currentTime,.08);hum.f.frequency.setTargetAtTime(110+v*900,a.currentTime,.1)}}
 function score(fn){const a=env&&env.audio(),v=a?env.vol():0;if(v<.01)return;const k=synth(a,env.out()||a.destination,a.currentTime+.01,0);k.M.gain.value=v*.95;fn(k)}
+/* ---------- the way out ---------- */
+const DOOR={R:270,r:46,pull:3400};let door=null;
+/* how far open its heart is, and how much of the picture is bent while it is hardly awake */
+const heart=e=>e.k==='exit'?e.r/(e.R*ZONE)*(.12+.88*sm((e.gw||0)*1.25)):e.r/(e.R*ZONE),wake=e=>e.k==='exit'?sm((e.gw||0)*3):1;
+/* everything that bends the picture just now */
+const lenses=L=>{const A=L.ents.filter(e=>e.k==='hole'&&!(e.off>=1)),d=L.exit;if(d&&d.k==='exit'&&d.gw>.015)A.push(d);return A};
+/* it takes hold of the ball: straight in, whatever way it was going. Once it has it, it does not let go */
+function tug(d,b,dt){const x=d.x-b.x,y=d.y-b.y,q=Math.hypot(x,y);if(q>=DOOR.R||q<1||!env.clear(b.x,b.y,d.x,d.y))return false;const k=1-q/DOOR.R,ux=x/q,uy=y/q,f=DOOR.pull*(.22+.78*k);let vi=b.vx*ux+b.vy*uy,vs=b.vx*-uy+b.vy*ux;/* sideways and outwards it loses its speed, inwards it keeps it */vs*=Math.exp(-dt*(1.5+6*k));if(vi<0)vi*=Math.exp(-dt*(3+9*k));vi=Math.min(Math.max(vi,1100),vi+f*dt);b.vx=ux*vi-uy*vs;b.vy=uy*vi+ux*vs;return true}
 /* ---------- every frame ---------- */
 function update(real,L,b,live,quiet){
   T+=real;near=null;for(const e of L.ents){if(e.k!=='hole')continue;let w=0;const d=Math.hypot(b.x-e.x,b.y-e.y);if(live&&d<e.R&&env.clear(b.x,b.y,e.x,e.y))w=cl(1-(d-e.r)/(e.R-e.r));if(sw&&sw.e===e)w=1;
     e.gw=(e.gw||0)+(w-(e.gw||0))*(1-Math.exp(-real*(w>(e.gw||0)?9:3)));e.gph=(e.gph||0)+real*(.28+e.gw*1.1);e.fed=Math.max(0,(e.fed||0)-real*.7);if(live&&!sw&&(!near||e.gw>near.w))near={e,w:e.gw,d}}
+  door=null;{const d=L.exit;if(d){d.k='exit';d.R=DOOR.R;d.r=DOOR.r;const q=Math.hypot(b.x-d.x,b.y-d.y),w=live&&d.s===undefined&&q<d.R&&env.clear(b.x,b.y,d.x,d.y)?cl(1-(q-d.r)/(d.R-d.r)):0;d.gw=(d.gw||0)+(w-(d.gw||0))*(1-Math.exp(-real*(w>(d.gw||0)?12:3)));if(d.gw<.002)d.gw=0;d.gph=(d.gph||0)+real*(.28+d.gw*1.6);if(d.gw>.015)door=d}}
   if(born&&(born.t+=real)>.85)born=null;
-  rumble(quiet||!env?0:Math.min(.2,(sw?(sw.t<SUCK?.2:0):near?near.w*near.w*.17:0))*env.vol())}
+  rumble(quiet||!env?0:Math.min(.2,(sw?(sw.t<SUCK?.2:0):near?near.w*near.w*.17:door?door.gw*door.gw*.13:0))*env.vol())}
 /* under the lens: where the pull begins, and dust on its way in */
-function floor(x,e,col,css,ink){const w=e.gw||0,R=e.R;x.save();x.lineCap='round';
+function floor(x,e,col,css,ink){const w=e.gw||0,R=e.R;if(e.k==='exit'&&w<.015)return;x.save();x.lineCap='round';if(e.k==='exit')x.globalAlpha=sm(w*3);
   if(!calm){const Z=R*ZONE,a=.09+.29*w,g=x.createRadialGradient(e.x,e.y,e.r,e.x,e.y,Z),st=34-8*w;g.addColorStop(0,css(ink,a));g.addColorStop(.55,css(ink,a*.75));g.addColorStop(1,css(ink,0));x.strokeStyle=g;x.lineWidth=2.2;x.beginPath();
     for(let q=-Z+((Z%st)+st/2)%st;q<Z;q+=st){const l=Math.sqrt(Math.max(0,Z*Z-q*q));x.moveTo(e.x+q,e.y-l);x.lineTo(e.x+q,e.y+l);x.moveTo(e.x-l,e.y+q);x.lineTo(e.x+l,e.y+q)}x.stroke()}
   x.strokeStyle=css(col,.22+.6*w);x.lineWidth=3+2*w;x.setLineDash([2,20]);x.lineDashOffset=-e.gph*60;x.beginPath();x.arc(e.x,e.y,R,0,TAU_);x.stroke();x.setLineDash([]);
@@ -64,16 +74,16 @@ function floor(x,e,col,css,ink){const w=e.gw||0,R=e.R;x.save();x.lineCap='round'
   x.restore()}
 /* the lens itself, laid over what has been drawn so far */
 /* which hole has the ball under its glass, if any */
-function holder(L,ball){if(calm||!ball||bad)return null;if(sw)return sw.gone?null:sw.e;let m=null,v=1;for(const e of L.ents){if(e.k!=='hole'||e.off>=1)continue;const q=(Math.hypot(ball.x-e.x,ball.y-e.y)+ball.r*1.9)/(e.R*ZONE);if(q<v){v=q;m=e}}return m}
+function holder(L,ball){if(calm||!ball||bad)return null;if(sw)return sw.gone?null:sw.e;let m=null,v=1;for(const e of lenses(L)){const q=(Math.hypot(ball.x-e.x,ball.y-e.y)+ball.r*1.9)/(e.R*ZONE);if(q<v){v=q;m=e}}return m}
 /* where a point on the glass takes its picture from: the shader's own sum, done once for the middle of the ball. The ball is laid there, so that it is seen where it really is */
-function under(X,Y,e,fl,ba){const w=e.gw||0,r=Math.max(.001,Math.hypot(X,Y)),fall=1-r,f=Math.pow(Math.max(0,fall),1.5),rh=e.r/(e.R*ZONE)*(1+.2*w+.55*fl),rr=r-(1.15+2.9*w)*rh*rh/Math.max(r,.03)*sm((1-r)/.65)+Math.sin(r*36-T*10)*.015*w*fall+Math.sin(-T*15)*.022*ba*sm((1-r)/.3),a=Math.atan2(Y,X)-f*(.32+3.7*w+.2*Math.sin(T*1.7)*w);return[Math.cos(a)*rr,Math.sin(a)*rr]}
+function under(X,Y,e,fl,ba){const w=e.gw||0,r=Math.max(.001,Math.hypot(X,Y)),fall=1-r,f=Math.pow(Math.max(0,fall),1.5),rh=heart(e)*(1+.2*w+.55*fl),rr=r-(1.15+2.9*w)*rh*rh/Math.max(r,.03)*sm((1-r)/.65)+Math.sin(r*36-T*10)*.015*w*fall+Math.sin(-T*15)*.022*ba*sm((1-r)/.3),a=Math.atan2(Y,X)-f*(.32*wake(e)+3.7*w+.2*Math.sin(T*1.7)*w);return[Math.cos(a)*rr,Math.sin(a)*rr]}
 /* paint(ctx): draws the ball in the units of the world */
 function lens(x,cv,D,W,H,L,at,S,hz,ac,bg,ball,paint){
-  held=holder(L,ball);if(calm)return;const all=L.ents.filter(e=>e.k==='hole'&&!(e.off>=1));if(held)all.sort((a,b)=>(a===held)-(b===held));for(const e of all){const[sx,sy]=at(e.x,e.y),half=e.R*ZONE*S;if(sx<-half||sy<-half||sx>W+half||sy>H+half)continue;if(!make()){held=null;return}const mine=e===held;
+  held=holder(L,ball);if(calm)return;const all=lenses(L);if(held)all.sort((a,b)=>(a===held)-(b===held));for(const e of all){const[sx,sy]=at(e.x,e.y),half=e.R*ZONE*S;if(sx<-half||sy<-half||sx>W+half||sy>H+half)continue;if(!make()){held=null;return}const mine=e===held;
     const px=half*D,N=Math.max(64,Math.min(mine?960:640,Math.ceil(px*2/32)*32));if(sc.width!==N){sc.width=sc.height=N;gc.width=gc.height=N}
     sg.fillStyle=bg;sg.fillRect(0,0,N,N);const x0=sx*D-px,y0=sy*D-px,k=N/(px*2),a=Math.max(0,x0),b=Math.max(0,y0),c=Math.min(cv.width,x0+px*2),d=Math.min(cv.height,y0+px*2);if(c<=a||d<=b)continue;sg.drawImage(cv,a,b,c-a,d-b,(a-x0)*k,(b-y0)*k,(c-a)*k,(d-b)*k);
     const fl=sw&&sw.e===e?Math.max(0,1-Math.abs(sw.t-SUCK)/.22):0;
-    gl.viewport(0,0,N,N);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sc);gl.uniform1f(u.N,N);gl.uniform1f(u.w,e.gw||0);gl.uniform1f(u.t,T);gl.uniform1f(u.h,e.r/(e.R*ZONE));gl.uniform1f(u.fl,fl);gl.uniform3f(u.A,hz[0]/255,hz[1]/255,hz[2]/255);gl.uniform3f(u.B,ac[0]/255,ac[1]/255,ac[2]/255);
+    gl.viewport(0,0,N,N);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sc);gl.uniform1f(u.N,N);gl.uniform1f(u.w,e.gw||0);gl.uniform1f(u.t,T);gl.uniform1f(u.h,heart(e));gl.uniform1f(u.m0,wake(e));gl.uniform1f(u.fl,fl);{const q=e.k==='exit'?ac:hz;gl.uniform3f(u.A,q[0]/255,q[1]/255,q[2]/255)}gl.uniform3f(u.B,ac[0]/255,ac[1]/255,ac[2]/255);
     let ba=0,bx=2,by=2,br=.05;if(ball){const[qx,qy]=at(ball.x,ball.y),in_=!sw||sw.e===e&&!sw.gone,q=sw?cl(sw.t/SUCK):0;bx=(qx-sx)/half;by=(qy-sy)/half;br=ball.r*S/half*(1-.7*q*q);ba=in_?sm(((e.gw||0)-.08)/.5):0;if(ba<=0&&!mine){bx=by=2}
       gl.uniform3f(u.C,ball.c[0]/255,ball.c[1]/255,ball.c[2]/255)}
     gl.uniform2f(u.bp,bx,by);gl.uniform1f(u.br,br);gl.uniform1f(u.ba,ba*(mine?.3:1));gl.uniform1f(u.bl,mine?1:0);
@@ -94,4 +104,4 @@ function rebirth(px,py){const mute=sw&&sw.mute;born={x:px,y:py,t:0};sw=null;if(!
 function arms(x,color){if(!born||calm)return;const u_=born.t/.85,o=1-(1-u_)**3;x.save();x.translate(born.x,born.y);x.rotate(o*4);x.strokeStyle=color;x.lineCap='round';x.globalAlpha=1-u_;
   for(let i=0;i<3;i++){x.lineWidth=9*(1-u_)+1;x.beginPath();for(let j=0;j<=16;j++){const s=j/16,r=14+s*150*o,a=i/3*TAU_-s*3.4*(1-o*.5);j?x.lineTo(Math.cos(a)*r,Math.sin(a)*r):x.moveTo(Math.cos(a)*r,Math.sin(a)*r)}x.stroke()}
   x.lineWidth=5*(1-u_);x.beginPath();x.arc(0,0,20+190*o,0,TAU_);x.stroke();x.restore()}
-return{SUCK,calm,setup(e){env=e},reset(){sw=born=near=null;rumble(0)},update,floor,lens,swallow,advance,body,rebirth,arms,get sw(){return sw},get near(){return near},get held(){return held}}})();
+return{SUCK,calm,setup(e){env=e},reset(){sw=born=near=null;rumble(0)},update,floor,lens,swallow,advance,body,rebirth,arms,get sw(){return sw},get near(){return near},tug,get door(){return door},get held(){return held}}})();

@@ -90,6 +90,7 @@ function step(dt){
     else if(e.k==='gate'&&b.cd<=0&&Math.hypot(b.x-e.x,b.y-e.y)<e.r){const o=e.to,s=e.back?1:-1,v=Math.max(Math.hypot(b.vx,b.vy)*.75,380);burst(b.x,b.y,10);wave(e.x,e.y,20,90);b.x=o.x;b.y=o.y;b.vx=o.dx*s*v;b.vy=o.dy*s*v;b.cd=.45;b.tr=[];b.rt=9;b.ct=0;strain(b,.5,Math.atan2(b.vy,b.vx));wave(o.x,o.y,20,90);warped=1;if(!sim&&st!=='demo')play('dash',.5,1.3)}
     else if(e.k==='sw'&&!e.door.want&&Math.hypot(b.x-e.x,b.y-e.y)<b.r+20){e.on=1;e.pulse=1;openDoor(e.door);wave(e.x,e.y,5,120);if(!sim&&st!=='demo')play('ping',.8,1.5)}
   }
+  /* near the way out there is nothing left to aim for: it pulls the ball in */if(L.exit.s===undefined&&!Tale.on&&Hole.tug(L.exit,b,dt)){b.still=0;b.safe=wt}
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   for(let k=0;k<3;k++){const h=solid(L,b.x,b.y,b.r);if(!h)break;b.x=h.x;b.y=h.y;const vn=b.vx*h.nx+b.vy*h.ny;if(vn<0){const hit=-vn;b.vx-=1.92*vn*h.nx;b.vy-=1.92*vn*h.ny;if(hit>70)hitWall(b,h.nx,h.ny,hit,h.door)}}
   comboT-=dt;if(comboT<0)combo=0;
@@ -98,7 +99,7 @@ function step(dt){
   for(const c of L.cps)if(!c.on&&Math.hypot(b.x-c.x,b.y-c.y)<62){c.on=1;if(L.eye)EyE.flash(c);cp={x:c.x,y:c.y,d:distAt(L,c.x,c.y)||0,n:b.n,leg:pilot.leg};wave(c.x,c.y,6,150);burst(c.x,c.y,10);if(!sim&&st!=='demo'){play('ping',.7,.75);play('ping',.5,1.12)}}
   if(Math.hypot(b.x-L.exit.x,b.y-L.exit.y)<44&&(sim||!Tale.on)){arrive();return}
   die(b)}
-function die(b){if(!sim&&(Tale.on||Star.safe(b)))return;const e=L.eye&&EyE.hit(b)||(Imps.on?impHit:null)||deadly(L,b.x,b.y,wt,b.r*.8,front);if(e)kill(e)}
+function die(b){/* what the door has hold of can no longer be hurt */if(b.safe!==undefined&&wt-b.safe<.05)return;if(!sim&&(Tale.on||Star.safe(b)))return;const e=L.eye&&EyE.hit(b)||(Imps.on?impHit:null)||deadly(L,b.x,b.y,wt,b.r*.8,front);if(e)kill(e)}
 let warped=0;
 function arrive(){if(st==='demo'){begin(cfg,'demo');Pix.set(calm?0:.85);return}if(st==='win')return;st='win';overT=calm||sim?.6:1.95;ball.vx=ball.vy=0;wave(L.exit.x,L.exit.y,8,420);burst(L.exit.x,L.exit.y,40,2,1.5);if(sim)return;Star.leave();if(calm)play('win',.8);else{vx={t:0,a:Math.atan2(ball.y-L.exit.y,ball.x-L.exit.x),d:Math.hypot(ball.x-L.exit.x,ball.y-L.exit.y)};suckScore()}
   delete fell[deep?'d':lv];if(deep){earn(10+deep.n*5);deep.n++;sv.deep=Math.max(sv.deep||0,deep.n);save();return}
@@ -307,7 +308,8 @@ function draw(real){
     if(d.timed&&d.t>0){x.strokeStyle=css(d.t<2?hz:ac);x.lineWidth=7;x.beginPath();x.arc(d.x,d.y,24,-TAU/4,-TAU/4+TAU*d.t/d.timed);x.stroke()}}
   for(const q of bits){q.t-=real*1.4;q.x+=q.vx*real;q.y+=q.vy*real;q.vx*=1-real*2;q.vy*=1-real*2;if(q.t<=0)continue;x.fillStyle=css(col[q.c]||ac,Math.min(1,q.t*2));gonP(q.x,q.y,q.r*Math.min(1,q.t*2),q.k||4,(q.a||0)+q.t*6);x.fill()}bits=bits.filter(q=>q.t>0).slice(-260);
   if(!jr&&!home){if(!dead&&!vx)Imps.glow(x,b,real);Talk.world(x,b);if(!vx)Star.draw(x,b,paused?0:real,{ac:css(ac),ink:css(ink),bg:css(bg),hz:css(hz),acc:css(ac)})}
-  if(!jr&&!vx){{const q=Skins.tail(sv.skin);Hole.lens(x,cv,D,W,H,L,(a,c)=>[ox+a*S,oy+c*S],S,hz,ac,css(bg),Hole.sw||!dead&&st!=='lose'?{x:b.x,y:b.y,vx:b.vx,vy:b.vy,r:BR,c:q?hex(q):ac}:null,g=>{const main=x;glass=main.getTransform();x=g;x.lineJoin=x.lineCap='round';try{if(Hole.sw)inHole();else drawBall(b,ac,ink,now,real)}finally{x=main;glass=null}})}Hole.arms(x,css(ac));
+  if(L.exit.gw&&!Hole.calm&&(!vx||!vx.snap)&&!jr)Hole.floor(x,L.exit,ac,css,ink);
+  if(!jr&&(!vx||!vx.snap)){{const q=Skins.tail(sv.skin);Hole.lens(x,cv,D,W,H,L,(a,c)=>[ox+a*S,oy+c*S],S,hz,ac,css(bg),vx?null:Hole.sw||!dead&&st!=='lose'?{x:b.x,y:b.y,vx:b.vx,vy:b.vy,r:BR,c:q?hex(q):ac}:null,g=>{const main=x;glass=main.getTransform();x=g;x.lineJoin=x.lineCap='round';try{if(Hole.sw)inHole();else drawBall(b,ac,ink,now,real)}finally{x=main;glass=null}})}Hole.arms(x,css(ac));
     if(Hole.sw&&!Hole.held)inHole();function inHole(){Hole.body(x,BR,r=>{const tr=()=>{x.beginPath();x.arc(0,0,r,0,TAU)};if(!Skins.paint(x,sv.skin,0,0,r,tr,0,0,skinQ(b,now),css(ink,.92))){x.fillStyle=Skins.tint||css(ac);tr();x.fill()}})}}
   if(!dead&&st!=='lose'&&!vx&&!jr){if(!Hole.held)drawBall(b,ac,ink,now,real);if(!home)Star.shell(x,b,paused?0:real,{ink:css(ink),bg:css(bg)})}
   x.restore();
@@ -359,7 +361,7 @@ function sceneMood(){
   if(vx){return vx.t<.12?m('shock'):vx.t<1.25?m('dizzy'):null}
   if(EyE.filming){const t=EyE.clock,C=EyE.CUT,e=toward(EyE.at.x,EyE.at.y);return t<C[0]?m('curious',{x:Math.sin(t*9),y:0}):t<C[1]?m('shock',{x:0,y:-.6}):t<C[3]?m('worry',e):t<C[4]?m('fear',e):t<C[6]?m('terror',e):m('firm',e)}
   if(Talk.on){const k=Talk.mood(),s=Talk.spot;if(Star.reading)return m('curious',{x:0,y:-.7});if(k){const e=Talk.bad?toward(EyE.at.x,EyE.at.y):s?toward(ball.x+s.x,ball.y+s.y-46):{x:0,y:0};return m(k,e)}}
-  if(Hole.sw)return m('dizzy');if(Hole.near&&Hole.near.w>.45&&!Star.god)return m(Hole.near.w>.75?'terror':'fear',toward(Hole.near.e.x,Hole.near.e.y));
+  if(Hole.door&&Hole.door.gw>.3&&!dead)return m('awe',toward(L.exit.x,L.exit.y));if(Hole.sw)return m('dizzy');if(Hole.near&&Hole.near.w>.45&&!Star.god)return m(Hole.near.w>.75?'terror':'fear',toward(Hole.near.e.x,Hole.near.e.y));
   if(Star.god&&!dead){const v=Math.hypot(ball.vx,ball.vy);return Star.left<2.5?m('worry'):v>60?m('power',{x:ball.vx/v,y:ball.vy/v}):m('power')}
   if(Star.dbg.fail>.2&&!dead)return m('dizzy');return null}
 const stillPtr=real=>{ptr.v*=Math.exp(-real*7);ptr.shake=Math.max(0,ptr.shake-real*.75)};

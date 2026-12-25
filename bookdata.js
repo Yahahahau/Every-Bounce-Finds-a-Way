@@ -10,7 +10,7 @@ const SEC=[
  {n:0,c:'#7a4dff',i:'#ffffff',t:['โหมดและของสะสม','Modes and rewards'],d:['ไปไหนต่อ และเหรียญพวกนี้เอาไปทำอะไร','Where to go next, and what the coins are for.']}];
 /* s section, v clip, img picture, k the little label, t title, p text, l points, lv a level that has it, live a small moving drawing */
 const P=[
- {hi:1,v:'exit',t:['ไปให้ถึงประตู','Reach the door'],p:['คุณคือลูกบอลที่ลอยอยู่กลางเขาวงกต ไม่มีแรงโน้มถ่วง มีแต่แรงที่คุณดึง ทางออกคือประตูหมุนที่ปลายทาง','You are a ball floating in a maze. No gravity, only the pull you give it. The way out is the spinning door at the far end.'],l:[['ลากมุมกระดาษเพื่อพลิกหน้า หรือปัดซ้ายขวา','Drag a corner to turn the page, or swipe'],['แตะแท่งข้างล่างเพื่อกระโดดไปหน้าไหนก็ได้','Tap the bars below to jump to any page']]},
+ {hi:1,v:'exit',t:['ไปให้ถึงประตู','Reach the door'],p:['คุณคือลูกบอลที่ลอยอยู่กลางเขาวงกต ไม่มีแรงโน้มถ่วง มีแต่แรงที่คุณดึง ทางออกคือประตูหมุนที่ปลายทาง เข้าใกล้แล้วมันจะดูดคุณเข้าไปเอง','You are a ball floating in a maze. No gravity, only the pull you give it. The way out is the spinning door at the far end. Come close and it pulls you in.'],l:[['ลากมุมกระดาษเพื่อพลิกหน้า หรือปัดซ้ายขวา','Drag a corner to turn the page, or swipe'],['แตะแท่งข้างล่างเพื่อกระโดดไปหน้าไหนก็ได้','Tap the bars below to jump to any page']]},
  {toc:1,t:['ในเล่มนี้','In this book']},
 
  {s:0,open:1},
