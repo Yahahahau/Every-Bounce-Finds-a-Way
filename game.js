@@ -326,7 +326,7 @@ function draw(real){
   if(L.eye&&!jr&&!home){const e=EyE.at;EyE.tear(x,cv,D,W,H,ox+e.x*S,oy+e.y*S,(EyE.busy?430:330)*S,real);x.setTransform(D,0,0,D,0,0);EyE.over(x,W,H,say,b)}
   if(!home&&!jr&&!vx&&!Talk.on&&!EyE.busy)Scar.draw(x,cv,D,W,H,(a,b)=>[ox+a*S,oy+b*S],S,sv.set.tear);
   if(!home&&!jr&&!vx&&!Talk.on&&!EyE.busy){x.save();x.setTransform(M0);Scar.windows(x,[vx0,vy0,vx1,vy1],b);Imps.windows(x);Star.windows(x,b);x.restore()}
-  if(!home&&!jr&&!vx&&(!Talk.on||Tale.on)&&!EyE.busy){const X=ox+b.x*S,Y=oy+b.y*S;if(L.eye&&st==='play'&&!paused){const e=EyE.at;Mosh.watch(real,EyE.dbg.power,ox+e.x*S,oy+e.y*S)}else if(st==='play'&&!paused&&!dead)nestWatch(real,b,ox,oy,S);
+  if(!home&&!jr&&!vx&&(!Talk.on||Tale.on)&&!EyE.busy){const X=ox+b.x*S,Y=oy+b.y*S;if(Tale.on);/* a film decides for itself when the picture breaks */else if(L.eye&&st==='play'&&!paused){const e=EyE.at;Mosh.watch(real,EyE.dbg.power,ox+e.x*S,oy+e.y*S)}else if(st==='play'&&!paused&&!dead)nestWatch(real,b,ox,oy,S);
     Mosh.spikes(x,D,W,H,cv,real,[X,Y],FC4);Mosh.draw(x,D,W,H,real,{ball:[X,Y],vel:[b.vx*S,b.vy*S],cam:[ox,oy],col})}
   Talk.over(x,W,H);if(Tale.on&&!home&&!jr)Tale.after(x,cv,D,W,H,S,(a,c)=>[ox+a*S,oy+c*S],real,col);
   if(!home&&!jr)Rot.after(x,cv,D,W,H,ox+b.x*S,oy+b.y*S,b.r*S,real);

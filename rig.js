@@ -9,9 +9,12 @@
      1  one grid: a body 18 pixels across, hands of 5 x 5, legs 2 wide, eyes of 4 x 4. One size of pixel, never half a pixel, never smoothed or turned
      2  12 poses a second. A pose is held, then the next one is there; nothing is blended in between
      3  the body is a flat ball in #3a5fff. Three heights only: normal, pressed (sq 1), stretched (sq -1). It is never scaled, and leaning moves it sideways by whole pixels
-     4  hands are loose balls, never joined to the body, always the same size. Two straight legs; a step lifts a foot by one pixel
+     4  hands are loose balls, never joined to the body, always the same size. In the mazes two straight legs; in films each has a hip, a knee and a foot,
+        and a foot on the ground stays where it is until it is lifted
      5  the face is two eyes and nothing else: o open, O startled, ^ glad, - shut, x hurt. No brows, no mouth. In a fight the eyes stay open dots
      6  no outline, no light, no shading. Damage (gone, slip, tint, flash) may break him, but always along the grid
+     8  in films he may turn every way (V, seq, run). Eyes move first, one pose later the head, two poses later the body. A held side view stops at 60 to 70 degrees: beyond that
+        the eyes are gone. He is one blue, so whatever a hand or foot does must happen outside the ball of his body. A blow: three poses back, one through, two held, four to recover
      7  he squashes before a jump, stretches in it, and is pressed for one or two poses when he lands. Standing still he breathes every 8 poses and blinks every 31
 
    pose   lift · sq · lean · turn -1..1 and lx ly where he looks · eye dot shut happy pain wide · L R hands [x,y] from the middle of the body, in body radii (null: none) · lf rf feet [x,lift] · dir 1 or -1
@@ -49,8 +52,32 @@ const LIVE={
 const play=(n,t)=>({live:{...Blue.POSE,...LIVE[n](Math.max(0,Math.floor(t*FPS+.001)))},dir:1});
 /* a pose of the puppet, in the maze's own terms: whole pixels, three heights, five pairs of eyes */
 const EYES={dot:'o',angry:'o',sad:'o',wide:'O',happy:'^',shut:'-',pain:'x',cross:'x'};
-function own(p){if(p.live)return p.live;const sq=p.sq>.45?1:p.sq<-.3?-1:0,h=v=>v&&[R(v[0]*9.92)||1,R(12.5-v[1]*9.5)],f=v=>[cl(R(v[0]*6),-3,3),cl(R(v[1]*6),0,2)];
+function own(p){if(p.live)return p.live;if(p.v3)return p;const sq=p.sq>.45?1:p.sq<-.3?-1:0,h=v=>v&&[R(v[0]*9.92)||1,R(12.5-v[1]*9.5)],f=v=>[cl(R(v[0]*6),-3,3),cl(R(v[1]*6),0,2)];
   return{dy:R((p.lift||0)*9),sq,lean:cl(R(p.lean*4),-2,2),lx:cl(R(p.lx+p.turn*1.3),-2,2),ly:cl(-R(p.ly),-1,1),eye:p.open<.25?'-':EYES[p.eye]||'o',L:h(p.L),R:h(p.R),feet:[f(p.lf),f(p.rf)]}}
+/* ---- turned freely (Blue.body3). Written as if he faced right; mirror() makes him face left. A move is a list of [twelfth, pose, how it gets there], and only whole twelfths are ever shown ---- */
+const SD=1.15,B3={v3:1,y:0,p:0,r:0,by:0,spin:0,dy:0,sq:0,lean:0,u:0,ly:0,eye:'o',air:0,h:[[-12.5,-6.5,0],[12.5,-6.5,0]],l:[[-4,0,0],[4,0,0]]};
+const V=(...a)=>Object.assign({},B3,...a.map(q=>typeof q==='string'?Q[q]:q));
+const side=(o,y=1)=>({y,by:SD,...o}),Q={stand:{},
+  guard:side({dy:-2,lean:1,h:[[-5,-1,-12],[6,1,12]],l:[[-4,0,-7],[4,0,6]]}),guard2:side({dy:-3,lean:1,h:[[-5,-2,-12],[6,0,13]],l:[[-4,0,-7],[4,0,6]]}),
+  coil:side({p:.15,dy:-5,sq:1,lean:-2,h:[[-5,-6,-13],[6,-8,9]],l:[[-4,0,-9],[4,0,5]]}),rise:side({p:.4,sq:-1,air:1,h:[[-8,10,-5],[8,12,9]],l:[[-4,-15,-6],[4,-14,-2]]}),
+  tuck:side({sq:1,air:1,h:[[-7,-6,10],[7,-7,9]],l:[[-4,-8,6],[4,-9,5]]}),fall:side({p:-.4,air:1,sq:-1,h:[[-9,10,-9],[8,11,6]],l:[[-4,-11,-3],[4,-13,5]]}),
+  wind:side({p:.1,air:1,spin:-.25,h:[[-7,5,10],[7,2,-13]],l:[[-4,-12,-8],[4,-7,-2]]}),kick:side({air:1,spin:.3,lean:-1,h:[[-7,4,-14],[7,9,-7]],l:[[-4,-9,-4],[4,-2,24]]},1.1),kick2:side({air:1,spin:1,h:[[-7,8,-11],[7,11,3]],l:[[-4,-8,3],[4,-7,23]]},1),
+  axe:side({p:-.3,air:1,spin:.2,h:[[-8,5,-13],[8,9,-9]],l:[[-4,-10,2],[4,12,17]]}),heel:side({p:-.45,air:1,spin:-.15,h:[[-8,11,-10],[8,12,-3]],l:[[-4,-7,8],[4,-17,15]]}),
+  land:side({p:-.35,dy:-6,sq:1,lean:1,h:[[-8,4,-13],[7,-7,12]],l:[[-4,0,-10],[4,0,7]]}),kneel:side({dy:-4,h:[[-6,-6,-11],[6,-5,12]],l:[[-4,0,-9],[4,0,8]]},.95),
+  slide:side({p:.55,dy:-5,spin:.35,lean:-2,h:[[-7,3,-15],[7,-6,-12]],l:[[-4,0,7],[4,0,17]]},.95),duck:side({p:-.25,dy:-7,sq:1,h:[[-8,8,4],[8,7,9]],l:[[-5,0,-9],[5,0,8]]},.95),
+  flop:{y:1.5,by:1.5,spin:-1.571,dy:-4,air:1,h:[[-9,9,2],[9,14,2]],l:[[-4,-14,-1],[4,-13,2]]},hurt:side({eye:'x',air:1,h:[[-12,6,-5],[12,9,5]],l:[[-4,-9,9],[4,-8,13]]},.8),
+  back:{y:Math.PI,by:Math.PI},backkneel:{y:Math.PI,by:Math.PI,dy:-4,h:[[-13,-6,0],[13,-6,0]],l:[[-5,0,2],[5,0,-4]]},
+  hold0:{h:[[-12.5,10,0],[12.5,10,0]]},hold1:{dy:-2,h:[[-12.5,10,0],[12.5,10,0]],l:[[-5.5,0,0],[5.5,0,0]]},hold2:{dy:-4,sq:1,h:[[-12,10,0],[12,10,0]],l:[[-7,0,0],[7,0,0]]},hold3:{dy:-5,sq:1,h:[[-11,9,0],[11,9,0]],l:[[-8,0,0],[7,0,-7]]},
+  glad:{eye:'^',h:[[-12.5,-6.5,0],[12,8,0]]}};
+const mirror=p=>({...p,y:-p.y,by:-p.by,r:-p.r,spin:-p.spin,lean:-p.lean,u:-p.u,h:[p.h[1],p.h[0]].map(q=>q&&[-q[0],q[1],q[2]]),l:[p.l[1],p.l[0]].map(q=>[-q[0],q[1],q[2]])});
+const lerp=(a,b,k)=>typeof a==='number'&&typeof b==='number'?a+(b-a)*k:Array.isArray(a)&&Array.isArray(b)?a.map((v,i)=>lerp(v,b[i],k)):k<.5?a:b,blend=(a,b,k)=>{if(k<=0)return a;if(k>=1)return b;const o={};for(const n in b)o[n]=n==='eye'||n==='air'||n==='sq'?(k<.5?a[n]:b[n]):lerp(a[n],b[n],k);return o};
+/* K: [[0,'coil'],[3,'rise','b'],…]  k: twelfths since it began */
+function seq(K,k){k=Math.max(0,Math.floor(k+.001));let i=0;while(i<K.length-1&&k>=K[i+1][0])i++;const a=K[i],b=K[i+1],P0=q=>V(...(Array.isArray(q)?q:[q]));if(!b)return P0(a[1]);return blend(P0(a[1]),P0(b[1]),E[b[2]||'e']((k-a[0])/(b[0]-a[0])))}
+/* six poses to a stride; the foot on the ground goes back exactly as fast as he goes on: 65 units of the maze every three poses */
+function run(k,o={}){k=Math.floor(k+.001);const a=k*Math.PI/3+.3,A=o.a||13,leg=(s,f)=>{const c=Math.cos(f),n=Math.sin(f);return[s*4,Math.max(0,-n)*(o.h??8)+(Math.abs(c)>.85?(o.f??2):0),A*c]};
+  return V(side({p:-.05,dy:R(3*Math.abs(Math.cos(a)))-1,lean:3,h:[[-6,-1+3*Math.abs(Math.sin(a)),12*Math.cos(a+Math.PI)*-1],[6,-1+3*Math.abs(Math.cos(a)),-12*Math.cos(a)]],l:[leg(-1,a),leg(1,a+Math.PI)]}),o.p||{})}
+const walk=(k,o={})=>{const a=Math.floor(k+.001)*Math.PI/4,leg=(s,f)=>[s*4,Math.max(0,-Math.sin(f))*3.4,6*Math.cos(f)];return V(side({dy:R(Math.abs(Math.sin(a)))-1,h:[[-7,-6,7*Math.cos(a)],[7,-6,-7*Math.cos(a)]],l:[leg(-1,a),leg(1,a+Math.PI)]}),o.p||{})};
+const breathe=(k,...p)=>V({eye:Math.floor(k)%31<2?'-':'o',sq:(Math.floor(k)>>3)%4===3?1:0},...p);
 const h2=(x,y,z)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296},rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),u=new Uint32Array(im.data.buffer),A=new Uint8Array(W*H),B=new Uint8Array(W*H);let tick=0;
 function make(){
@@ -62,4 +89,4 @@ function make(){
   /* z: screen pixels to one of his. Always whole, so all of his pixels are the same size */
   function draw(x,X,Y,size,p,o={}){const m=x.getTransform(),sc=Math.hypot(m.a,m.b),z=o.z||Math.max(1,R(size*sc/9)),[s,ox,oy]=render(p,o),px=R((m.a*X+m.c*Y+m.e)/z)*z-ox*z,py=R((m.b*X+m.d*Y+m.f)/z)*z-oy*z;x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;if(o.alpha!==undefined)x.globalAlpha=o.alpha;x.drawImage(s,px,py,W*z,H*z);x.restore();return z}
   return{render,draw}}
-return{make,play,pose,mix,clip,FPS,POSES:P,CLIPS:C,LIVE,ease:E,set tick(v){tick=v}}})();
+return{make,V,Q,mirror,blend,seq,run,walk,breathe,play,pose,mix,clip,FPS,POSES:P,CLIPS:C,LIVE,ease:E,set tick(v){tick=v}}})();

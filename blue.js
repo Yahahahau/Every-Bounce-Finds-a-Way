@@ -13,12 +13,32 @@ const HAND={rest:[12,6],out:[13,11],up:[12,17],hi:[11,23],face:[13,15],push:[8,2
 const EYE={o:['.kk.','kkkk','kkkk','.kk.'],O:['....','.kk.','.kk.','....'],'^':['....','.kk.','k..k','....'],'-':['....','....','kkkk','....'],x:['k...','.kk.','.kk.','k...'],X:['...k','.kk.','.kk.','...k']};
 /* the figure itself. This is the only place that knows what he looks like: the mazes, the talks, the films (rig.js) and the handbook all come through here.
    L and R are a name from HAND or [across, up] in pixels; leg lifts a foot by one, feet:[[across,up],[across,up]] sets them freely */
-function figure(f,put){
+function figure(f,put){if(f.v3)return body3(f,put);
   const art=stamp(put),box=(x0,y0,x1,y1)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)put(x,y,'b')},o=f.dy<0?Math.round(f.dy*1.4):f.dy,s=f.sq,ln=f.lean,rx=9+(s>0?.9:s<0?-.6:0),ry=9-(s>0?.9:s<0?-.9:0),cy=12.5+o-(s>0?2:s<0?-1:0),[A,B]=f.feet||[[0,f.leg>0?1:0],[0,f.leg<0?1:0]];
   box(-5+A[0],o+A[1],-4+A[0],8+o);box(3+B[0],o+B[1],4+B[0],8+o);
   for(let y=-10;y<=10;y++)for(let x=-10;x<=9;x++){const Y=cy+y+(cy%1?.5:0),dx=(x+.5)/rx,dy=(Y-cy)/ry;if(dx*dx+dy*dy<=1.01)put(x+ln,Math.round(Y),'b')}
   const ey=Math.round(cy+.5)+f.ly;art(-6+ln+f.lx,ey,EYE[f.eye]);art(2+ln+f.lx,ey,EYE[f.eye==='x'?'X':f.eye]);
   const hand=(k,m)=>{if(!k||k==='gone')return;const free=Array.isArray(k),[X,hy]=free?k:HAND[k],hx=Math.abs(X);if(free)m=X<0?-1:1;art((m>0?hx-2:-hx-3)+(hy>7?ln:0),hy-2+o-(s>0?1:0),FIST)};hand(f.L,-1);hand(f.R,1);return o}
+/* the same body, turned freely. His head is a real ball and the eyes sit on its skin; hands circle it; each leg has a hip, a knee and a foot. Everything is worked out in space
+   and only then set down on the grid, so there is still one size of pixel and one blue. Standing straight it gives exactly the figure above.
+     y p r     where the face points: to his side, up, tilted       by   the same for the body, if it differs         spin   the whole of him, tumbling
+     h l       hands [across,up,ahead] from the middle of the body   l    feet [across,height above the ground,ahead], or with air:1 from the middle as well */
+function body3(f,put){
+  const y=f.y||0,p=f.p||0,ro=f.r||0,sn=f.spin||0,by=f.by??y,sq=f.sq||0,ln=Math.round(f.lean||0),dy=Math.max(f.air?-99:sq>0?-2:-3,Math.round(f.dy||0)),rx=9+(sq>0?.9:sq<0?-.6:0),ry=9-(sq>0?.9:sq<0?-.9:0),C0=12.5+dy,cy=C0-(sq>0?2:sq<0?-1:0),R=Math.round;
+  const cb=Math.cos(by),sb=Math.sin(by),cs=Math.cos(sn),ss=Math.sin(sn),cY=Math.cos(y),sY=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p),cr=Math.cos(ro),sr=Math.sin(ro);
+  const turn=q=>{const x=q[0]*cb+q[2]*sb,z=-q[0]*sb+q[2]*cb;return[x*cs-q[1]*ss,x*ss+q[1]*cs,z]},low=f.air?-99:0;
+  const dot=(x,Y)=>{const a=R(x)+ln,c=Math.max(low,R(Y));put(a-1,c,'b');put(a,c,'b');put(a-1,c+1,'b');put(a,c+1,'b')};
+  const line=(a,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(a[0]-c[0]),Math.abs(a[1]-c[1]))*1.5));for(let i=0;i<=n;i++)dot(a[0]+(c[0]-a[0])*i/n,C0+a[1]+(c[1]-a[1])*i/n)};
+  (f.l||[[-4,0,0],[4,0,0]]).forEach((q,i)=>{const s=i?1:-1,hip=[s*4,-5,0],ft=[q[0],f.air?q[1]:q[1]-C0,q[2]],d=[0,1,2].map(j=>ft[j]-hip[j]),l=Math.hypot(...d)||1,bend=Math.sqrt(Math.max(0,3.76*3.76-l*l/4))*(f.air?.8:1);
+    /* the knee gives forwards, and a little outwards when he faces us */let k=[s*Math.abs(cb)*.9,0,.3+Math.abs(sb)];const t=(k[0]*d[0]+k[1]*d[1]+k[2]*d[2])/(l*l);k=k.map((v,j)=>v-d[j]*t);const m=Math.hypot(...k)||1,kn=turn([0,1,2].map(j=>hip[j]+d[j]/2+k[j]/m*bend)),e=turn(ft);line(turn(hip),kn);line(kn,e);
+    if(Math.abs(sb)>.35){const u=[sb*cs,sb*ss];for(let j=1;j<=2;j++){const a=R(e[0]+u[0]*j*1.2)+ln,c=Math.max(low,R(C0+e[1]+u[1]*j*1.2));put(sb>0?a:a-1,c,'b')}}});
+  const H=(f.h||[[-12.5,-6.5,0],[12.5,-6.5,0]]).map(q=>q&&turn(q)),fist=q=>{const x=R(q[0]-2.5)+(q[1]>-5.6?ln:0),Y=R(C0+q[1])-2-(sq>0?1:0);FIST.forEach((w,j)=>[...w].forEach((c,i)=>{if(c==='b')put(x+i,Y+4-j,c)}))};
+  for(const q of H)if(q&&q[2]<0)fist(q);
+  const E1=EYE[f.eye||'o'],E2=EYE[f.eye==='x'?'X':f.eye||'o'];
+  for(let j=-11;j<=11;j++)for(let x=-10;x<=9;x++){const Y=cy+j+(cy%1?.5:0),nx=(x+.5)/rx,ny=(Y-cy)/ry,q=nx*nx+ny*ny;if(q>1.01)continue;const z=Math.sqrt(Math.max(0,1-q));
+    let a=nx*cs+ny*ss,b=-nx*ss+ny*cs,c=z,t=a*cY-c*sY;c=a*sY+c*cY;a=t;t=b*cp-c*sp;c=b*sp+c*cp;b=t;t=a*cr+b*sr;b=-a*sr+b*cr;a=t;let k='b';
+    if(c>0){const u=a*rx,v=b*ry-(f.ly||0),i=3-Math.floor(v);if(i>=0&&i<4){const e=u<0?E1:E2,n=Math.floor(u+(u<0?6:-2));if(n>=0&&n<4&&e[i][n]==='k')k='k'}}put(x+ln,Math.round(Y),k)}
+  for(const q of H)if(q&&q[2]>=0)fist(q);return dy}
 function render(f,fx){
   G=[];const o=figure(f,set);
   if(f.prop==='spike')art(-5,24+o,['....r....','...rrr...','...rrr...','..rrrrr..','.rrrrrrr.','rrrrrrrrr']);
