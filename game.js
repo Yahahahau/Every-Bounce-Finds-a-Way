@@ -518,7 +518,7 @@ function mini(m,c,w,h,bare){const e=document.createElement('canvas');e.width=Mat
 let up95=null;const hush95=(s=.35)=>{if(!up95)return;const g=up95.g.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+s);up95.s.stop(t+s+.05);up95=null};
 function boot95(cut){if(!AC||!buf.start95)return false;hush95(.05);const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=buf.start95;g.gain.value=.62*sv.set.vol;s.connect(g).connect(Music.sfx||AC.destination);s.start();const me=up95={s,g};s.onended=()=>{if(up95===me)up95=null};
   if(cut){g.gain.setValueAtTime(.62*sv.set.vol,t+cut-.9);g.gain.linearRampToValueAtTime(0,t+cut+.4);Music.rest(cut-.5)}else Music.enter('win95',5.3);return true}
-let was95=false;const place95=()=>{const v=Desk.on&&!Desk.past;if(v===was95)return;was95=v;if(v){if(!up95)Music.enter('win95')}else{hush95();Music.leave();$('np').classList.remove('in')}};
+let was95=false;const place95=()=>{const v=Desk.here&&!Desk.past;if(v===was95)return;was95=v;if(v){if(!up95)Music.enter('win95')}else{hush95();Music.leave();$('np').classList.remove('in')}};
 function desktop(l,setup,land){
   const snap=document.createElement('canvas');snap.width=Math.round(W);snap.height=Math.round(H);snap.getContext('2d').drawImage(cv,0,0,snap.width,snap.height);const c0=col.map(c=>[...c]),old=L,D2=n=>String(n).padStart(2,'0'),n0=deep?deep.n:lv+1,c1=[l.c[0],l.c[1],l.c[2],l.c[3]||'#ff5468'].map(hex);
   const name=n=>(deep?'DEPTH_':'LEVEL_')+D2(n)+'.EXE';
