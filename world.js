@@ -190,22 +190,25 @@ function dread(e,x,y,t){if(e.off)return 1e9;switch(e.k){
 const still=e=>e.k==='sp'&&!e.per||e.k==='hole';
 function deadly(L,x,y,t,r,front){for(const e of L.ents){if(Math.abs(e.x-x)>420||Math.abs(e.y-y)>420)continue;if(dread(e,x,y,t)<r)return e}if(front>0){const d=distAt(L,x,y);if(d!==undefined&&d<front)return{k:'flood'}}return null}
 /* push a circle out of the walls and closed doors; returns the contact normal */
-const HIT={x:0,y:0,nx:0,ny:0,door:null};
+const HIT={x:0,y:0,nx:0,ny:0,door:null,pz:null};
 function solid(L,x,y,r,bare){
-  const tx=Math.round(x/T),ty=Math.round(y/T);let best=r,hit=null;const test=(x0,y0,x1,y1,door)=>{const qx=Math.max(x0,Math.min(x1,x)),qy=Math.max(y0,Math.min(y1,y));let dx=x-qx,dy=y-qy,d=Math.hypot(dx,dy);if(d<best){if(d<1e-6){const a=[x-x0,x1-x,y-y0,y1-y],i=a.indexOf(Math.min(...a));dx=i===0?-1:i===1?1:0;dy=i===2?-1:i===3?1:0;d=-a[i];hit=HIT;HIT.nx=dx;HIT.ny=dy;HIT.x=x+dx*(r-d);HIT.y=y+dy*(r-d);HIT.door=door;best=d;return}best=d;hit=HIT;HIT.nx=dx/d;HIT.ny=dy/d;HIT.x=qx+dx/d*r;HIT.y=qy+dy/d*r;HIT.door=door}};
+  const tx=Math.round(x/T),ty=Math.round(y/T);let best=r,hit=null;HIT.pz=null;const test=(x0,y0,x1,y1,door)=>{const qx=Math.max(x0,Math.min(x1,x)),qy=Math.max(y0,Math.min(y1,y));let dx=x-qx,dy=y-qy,d=Math.hypot(dx,dy);if(d<best){if(d<1e-6){const a=[x-x0,x1-x,y-y0,y1-y],i=a.indexOf(Math.min(...a));dx=i===0?-1:i===1?1:0;dy=i===2?-1:i===3?1:0;d=-a[i];hit=HIT;HIT.nx=dx;HIT.ny=dy;HIT.x=x+dx*(r-d);HIT.y=y+dy*(r-d);HIT.door=door;best=d;return}best=d;hit=HIT;HIT.nx=dx/d;HIT.ny=dy/d;HIT.x=qx+dx/d*r;HIT.y=qy+dy/d*r;HIT.door=door}};
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(!L.isOpen(tx+i,ty+j))test((tx+i-.5)*T,(ty+j-.5)*T,(tx+i+.5)*T,(ty+j+.5)*T,null);
   if(!bare)for(const d of L.doors)if(d.open<.75&&Math.abs(d.x-x)<d.hw+90&&Math.abs(d.y-y)<d.hh+90)test(d.x-d.hw,d.y-d.hh,d.x+d.hw,d.y+d.hh,d);
+  /* the things of the second part (puzzle.js) know their own skin */if(!bare&&L.pz){const c=Riddle.touch(L,x,y,best);if(c){hit=HIT;HIT.nx=c.nx;HIT.ny=c.ny;HIT.x=x+c.nx*(r-c.d);HIT.y=y+c.ny*(r-c.d);HIT.door=null;HIT.pz=c.o}}
   return hit}
 
 /* ---------- chapters and levels ---------- */
-const CH=['ทางหนาม','โรงเลื่อย','ใต้น้ำ','ห้องแสง','มิติบิด','แกนกลาง'];
+const CH=['ทางหนาม','โรงเลื่อย','ใต้น้ำ','ห้องแสง','มิติบิด','แกนกลาง','ประตูห้าแบบ','ห้องเครื่อง'];
 const PALS=[
  [['#1d1436','#f6efff','#ffd23f','#ff5468'],['#262b63','#eceeff','#ffb52e','#ff5c6c'],['#14342b','#e4fff4','#ffd86b','#ff5a5f']],
  [['#ffd23f','#2b1d00','#2a2af0','#d3175a'],['#33231a','#ffeeda','#ffc03d','#ff5436'],['#ff9a62','#2e0d05','#5b1bd1','#c40f3c']],
  [['#0b5a70','#e2f8ff','#ffd54d','#ff6b6b'],['#063a52','#d9f6ff','#ffa45c','#ff5c8a'],['#bfe4f4','#0e2f42','#1766d6','#d61a4c']],
  [['#101018','#f2f2f7','#5cf0c4','#ff2e63'],['#d9cdfa','#24104f','#2a2af0','#e0125c'],['#1b0f3b','#efe8ff','#ffe45c','#ff3d7f']],
  [['#08040d','#d9ccf5','#ff9d5c','#ff4d8d'],['#4b1670','#f8e8ff','#5cf0c4','#ff6a6a'],['#f6bfd0','#4a0f2e','#4b1fd1','#d3114a']],
- [['#2a0a12','#ffe9e2','#ffcb3d','#ff4a26'],['#0f0c0b','#ffe9e2','#ff9a50','#ff2e4d'],['#3b0d5a','#ffe8ff','#b9ff2e','#ff4d6d']]];
+ [['#2a0a12','#ffe9e2','#ffcb3d','#ff4a26'],['#0f0c0b','#ffe9e2','#ff9a50','#ff2e4d'],['#3b0d5a','#ffe8ff','#b9ff2e','#ff4d6d']],
+ /* the second part */[['#1b0f3b','#efe8ff','#ffe45c','#ff3d7f'],['#46163a','#ffeaf4','#ffc94a','#ff5c5c'],['#12304a','#e6f6ff','#ffd23f','#ff5c8a']],
+ [['#232a5e','#edf0ff','#ffce3a','#ff5c8a'],['#0f1030','#eeeaff','#ffe07a','#ff4d8d'],['#123c3a','#e6fff8','#ffd86b','#ff6a6a']]];
 const GADS=[
  [['spikes'],['spikes','pops'],['spikes','spikes','pops'],['spikes','pops'],['spikes','pops','pops'],['spikes','pops']],
  [['saw','spikes'],['saw','rail'],['press','saw'],['rail','press','spikes'],['orbit','saw','press'],['orbit','rail','press','saw']],
@@ -219,7 +222,12 @@ const HOWS=['หลบหนาม ไปให้ถึงประตู','จ
 const SEED=[1,2,3,4,5,6,101,102,103,104,1105,106,201,202,203,204,205,1206,301,302,303,2304,2305,2306,401,402,403,404,405,406,501,502,503,504,505,1506]; // every one finished by the pilot without a death
 const specOf=(c,i,seed)=>({ch:c,i,seed,n:Math.round(9+i*1.5+c*.9),d:Math.min(1,.05+c*.11+i*.075),g:GADS[c][i],p:PUZ[c][i],water:c===2,chase:c===5&&i%2?1.9+.12*i:0});
 const LV=[];for(let c=0;c<6;c++)for(let i=0;i<6;i++)LV.push({id:`c${c}l${i}`,ch:c,name:NAMES[c][i],how:c===5&&i%2?'น้ำสีแดงไล่หลังมา ห้ามหยุดนาน':PUZ[c][i].includes('lock')&&i===4&&c===0?'เด้งผนังให้จำนวนด้านตรงกับประตู':HOWS[c],c:PALS[c][i%3],spec:specOf(c,i,(SEED[c*6+i]??c*100+i+1))});
-const mazeOf=l=>l.maze||(l.maze=growLevel(l.spec));
+/* part two (puzzle.js): twelve rooms dug by hand */
+const PART2=36,ROOM_=[
+ ['ปริศนาของกุญแจ','ห้าประตู ห้ากุญแจ เริ่มจากบานไหนก่อนก็ได้'],['เสียงในกำแพง','ฟังมันเคาะ แล้วเคาะตอบให้แรงเท่ากัน'],['กังหัน','ผลักให้ช่องว่างหมุนมาหา แล้วลอดไป'],['ลูกกลิ้ง','เด้งจนรูปของเราตรงกับรูบนประตู'],['สวนรังผึ้ง','ชนก้อนไหน เพื่อนของมันพลิกตาม ทำให้สว่างหมด'],['หน้าปัด','ชนแรงแค่ไหน หมุนเท่านั้นวง จัดช่องให้ตรงกัน'],
+ ['ลูกเต๋าหิน','ชนให้กลิ้งไปนอนบนแผ่นสี่เหลี่ยม'],['ทางของแสง','หมุนกระจก พาแสงไปหาคริสตัล'],['แม่พิมพ์','แท่นลอยเปลี่ยนรูปของเราได้ทันที'],['สองตะเกียง','แสงสองเส้นต้องถึงพร้อมกัน'],['เครื่องจักร','ทุกอย่างที่เคยเจอ ต่อกันเป็นเครื่องเดียว'],['หัวใจของประตู','คำถามเดิมห้าข้อ แต่คราวนี้มันไม่ออมมือ']];
+ROOM_.forEach(([name,how],i)=>LV.push({id:`c${6+(i/6|0)}l${i%6}`,ch:6+(i/6|0),name,how,c:PALS[6+(i/6|0)][i%3],rid:i}));
+const mazeOf=l=>l.maze||(l.maze=l.rid!==undefined?Riddle.level(l.rid):growLevel(l.spec));
 /* endless: every depth has a theme, never one of the last few, and grows longer and meaner */
 const deepSpec=(n,seed,last=[])=>{const r=rngOf(seed),pk=a=>a[r()*a.length|0],D=n-1;let c=DEEP.filter(t=>t.from<=D&&!last.includes(t.id));if(!c.length)c=DEEP.filter(t=>t.from<=D);/* what has just become possible comes up more often */const t=pk(c.concat(c.filter(q=>q.from>=D-1&&D>0))),P=t.puz||['door','lock','timer'],sh=pk(t.shapes),d=Math.min(1,.08+D*.068),m=Math.min(18,Math.round(7+D*.85)*(sh==='long'?.85:1)|0);
   return{seed,ch:t.ch,n:m,d,g:t.main,p:t.chase||n<2?[]:n>6&&m>11?[pk(P),pk(['door','lock','timer'])]:[pk(P)],water:!!t.water,chase:t.chase?t.chase+Math.min(.5,D*.04):0,theme:t.id,v:{shape:sh,main:t.main,all:[...t.main,...t.also],room:t.room,form:Math.min(.75,t.form+D*.02)}}};

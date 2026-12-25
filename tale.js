@@ -309,12 +309,13 @@ function spark(b){const head=[b.x,b.y-BR_*Math.exp(-G.fl)-5];if(t<4.7){const u=s
   const lead=[b.x+66+14*Math.sin(life*4),b.y-26-10*Math.sin(life*5.3)],hole=[DX,DY-2];if(t<6.9){const u=io(sg(t,5.2,5.6));return[mix(head[0],lead[0],u),mix(head[1],lead[1],u)-44*Math.sin(u*Math.PI)]}if(t<ON+.05){const u=inn(sg(t,6.9,ON));return[mix(lead[0],hole[0],u),mix(lead[1],hole[1],u)-46*Math.sin(u*Math.PI)]}
   if(t<9.9)return null;const u=io(sg(t,9.9,10.6));return[mix(hole[0],head[0],u)+34*Math.sin(u*Math.PI),mix(hole[1],head[1],u)]}
 const NICHE=Array.from({length:14},(_,i)=>({x:i<7?DX-240-i*82:DX+240+(i-7)*82,k:i%7}));
+const FAR=Array.from({length:27},(_,i)=>({x:i<7?DX-240-i*82:DX+240+(i-7)*82,k:i%7}));
 function hall(){const on_=sg(t,ON,ON+.35),rest=1-.42*sg(t,OFF+.1,OFF+1),L0=on_*rest,way=back(sg(t,.35,.75))*(1-io(sg(t,2.75,3.2))),X0=-900,X1=2700;
   o.fillStyle='#0b0620';o.fillRect(X0,-1400,X1-X0,2800);
   /* light goes out from the door in steps */
   [[900,'#1b1040'],[690,'#231552'],[520,'#2e1c68'],[380,'#3b2582'],[262,'#4b319e']].forEach(([r,c],j)=>{const u=out(sg(t,ON+.02+(4-j)*.07,ON+.4+(4-j)*.07));o.fillStyle=tint('#0b0620',c,.12+.88*u*rest);gon(DX,DY,r*(.94+.06*u),40);if(u>0||j>1)o.fill()});
   /* an arcade, with the shape of a key's bow cut into each niche */
-  const b=env.ball;for(const n of NICHE){const lit=n.x<DX?Math.max(sg(b.x,n.x-46,n.x+6)*(t>5.3?1:0),on_):sg(t,ON+.1+n.k*.05,ON+.35+n.k*.05),q=lit*rest,[sd,c]=KEYS[n.k%5];o.fillStyle=tint('#130b30','#3f2989',q);o.beginPath();o.roundRect(n.x-28,-84,56,FL+84,[28,28,0,0]);o.fill();o.fillStyle=tint('#0e0726','#22134f',q);o.beginPath();o.roundRect(n.x-21,-77,42,FL+77,[21,21,0,0]);o.fill();glow(n.x,-36,64,c,.34*q);o.lineWidth=4;o.lineJoin='round';o.strokeStyle=tint('#1d1243',c,q);gon(n.x,-36,12*(1+.25*Math.sin(Math.PI*cl(lit))),sd||24,-Math.PI/2);o.stroke()}
+  const b=env.ball;for(const n of G.walk?FAR:NICHE){const lit=G.walk?sg(G.walk,n.x-50,n.x+20):n.x<DX?Math.max(sg(b.x,n.x-46,n.x+6)*(t>5.3?1:0),on_):sg(t,ON+.1+n.k*.05,ON+.35+n.k*.05),q=lit*rest,[sd,c]=KEYS[n.k%5];o.fillStyle=tint('#130b30','#3f2989',q);o.beginPath();o.roundRect(n.x-28,-84,56,FL+84,[28,28,0,0]);o.fill();o.fillStyle=tint('#0e0726','#22134f',q);o.beginPath();o.roundRect(n.x-21,-77,42,FL+77,[21,21,0,0]);o.fill();glow(n.x,-36,64,c,.34*q);o.lineWidth=4;o.lineJoin='round';o.strokeStyle=tint('#1d1243',c,q);gon(n.x,-36,12*(1+.25*Math.sin(Math.PI*cl(lit))),sd||24,-Math.PI/2);o.stroke()}
   /* floor */o.fillStyle=tint('#070315','#1a0f40',L0);o.fillRect(X0,FL,X1-X0,1400);o.fillStyle=tint('#1a1040','#7a58d8',Math.max(L0,.15));o.fillRect(X0,FL,X1-X0,3);
   for(let i=0;i<7;i++){const w=(DR*1.7-i*26)*(1+.05*Math.sin(life*2+i));o.fillStyle=`rgba(255,228,92,${(.2-.024*i)*L0})`;o.fillRect(DX-w/2,FL+13+i*13,w,4)}
   /* the steps it stands on, dark enough for a ball to be seen in front of them */for(let i=2;i>=0;i--){const w=112+i*44,y=FL-54+i*18;o.fillStyle=tint('#0a0519','#1f1249',Math.max(L0,.12));o.beginPath();o.roundRect(DX-w,y,w*2,FL-y+1,[8,8,0,0]);o.fill();o.fillStyle=tint('#1a1040','#6244bb',Math.max(L0,.15));o.fillRect(DX-w+7,y,w*2-14,3)}
@@ -347,22 +348,56 @@ const last={len:12.4,in(){EyE.lead(null);bits=[];rings=[];env.stage(M=LAST());co
     for(let i=0;i<26;i++){const x=(h2(i,1,60)*1500+life*(4+6*h2(i,2,60)))%1500,y=-240+h2(i,3,60)*320+8*Math.sin(life*.8+i),a=Math.max(.05*(t<3?1:0),sg(t,ON,ON+1)*.4)*(.5+.5*Math.sin(life*1.4+i*2));o.fillStyle=`rgba(255,240,170,${a})`;gon(x,y,2.2+2*h2(i,4,60),4+i%3,life*.5+i);o.fill()}
     if(t>=.85){const up=cl((FL-BR_-b.y)/160),e=Math.exp(G.fl),r=BR_*out(sg(t,.85,1.05));glow(b.x,b.y,95,'#ffe45c',.2*(1-.6*sg(t,ON,ON+.3)));o.fillStyle=`rgba(3,1,12,${.55*(1-up)})`;o.beginPath();o.ellipse(b.x,FL+4,BR_*(1.05-.4*up)*e,4.5,0,0,TAU);o.fill();if(G.sp)glow(G.sp[0],G.sp[1],52,'#395cff',.7);env.paint(b.x,b.y+BR_*(1-1/e)*(G.fl>0?1:0),r,G.fl,0)}
     fiveKeys();const s=G.sp;if(s){o.fillStyle=C.blue;const q=8;o.fillRect(s[0]-q/2,s[1]-q/2,q,q);if(t>3.4&&t<4.6||t>5.2&&t<ON)for(let i=1;i<5;i++){const z=q*(1-i*.19);o.globalAlpha=.4-.08*i;o.fillRect(s[0]-(t<5?0:i*10)-z/2,s[1]-(t<5?i*10:-i*2)-z/2,z,z)}o.globalAlpha=1}},
-  top(){if(t<.5)flat(()=>{o.fillStyle=`rgba(0,0,0,${1-io(sg(t,.1,.5))})`;o.fillRect(0,0,W,H)});if(t>10.9)flat(()=>{const e=back(sg(t,10.9,11.3)),y=H*(H>W?.18:.13),s=say('ปริศนาของกุญแจ');let f=Math.min(W*.1,H*.1,68);o.textAlign='center';o.textBaseline='middle';o.font=`700 ${f}px ${F}`;f*=Math.min(1,W*.86/o.measureText(s).width);o.save();o.translate(W/2,y);o.scale(e,e);o.font=`700 ${f}px ${F}`;o.lineJoin='round';o.strokeStyle='#15152b';o.lineWidth=f*.26;o.strokeText(s,0,0);o.fillStyle=C.gold;o.fillText(s,0,0);o.restore();
-    const S='TO BE CONTINUED',n=Math.min(S.length,(t-11.35)*18|0);if(n>0){o.font=`700 ${Math.max(15,f*.36)}px ui-monospace,Menlo,Consolas,monospace`;const w=o.measureText(S).width;o.textAlign='left';o.lineWidth=6;o.strokeStyle='#15152b';const z=S.slice(0,n)+(life%1<.55?'_':'');o.strokeText(z,W/2-w/2,y+f*1.05);o.fillStyle='#fffdf5';o.fillText(z,W/2-w/2,y+f*1.05)}})},
+  top(){if(t<.5)flat(()=>{o.fillStyle=`rgba(0,0,0,${1-io(sg(t,.1,.5))})`;o.fillRect(0,0,W,H)});if(t>10.9)title(10.9,'บทที่ 2','ปริศนาของกุญแจ')},
   hold:[[12.4,null]]};
-const SCENES=[clear,run,corner,devour,rescue,talk,send,fight,clash,last];
+
+/* 11. behind the door, twelve rooms later. The blue pixel has been carried all the way; here there is light enough to be a whole person again */
+const BY=1262;
+const again={len:10.6,in(){EyE.lead(null);bits=[];rings=[];env.stage(M=LAST());const b=env.ball;b.dr=0;b.r=.01;b.x=DX;b.y=DY;b.vx=b.vy=0;b.tr=[];M.maze.exit.s=0;M.maze.hasLock=false;G.quiet=0;G.shot=-1;G.fl=0;G.sp=null;G.walk=1;G.bp=[BY,FL-30]},
+  f(){const b=env.ball,g=FL-BR_,J=[[1.5,2.25,DX,1085,60],[2.25,2.7,1085,1150,58],[2.7,3,1150,1178,20]];let x=DX,y=DY,e=0;
+    if(t>=1.5){x=1178;y=g}for(const[a,c,x0,x1,h]of J)if(t>=a&&t<c){const u=(t-a)/(c-a);x=mix(x0,x1,u);y=(a===1.5?mix(DY,g,u*u):g)-4*h*u*(1-u)*(a===1.5?.8:1);e=-.16*Math.abs(2*u-1);break}
+    J.forEach((q,i)=>{const u=t-q[1];if(u>=0)e+=[.32,.2,.1][i]*Math.exp(-u*11)*Math.cos(u*26)});const go=sg(t,6.3,9.6);if(t>5.6){/* off they go, he first */x=1178+Math.max(0,t-6.3)*118;e+=-.05*sg(t,6.3,6.6)+.12*Math.exp(-Math.max(0,t-5.75)*8)*(t>5.75?Math.cos((t-5.75)*20):0)}
+    b.x=x;b.y=y;b.vx=b.vy=0;b.r=.01;b.dr=.01;b.tr=[];b.spin=x/BR_;G.fl=e;G.walk=t<6.2?1200:x+150;
+    const head=[x,g-BR_*Math.exp(-e)-5];G.sp=t<1.5?null:t<3.3?[head[0]-10*sg(t,1.5,1.8)*(1-sg(t,2.9,3.2)),head[1]-6*(1-sg(t,2.9,3.2))]:t<4?(u=>[mix(head[0],BY,io(u)),mix(head[1],FL-26,io(u))-92*Math.sin(u*Math.PI)])(sg(t,3.3,4)):null;
+    const s=G.sp;if(s&&t>3.2)G.mood=['curious',s[0],s[1]];
+    at(.35,()=>{fly('slam',{v:.7});fly('boom',{v:.5,r:.8});quake(.9);ringAt(DX,DY,480,.4,1);if(k)k.pad([-19,-12,-7,0,5,9],now(),6,.12,1400)});at(1.5,()=>{fly('whoosh',{v:.6});env.wave(DX,DY,8,200);G.mood=['joy']});J.forEach((q,i)=>at(q[1],()=>fly('land',{v:[.6,.38,.2][i],r:[1,1.2,1.4][i]})));
+    at(3.1,()=>{if(k)k.bell(22,now(),.07,0)});at(3.3,()=>fly('whoosh',{v:.4,r:1.5}));at(4,()=>{fly('magic',{v:.8});fly('land',{v:.3,r:1.6});G.mood=['shock',BY,60]});for(let i=0;i<6;i++)at(4.05+i*.13,()=>{if(k)k.bell([10,15,19,22,27,31][i],now(),.07,.2);fly('land',{v:.12,r:1.7+i*.1})});
+    at(4.9,()=>{fly('parry',{v:.35,r:1.3});ringAt(BY,FL-26,170,.35);G.mood=['joy',BY,60]});at(5.7,()=>{G.mood=['joy',1500,40];fly('swing',{v:.4,r:1.4})});
+    if(t>6.3)for(let i=0;i<20;i++)if(!G['w'+i]&&G.walk>1140+i*82){G['w'+i]=1;if(k&&1140+i*82>1200)k.bell([10,12,15,17,19,22,24,27][i%8],now(),.06,.2)}
+    const n=k12(6.3);if(n>0&&n%3===0&&G.st!==n){G.st=n;fly('land',{v:.09,r:1.9+.2*(n%2)})}
+    const V=H>W;lens([[0,DX,FL-.3*(V?780:610)+8,V?360:420,V?760:600,3,1],[1.35,()=>Math.min(1130,Math.max(DX,b.x)),0,V?330:430,V?520:360,4],[3.25,1222,38,V?230:300,V?330:220,4],[5.2,1222,62,V?250:320,V?350:236,4],[5.6,()=>Math.min(1430,Math.max(1240,b.x+40)),V?-60:-20,V?360:470,V?640:360,2]]);if(t>4.88&&t<5)G.flash=.35*(1-sg(t,4.88,5))},
+  draw(){const b=env.ball,T=t;t=8.6;hall();t=T;const op=io(sg(t,.35,1.4));
+    glow(DX,DY,DR*2.6,'#ffe45c',.45*op);if(op>0){for(let i=6;i>=0;i--){const q=life*.6%1,r=(i+1-q)*18+6;o.fillStyle=(i+Math.floor(life*.6))%2?'#ffe45c':'#fff6cf';gon(DX,DY,Math.min(DR-26,r),8,life*(i%2?.5:-.5));o.fill()}}
+    Riddle.vaultArt(o,DX,DY,{tn:1,op,lit:[1,1,1,1,1],hot:1});
+    for(let i=0;i<34;i++){const x=DX-200+(h2(i,1,60)*1900+life*(5+6*h2(i,2,60)))%1900,y=-240+h2(i,3,60)*320+8*Math.sin(life*.8+i);o.fillStyle=`rgba(255,240,170,${.4*(.5+.5*Math.sin(life*1.4+i*2))})`;gon(x,y,2.2+2*h2(i,4,60),4+i%3,life*.5+i);o.fill()}
+    const sh_=(x,w,up)=>{o.fillStyle=`rgba(3,1,12,${.55*(1-up)})`;o.beginPath();o.ellipse(x,FL+4,w,4.5,0,0,TAU);o.fill()};
+    if(t>=4){/* put together from the ground up, one pixel at a time */const n=k12(4),m=k12(6.3),gone=cl(1-n/10);let x=BY,p;if(n<11)p=V({eye:n<7?'-':'o',sq:n===10?-1:0});else if(t<5.6)p=n<17?V('glad',{h:[[-12.5,-6.5,0],[12,n%4<2?11:6,0]],y:-.5}):V({y:-.6,by:-.2,eye:n%31<2?'-':'o'});else if(m<0){const q=k12(5.6);p=V({y:mix(-.6,1.05,io(cl((q-1)/5))),by:mix(-.2,.9,io(cl((q-2)/5)))})}else{x=BY+Math.max(0,m)/12*118;p=Rig.run(m*.75,{A:9})}
+      G.bp=[x,FL-30];glow(x,FL-24,90,'#395cff',.35*(1-gone)+.5*Math.exp(-Math.abs(t-4.9)*5));if(n>3)sh_(x,22,0);
+      if(gone>0)for(let i=0;i<26;i++){const a=h2(i,1,71)*TAU,u=cl((t-4-h2(i,2,71)*.45)/.4);if(u<=0||u>=1)continue;const r=(1-u*u)*(70+60*h2(i,3,71));o.fillStyle=i%5?C.blue:C.cyan;const z=5;o.fillRect(x+Math.cos(a)*r-z/2,FL-24+Math.sin(a)*r*.8-z/2,z,z)}
+      man(x,FL,p,{gone})}
+    if(t>=1.5){const e=Math.exp(G.fl),up=cl((FL-BR_-b.y)/160);glow(b.x,b.y,95,'#ffe45c',.16);sh_(b.x,BR_*(1.05-.4*up)*e,up);env.paint(b.x,b.y+BR_*(1-1/e)*(G.fl>0?1:0),BR_*out(sg(t,1.5,1.7)),G.fl,0)}
+    const s=G.sp;if(s){glow(s[0],s[1],52,'#395cff',.7);o.fillStyle=C.blue;const q=8;o.fillRect(s[0]-q/2,s[1]-q/2,q,q)}},
+  top(){if(t<.4)flat(()=>{o.fillStyle=`rgba(0,0,0,${1-io(sg(t,.05,.4))})`;o.fillRect(0,0,W,H)});if(t>8.3)title(8.3,'จบบทที่ 2','เปิดประตูครบทุกบาน')},
+  hold:[[5.5,()=>[{p:'wave',m:'joy',s:'ฉันบอกแล้วไง ว่าเดี๋ยวตามไป'},{p:'cheer',m:'joy',s:'นายเปิดมันได้จริง ๆ ด้วย!'},{p:'point',m:'hope',s:'ไปดูกันเถอะ ว่าข้างในมีอะไร'}]],[10.6,null]]};
+const SCENES=[clear,run,corner,devour,rescue,talk,send,fight,clash,last,again];
+/* a name in gold, and a line that types itself under it */
+function title(T,a,S0){flat(()=>{const e=back(sg(t,T,T+.4)),y=H*(H>W?.18:.13),s=say(a);let f=Math.min(W*.1,H*.1,68);o.textAlign='center';o.textBaseline='middle';o.font=`700 ${f}px ${F}`;f*=Math.min(1,W*.86/o.measureText(s).width);o.save();o.translate(W/2,y);o.scale(e,e);o.font=`700 ${f}px ${F}`;o.lineJoin='round';o.strokeStyle='#15152b';o.lineWidth=f*.26;o.strokeText(s,0,0);o.fillStyle=C.gold;o.fillText(s,0,0);o.restore();
+  const S=say(S0),u=back(sg(t,T+.5,T+.8));if(u>0){let q=Math.max(17,f*.46);o.font=`600 ${q}px ${F}`;q*=Math.min(1,W*.86/o.measureText(S).width);o.save();o.translate(W/2,y+f*1.12);o.scale(u,u);o.font=`600 ${q}px ${F}`;o.lineJoin='round';o.lineWidth=q*.3;o.strokeStyle='#15152b';o.strokeText(S,0,0);o.fillStyle='#fffdf5';o.fillText(S,0,0);o.restore()}})}
+
 
 /* ================= waiting. The words are Blue's own drop of paint, the same as in the mazes ================= */
 const speaker=()=>{const L0=Talk.line;if(L0&&L0.w==='eye')return[E.x,E.y];return si>6&&G.bp?G.bp:[BX-6,GY-16]};
-function hold(h){held=h;if(h[1])Talk.start(env.ball,M.maze,()=>{if(on)release()},h[1](),{at:speaker});else{go.textContent=say('จบบท');go.className='go in'}}
+function hold(h){held=h;if(h[1])Talk.start(env.ball,M.maze,()=>{if(on)release()},h[1](),{at:speaker});else{go.textContent=say(si===9?'เข้าไปข้างใน':'จบบท');go.className='go in'}}
 function release(){held=null;go.className='go';hi++}
-function tap(){if(!on||leaving||!held)return;if(held[1]){Talk.tap();return}if(t>=SCENES[si].len){fly('land',{v:.4,r:1.6});release()}}
+function tap(){if(!on||leaving||!held)return;if(held[1]){Talk.tap();return}if(t>=SCENES[si].len){fly('land',{v:.4,r:1.6});release();if(si>=till)finish(true)}}
 box.addEventListener('pointerdown',e=>{if(!e.target.closest('.skp'))tap()});skp.onclick=()=>finish();
 addEventListener('keydown',e=>{if(!on)return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();finish()}else if((e.code==='Space'||e.code==='Enter')&&!Talk.on&&e.target!==skp){e.preventDefault();tap()}},true);
 
-function next(){if(si+1>=SCENES.length){finish();return}si++;t=0;p=-1;hi=0;held=null;G.next=0;G.shot=-1;env.aim(null);G.mood=null;SCENES[si].in()}
-function start(e,cb){env=e;on=true;leaving=false;done=cb;si=-1;life=0;G={dt:.016,quiet:1};bits=[];rings=[];arms.length=0;want=1;box.hidden=false;box.className='';document.body.classList.add('film');skp.textContent=say('ข้าม');go.className='go';k=null;const a=e.audio();if(a){Foley.init(a,e.out(),e.vol);const f=()=>{if(!on||k)return;k=synth(a,e.out()||a.destination,a.currentTime,0);T0=a.currentTime;k.M.gain.value=e.vol()};a.state==='running'?f():a.resume().then(f).catch(()=>{})}next()}
-function finish(){if(leaving||!on)return;leaving=true;go.className='go';box.classList.add('bye');if(k)k.M.gain.setTargetAtTime(0,env.audio().currentTime,.08);const f=done;done=null;f&&f()}
+function next(){if(si>=till){finish();return}si++;t=0;p=-1;hi=0;held=null;G.next=0;G.shot=-1;env.aim(null);G.mood=null;SCENES[si].in()}
+/* a..b: which scenes. cb is told whether it was watched to the end */
+let till=9;
+function start(e,cb,a0=0,b0=9){env=e;on=true;leaving=false;done=cb;si=a0-1;till=b0;life=0;G={dt:.016,quiet:1};bits=[];rings=[];arms.length=0;want=1;box.hidden=false;box.className='';document.body.classList.add('film');skp.textContent=say('ข้าม');go.className='go';k=null;const a=e.audio();if(a){Foley.init(a,e.out(),e.vol);const f=()=>{if(!on||k)return;k=synth(a,e.out()||a.destination,a.currentTime,0);T0=a.currentTime;k.M.gain.value=e.vol()};a.state==='running'?f():a.resume().then(f).catch(()=>{})}next()}
+function finish(full){if(leaving||!on)return;leaving=true;go.className='go';box.classList.add('bye');if(k)k.M.gain.setTargetAtTime(0,env.audio().currentTime,.08);const f=done;done=null;f&&f(full===true)}
 function stop(){on=leaving=false;document.body.classList.remove('film');box.hidden=true;Foley.stop();Talk.hide();EyE.lead(null);Glitch.bed(0);if(k)k.M.gain.value=0;k=null;held=null;rew=false;sh.r=0;sh.arms=[];G={}}
 /* the story, before the game moves */
 function step(real){if(!on)return;[W,H]=env.size;const dt=G.dt=Math.min(real,.05);life+=dt;if(G.mo&&life>G.mo){G.mo=0;Mosh.stop()}acc+=dt*12;while(acc>=1){acc--;tick++}Rig.tick=tick;G.neg=0;G.flash=0;G.rew=0;if(leaving)return;const S=SCENES[si];p=t;if(!held){const h=(S.hold||[])[hi];t+=dt;if(h&&t>=h[0]){t=h[0];hold(h)}}

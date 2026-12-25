@@ -52,12 +52,13 @@
 #book.wd.up .pgs:before{content:"";position:absolute;left:-2px;top:1px;width:4px;height:598px;background:#c9c7c1}
 #book .lv{flex:none}
 #book .tl{display:grid;gap:5px;position:relative}#book .tl>div{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.3;font-weight:500;animation:bkp2 .45s cubic-bezier(.2,1.5,.4,1) calc(var(--i)*.07s + .1s) backwards}#book .tl b{flex:none;width:46px;height:27px;display:grid;place-items:center;border-radius:14px;font-size:18px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,#ff2850 calc(12% + var(--i)*22%),#34343f)}
-#book .sec2{position:absolute;right:-7px;top:52px;z-index:2;background:#ffd23f;color:#15152b;font-weight:700;font-size:15px;padding:3px 14px 4px;border-radius:15px;transform:rotate(5deg);animation:bkp .5s cubic-bezier(.2,1.9,.4,1) .25s backwards}
+
 #book .leaf{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 #book .pag.mz0 *{animation:none!important;transition:none!important}#book .pag.mz *{transform:none!important}#book .pag.na :not(.fr2 *){animation:none!important}#book .pag.na .kw{background-size:100% 74%}
 
 #book .pag.s7 .kw{--h:rgba(255,210,63,.75)}#book .pag.s7.en .kw{--h:rgba(255,228,92,.3)}
 /* doors that can be played, and the pages of the endless mode */
-#book .dr{cursor:pointer;margin-bottom:8px}#book .pwr{display:flex;align-items:center;gap:7px;min-height:36px;margin-bottom:8px}#book .pwr small{font-size:14px;font-weight:500;line-height:1.25;opacity:.8}#book .pwr button{height:36px;padding:0 15px;border-radius:18px;background:rgba(21,21,43,.1);font-size:15px;font-weight:600;transition:background-color .2s}#book .pwr button[aria-pressed=true]{background:#2b1a63;color:#ffe45c!important}
 #book .th12{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:3px}#book .th12>div{height:84px;border-radius:19px;padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 0 0 2.5px #15152b}#book .th12 b{font-size:15px;line-height:1.2;font-weight:600}#book .th12 i{font-style:normal;font:700 21px/1 Fredoka,Mitr,sans-serif;color:var(--a)}
 #book .wg{display:grid;gap:9px;margin-top:2px}#book .wg>div{display:flex;gap:13px;align-items:center;font-size:15px;line-height:1.32}#book .wg .po{width:50px;height:50px}#book .wg b{display:block;font-size:18px;line-height:1.25}
+
+#book .ch6.e8{gap:11px 13px}#book .ch6.e8 button{height:108px}#book .ch6.rm{grid-template-columns:1fr 1fr 1fr;gap:9px}#book .ch6.rm button{height:100px}#book .ch6.rm b{left:6px;right:6px;bottom:6px;font-size:13px;line-height:1.2;padding:3px 7px 4px;border-radius:11px;text-align:center}

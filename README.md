@@ -8,10 +8,11 @@ A floating ball, a zigzag maze, and a slingshot that slows time. Plain HTML, CSS
 
 Hold anywhere to aim (time slows down), pull back, let go. Short pulls go gently, long pulls go hard, and a tap brakes. Reach the door.
 
-- 36 levels in six chapters, plus an endless dive
+- 48 levels in eight chapters, plus an endless dive
+- Part two, "Riddle of the Keys": five kinds of puzzle door, stone dice, mirrors and light, floating moulds. No traps, no dying
 - Coins, skins and trails
 - **Blue**, a small pixel friend who helps when a trap keeps beating you
-- **EyE**, who owns the last level of every chapter and sometimes turns up elsewhere. Do not leave the results screen open too long.
+- **EyE**, who owns the last level of each of the first six chapters and sometimes turns up elsewhere. Do not leave the results screen open too long.
 - **BLINK, STATIC and SPIT**, its minions. After Blue gives you his power, hit them hard to delete them; three in a row clears the screen.
 
 The EyE scenes flash and tear the picture. Turn that off in Settings → Picture, or use your system's reduced motion setting.
@@ -42,7 +43,8 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `pix.js` | The picture behind a menu going dark and falling apart into big pixels, and coming back together |
 | `scar.js` | Damaged places: EyE's own slime and broken traps where its processes live, sparks and glitches where shots hit |
 | `win.js` | Error windows drawn pixel by pixel, and the copies a hung window leaves behind |
-| `tale.js` | The film at the end of chapter 1, its shader, and the way it waits for a tap |
+| `tale.js` | The two ending films, the shader, and the way they wait for a tap |
+| `puzzle.js` | Part two: the doors and puzzle pieces, the twelve rooms, the hints |
 | `rig.js` | Blue as a reusable pixel-perfect puppet: poses, clips, looks. How to use it is written at the top of the file |
 | `foley.js` | One-shot noises for the film; built from scratch here when `fight-sound.js` is not there |
 | `vram.js` | The results screen after EyE: garbage in the picture memory, a lost palette, smeared and duplicated interface |
