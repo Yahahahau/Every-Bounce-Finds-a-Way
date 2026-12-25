@@ -16,7 +16,7 @@ let AC,buf={},lastPing=0;
 function wake(){
   if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
     for(const k in window.SND||{}){const b=atob(SND[k]),u=Uint8Array.from(b,x=>x.charCodeAt(0));AC.decodeAudioData(u.buffer,d=>buf[k]=d,()=>{})}
-    Glitch.init(AC);Bounce.init(AC)}
+    Glitch.init(AC);Bounce.init(AC);if(window.START95){fetch(START95).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b,d=>buf.start95=d,()=>{})).catch(()=>{});setTimeout(()=>Music.ready('win95'),9000)}}
   if(AC.state!=='running')AC.resume().catch(()=>{});Intro.on?Music.prime(AC):Music.start(AC);
 }
 function play(k,vol=1,rate=1){
@@ -514,11 +514,16 @@ function fly(l,setup,land,then){
 function mini(m,c,w,h,bare){const e=document.createElement('canvas');e.width=Math.round(w);e.height=Math.round(h);const g=e.getContext('2d'),q=c.map(v=>typeof v==='string'?hex(v):v),B=m.box,s=Math.min((w-14)/(B[2]-B[0]),(h-14)/(B[3]-B[1]));if(!bare){g.fillStyle=css(q[0]);g.fillRect(0,0,w,h)}g.translate(w/2,h/2);g.scale(s,s);g.translate(-(B[0]+B[2])/2,-(B[1]+B[3])/2);const P=wallPath(m);if(!bare){g.fillStyle=blendc(q[0],q[1],.16);g.fill(P)}g.strokeStyle=css(q[1]);g.lineWidth=(bare?2:1.3)/s;g.stroke(P);
   if(!bare){const z=(X,Y,r,k)=>{g.beginPath();g.arc(X,Y,r/s,0,TAU);g.fillStyle=css(k);g.fill()};z(m.exit.x,m.exit.y,4.5,q[1]);z(m.exit.x,m.exit.y,2.4,q[0]);z(0,0,4,q[2])}return e}
 /* the other way to travel: desk.js. It brings its own sheets and its own clock; this lends it the ball, the mazes and the noises */
+/* the start-up sound of the old desktop, and the song that only plays there. cut: how much of it a restart gets */
+let up95=null;const hush95=(s=.35)=>{if(!up95)return;const g=up95.g.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+s);up95.s.stop(t+s+.05);up95=null};
+function boot95(cut){if(!AC||!buf.start95)return false;hush95(.05);const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=buf.start95;g.gain.value=.62*sv.set.vol;s.connect(g).connect(Music.sfx||AC.destination);s.start();const me=up95={s,g};s.onended=()=>{if(up95===me)up95=null};
+  if(cut){g.gain.setValueAtTime(.62*sv.set.vol,t+cut-.9);g.gain.linearRampToValueAtTime(0,t+cut+.4);Music.rest(cut-.5)}else Music.enter('win95',5.3);return true}
+let was95=false;const place95=()=>{const v=Desk.on&&!Desk.open;if(v===was95)return;was95=v;if(v){if(!up95)Music.enter('win95')}else{hush95();Music.leave();$('np').classList.remove('in')}};
 function desktop(l,setup,land){
   const snap=document.createElement('canvas');snap.width=Math.round(W);snap.height=Math.round(H);snap.getContext('2d').drawImage(cv,0,0,snap.width,snap.height);const c0=col.map(c=>[...c]),old=L,D2=n=>String(n).padStart(2,'0'),n0=deep?deep.n:lv+1,c1=[l.c[0],l.c[1],l.c[2],l.c[3]||'#ff5468'].map(hex);
   const name=n=>(deep?'DEPTH_':'LEVEL_')+D2(n)+'.EXE';
   Desk.begin({W:()=>W,H:()=>H,dpr:()=>Math.min(View.dpr,4),foot:sabOf,head:sabOf('--sat'),calm,say,seen:sv.desk||0,snap,old,maze:mazeOf(l),next:{c:l.c.map(v=>v),eye:!!l.eye},c0,rgb0:c0,rgb1:c1,was:name(n0),will:name(n0+1),mini,
-    ac:()=>AC,out:()=>Music.sfx||AC.destination,vol:()=>!AC||sv.set.mute?0:sv.set.vol,play:(k,v,r)=>{if(AC)play(k,v,r)},squish:(h,r,p,v,o)=>squish(h,r,p,v,o),chime,wake,earn(n){sv.coins=(sv.coins||0)+n;clearTimeout(saveT);saveT=setTimeout(save,500)},
+    ac:()=>AC,boot:boot95,out:()=>Music.sfx||AC.destination,vol:()=>!AC||sv.set.mute?0:sv.set.vol,play:(k,v,r)=>{if(AC)play(k,v,r)},squish:(h,r,p,v,o)=>squish(h,r,p,v,o),chime,wake,earn(n){sv.coins=(sv.coins||0)+n;clearTimeout(saveT);saveT=setTimeout(save,500)},
     bars:()=>Music.bars,slow:()=>sv.set.slow?.1:.4,pull:pullLen,ink:a=>css(c1[1],a),
     feel(real,X,Y,r,s){feel(FC,X,Y,r,real,{...s,awake:true,joy:0,mood:s.mood?{...MOOD[s.mood]}:null});stillPtr(real)},
     ball(g,X,Y,r,ea,eb,ln){const m=x;x=g;try{if(ln){x.beginPath();x.arc(X,Y,r*1.13,0,TAU);x.fillStyle=css(c1[0],.35);x.fill()}soulBall(X,Y,r,ea,eb,0,performance.now()/1000,c1[2],c1[1])}finally{x=m}},
@@ -912,7 +917,7 @@ function clock(now){
 let rest=0,restT=0;
 /* loop */function loop(now){
   requestAnimationFrame(loop);const real=clock(now);
-  Music.muffle(paused&&$('set').hidden&&!Cine.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Book.on||Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark||Desk.quiet);Music.frame(real);if(Book.on){Book.frame(real);if(!calm)Coin.frame(real);return}if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
+  place95();Music.muffle(paused&&$('set').hidden&&!Cine.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Book.on||Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark||Desk.quiet);Music.frame(real);if(Book.on){Book.frame(real);if(!calm)Coin.frame(real);return}if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
   if(Music.hit)beatS.v+=5.5+9*Music.hit;for(let q=real;q>0;q-=1/240){const h=Math.min(q,1/240);beatS.v+=(620*(Music.env*.22-beatS.x)-25*beatS.v)*h;beatS.x+=beatS.v*h}
   if(st==='demo'&&!calm)$('title').style.transform=`scale(${(1+beatS.x*.055*sv.set.punch).toFixed(4)})`;
   if(Intro.on){Intro.frame(real);if(!Intro.open)return}
@@ -936,7 +941,7 @@ const shopIn=$('shg').parentElement;Stretch.area(shopIn,{items:()=>[...$('shg').
 const demoEdge=()=>{setA.settle();setA.kick(-1900,-1)}; // choosing a style shows it right away
 for(const f of['600 40px Fredoka','700 40px Fredoka'])document.fonts?.load(f,'A1');for(const f of['400 40px Mitr','600 40px Mitr'])document.fonts?.load(f,'ก');
 /* now playing: a small card slides in when the song changes */
-let npT;Music.setup(sv.set,t=>{const e=$('np');e.innerHTML=`<span class="cov"><img src="${t.art}" alt=""></span><i></i><i></i><i></i>`;const b=document.createElement('b'),s=document.createElement('span');b.textContent=t.name;s.textContent=t.by;e.append(b,s);e.classList.add('in');clearTimeout(npT);npT=setTimeout(()=>e.classList.remove('in'),3600)});
+let npT;Music.setup(sv.set,t=>{const e=$('np');e.classList.toggle('w95',!t.art);e.innerHTML=t.art?`<span class="cov"><img src="${t.art}" alt=""></span><i></i><i></i><i></i>`:'';const b=document.createElement('b'),s=document.createElement('span');b.textContent=t.name;s.textContent=t.by;if(t.art)e.append(b,s);else if(Desk.on){const q=Desk.tag(t.name+' - '+t.by);q.setAttribute('role','img');q.setAttribute('aria-label',t.name+' - '+t.by);e.append(q)}else return;e.classList.add('in');clearTimeout(npT);npT=setTimeout(()=>e.classList.remove('in'),3600)});
 for(const t of['pointerup','touchend','click','keydown'])document.addEventListener(t,()=>{if(!Music.playing)wake()},{passive:true});
 /* pointing at a level plays it live in the hero, in its own colours */
 let peekT,peeking=false;const hero=$('hero');
