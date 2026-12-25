@@ -5,7 +5,7 @@ const Rot=(()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,LIFE=30,Z=6,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),h2=(x,y,z)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
 const o=document.createElement('canvas');o.id='rot';o.hidden=true;o.setAttribute('aria-hidden','true');const g=o.getContext('2d'),B=document.createElement('div');B.id='boot';B.hidden=true;const pre=document.createElement('pre');B.append(pre);document.body.append(o,B);
 let mt=1.5,env=null,left=LIFE,on=false,wasEye=false,stage='',st=0,tick=0,acc=0,ghost=0,uiT=0,sfx=0,said=99,fresh=0,born=0,keep=null,img=null,u32=null,lines=[],fast=0;
-const $=id=>document.getElementById(id),pw=()=>cl((17-left)/17,0,1),cover=()=>left>4?cl((9-left)/5,0,1)*.1:.1+.95*(1-left/4)**1.15;
+const $=(M=>id=>{const e=M[id];return e&&e.isConnected?e:M[id]=document.getElementById(id)})({}),pw=()=>cl((17-left)/17,0,1),cover=()=>left>4?cl((9-left)/5,0,1)*.1:.1+.95*(1-left/4)**1.15;
 
 /* ---- the card itself comes apart ---- */
 const JUNK='#$%&0123456789ABCDEF/\\|<>_=+';

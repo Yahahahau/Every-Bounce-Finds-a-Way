@@ -21,8 +21,8 @@ const POS={skip:[.03,1],under:[.06,1],loop:[.1,1.2],plc:[.12,1],grain:[.22,.7],r
 const VAL={crush:[.04,1],chop:[.18,.6],stall:[.3,.6],stuck:[.3,.7],ring:[.36,.8],comb:[.36,.7],wrap:[.5,.9],xor:[.55,.8],bytes:[.72,.8]};
 const pick=(T,d)=>{let s=0;for(const k in T)if(d>=T[k][0])s+=T[k][1];if(!s)return null;s*=Math.random();for(const k in T)if(d>=T[k][0]&&(s-=T[k][1])<=0)return k;return null};
 class Shatter extends AudioWorkletProcessor{
-constructor(){super();this.r=[0,1,2,3].map(()=>new Float32Array(RB));this.w=0;this.d=0;this.D=0;this.pos=null;this.val=[];this.next=.3;this.auto=true;this.ei=0;this.eo=0;this.g=1;this.hc=0;this.hold=[0,0,0,0];this.mix=0;this.n=0;
-  this.port.onmessage=e=>{const m=e.data;if(m.d!==undefined)this.D=cl(m.d,0,1);if(m.hit)this.hit(m.hit,m);if(m.reset){this.D=this.d=0;this.pos=null;this.val=[];this.next=.4}if(m.ask)this.port.postMessage({n:this.n,d:this.d,pos:this.pos&&this.pos.k,val:this.val.map(v=>v.k)})}}
+constructor(){super();this.r=[0,1,2,3].map(()=>new Float32Array(RB));this.w=0;this.d=0;this.D=0;this.pos=null;this.val=[];this.next=.3;this.auto=true;this.ei=0;this.eo=0;this.g=1;this.hc=0;this.hold=[0,0,0,0];this.mix=0;this.n=0;this.rt=1;this.lag=0;this.back=0;
+  this.port.onmessage=e=>{const m=e.data;if(m.d!==undefined)this.D=cl(m.d,0,1);if(m.rt!==undefined){this.rt=cl(m.rt,.2,1);if(m.rt>=1&&this.lag>0)this.back=1}if(m.hit)this.hit(m.hit,m);if(m.reset){if(this.lag>0)this.back=1;this.rt=1;this.D=this.d=0;this.pos=null;this.val=[];this.next=.4}if(m.ask)this.port.postMessage({n:this.n,d:this.d,pos:this.pos&&this.pos.k,val:this.val.map(v=>v.k)})}}
 hit(k,o={}){const s=sampleRate,q=o.q??this.d,len=(o.len||rnd(.1,.35))*s|0;this.n++;
   if(POS[k]){if(this.pos&&this.pos.all&&!o.all)return;const L=((o.l||{loop:rnd(.02,.13),shrink:rnd(.09,.19),skip:rnd(.05,.16),under:[256,512,1024,2048][Math.random()*4|0]/s,plc:.01,shuf:rnd(.018,.075),rev:rnd(.05,.2),rate:rnd(.05,.12),grain:rnd(.07,.16)}[k])*s)|0;
     const e={k,len,i:0,L:Math.max(48,L),o:this.w,all:!!o.all,q,bad:0,src:0,rep:0,b:16,rt:[.5,.75,1.5,2][Math.random()*4|0],p:0,G:[]};
@@ -50,7 +50,9 @@ process(I,O){
   /* always there, and always getting worse: fewer bits, fewer samples */
   const bits=16-10*Math.pow(d,1.3),Q=Math.pow(2,bits-1),every=1+Math.floor(6*d*d),wet=cl(d*1.5,0,.85),am=Math.max(.02,this.ei*1.1);
   for(let n=0;n<N;n++){
-    const w=this.w,a0=A&&A[0]?A[0][n]:0,a1=A&&A[1]?A[1][n]:a0,b0=B&&B[0]?B[0][n]:0,b1=B&&B[1]?B[1][n]:b0;r[0][w&MK]=a0;r[1][w&MK]=a1;r[2][w&MK]=b0;r[3][w&MK]=b1;y[0]=a0;y[1]=a1;y[2]=b0;y[3]=b1;
+    const w=this.w,a0=(A&&A[0]?A[0][n]:0)||0,a1=(A&&A[1]?A[1][n]:a0)||0,b0=(B&&B[0]?B[0][n]:0)||0,b1=(B&&B[1]?B[1][n]:b0)||0;r[0][w&MK]=a0;r[1][w&MK]=a1;r[2][w&MK]=b0;r[3][w&MK]=b1;y[0]=a0;y[1]=a1;y[2]=b0;y[3]=b1;
+    /* a motor that runs too slowly: the reading point falls behind the writing point, and is brought back in a fifth of a second. The song file itself always plays at its own speed */
+    if(this.lag>0||this.rt<1){if(this.lag<RB-9000)this.lag+=1-this.rt;const p=w-this.lag,k=Math.floor(p),f=p-k,g=this.back||1;for(let c=0;c<2;c++){const z=r[c][k&MK]*(1-f)+r[c][(k+1)&MK]*f;y[c]=this.back?y[c]*(1-g)+z*g:z}if(this.back&&(this.back-=1/(s*.2))<=0){this.back=0;this.lag=0}}
     const e=this.pos;if(e){const top=e.all?4:2;
       if(e.k==='grain'){/* three soft windows over one frozen moment, a little further on each time */const L=e.L;for(let c=0;c<top;c++)y[c]=0;for(let j=0;j<3;j++){const u=(e.i+j*L/3)%L|0;if(u===0||e.G[j]===undefined)e.G[j]=e.o-L-(Math.random()*L*.6|0);const g=(.5-.5*Math.cos(TAU*u/L))*.8,p=e.G[j]+u;for(let c=0;c<top;c++)y[c]+=r[c][p&MK]*g}}
       else{const p=this.where(e);if(p>=0){const k=p|0,f=p-k;let g=1;if(e.k==='plc'){g=Math.max(.38,1-.2*(e.bad-1));const X=Math.min(1,e.c/(e.P*.25));for(let c=0;c<top;c++)y[c]=r[c][k&MK]*g*X+(X<1?r[c][(w-1)&MK]*(1-X):0)}
@@ -71,6 +73,7 @@ process(I,O){
     let L=y[0]+y[2],R=y[1]+y[3];
     const live=Math.abs(a0+b0)+Math.abs(a1+b1),now=Math.abs(L)+Math.abs(R),hot=this.pos||this.val.length||wet>.01;if(!(this.pos&&this.pos.all))this.ei+=(live-this.ei)*(live>this.ei?.0004:.00006);this.eo+=(now-this.eo)*.0015;
     const t=hot&&this.eo>1e-4?Math.min(1,(this.ei*1.12+.004)/this.eo):1;this.g+=(t-this.g)*(t<this.g?.004:.0008);if(hot||this.g<.999){L*=this.g;R*=this.g;L=Math.abs(L)>.7?Math.sign(L)*(.7+.28*Math.tanh((Math.abs(L)-.7)/.28)):L;R=Math.abs(R)>.7?Math.sign(R)*(.7+.28*Math.tanh((Math.abs(R)-.7)/.28)):R}
+    /* one bad number would silence everything after it for good, so none gets out */if(!(Math.abs(L)<4)||!(Math.abs(R)<4)){L=a0+b0;R=a1+b1;this.ei=this.eo=0;this.g=1;this.pos=null;this.val=[];H.fill(0);this.lag=0}
     out[0][n]=L;if(ch>1)out[1][n]=R;this.w=w+1}
   return true}}
 registerProcessor('shatter',Shatter);

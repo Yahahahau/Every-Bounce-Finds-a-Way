@@ -10,6 +10,7 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),k=(dt,tau)=>1-Math.exp(-dt/tau);
 const offAt=(q,t)=>{let o=q.off;for(const c of q.cue||[])if(t>=c[0])o=c[1];return o};
 const blobs={},EMPTY='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 let S=null,ac=null,el=null,an=null,db=null,bus={},cur=-1,on=false,duckV=0,muffled=false,fade=1,hushed=false,hushK=1,next=-1,wantPlay=false,first=0,shown=()=>{};
+const W={t:0,at:-1,still:0,quiet:0,load:0,n:0};
 const N=28,bars=new Float32Array(N),slow=new Float32Array(N),hi=new Float32Array(N).fill(-60);
 let beatN=-1,loud=0;
 const R={lo:-120,hi:-120,slow:-120,warm:0,init:true,env:0,trans:0};
@@ -43,17 +44,17 @@ const bug=(()=>{let ac,dry,din,dl,fb,wet,cr,rough,wowD,wowG,mash,ring,warpG,carr
     for(const[g,v]of[[mash,1],[ring,q<.7?.85:0],[warpG,q>.35?.0042:0],[dry,.6]]){const p=g.gain;p.cancelScheduledValues(t);p.setTargetAtTime(v,t,.003);p.setTargetAtTime(g===dry?1:0,e,.012)}},
   stutter(len,n){if(!ac||ac.currentTime<until)return;if(Shatter.ready){until=ac.currentTime+len*n+.05;Shatter.hit(Math.random()<.7?'loop':'skip',{len:len*(n+1),l:len});return}on=true;const t=ac.currentTime+.01,e=t+len*(n+1);until=e+.05;dl.delayTime.setValueAtTime(len,t);for(const[g,a,b]of[[din,0,1],[fb,1,0],[dry,.35,1],[wet,1.15,0]]){g.gain.setTargetAtTime(a,t+len*.98,.002);g.gain.setTargetAtTime(b,e,.002)}},
   drop(len){if(!ac||ac.currentTime<until)return;if(Shatter.ready){Shatter.hit('plc',{len:len+.08,q:1});return}on=true;const t=ac.currentTime+.01;until=t+len+.03;dry.gain.setTargetAtTime(0,t,.002);dry.gain.setTargetAtTime(1,t+len,.002)},
-  bend(r,len){if(!el)return;on=true;el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=false;el.playbackRate=r;clearTimeout(bug.tm);bug.tm=setTimeout(()=>{el.playbackRate=1},len*1000)},
+  bend(r,len){if(Shatter.ready){if(r<1){Shatter.motor(r);clearTimeout(bug.tm);bug.tm=setTimeout(()=>Shatter.motor(1),len*1000)}else Shatter.hit('rate',{len,q:.6});return}if(!el)return;on=true;el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=false;el.playbackRate=r;clearTimeout(bug.tm);bug.tm=setTimeout(()=>{el.playbackRate=1},len*1000)},
   grit(v){if(ac&&Math.abs(v-(bug.g||0))>.02){on=true;bug.g=v;rough.gain.setTargetAtTime(v,ac.currentTime,.08)}},
   wow(d){if(!ac||Math.abs(d-(bug.w||0))<.0008)return;on=true;bug.w=d;const t=ac.currentTime;wowD.delayTime.setTargetAtTime(d*1.5,t,.25);wowG.gain.setTargetAtTime(d,t,.25)}, // d in seconds: .02 is about a semitone and a half
   /* the motor, held at one speed (1 = right) */
-  rate(r){if(!el||Math.abs(r-(bug.rt||1))<.006)return;on=true;bug.rt=r;clearTimeout(bug.tm);clearInterval(sagT);el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=false;el.playbackRate=r},
+  rate(r){if(Shatter.motor(r))return;if(!el||Math.abs(r-(bug.rt||1))<.006)return;on=true;bug.rt=r;clearTimeout(bug.tm);clearInterval(sagT);el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=false;el.playbackRate=r},
   /* the motor gives up and slowly finds its speed again */
-  sag(low,len){if(!el)return;on=true;clearInterval(sagT);clearTimeout(bug.tm);el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=false;const t0=performance.now();sagT=setInterval(()=>{const u=(performance.now()-t0)/len/1000;if(u>=1){clearInterval(sagT);el.playbackRate=1;return}el.playbackRate=1-(1-low)*Math.sin(Math.PI*Math.min(1,u))**.7},60)},
+  sag(low,len){if(!el)return;on=true;clearInterval(sagT);clearTimeout(bug.tm);if(Shatter.ready){const t0=performance.now();sagT=setInterval(()=>{const u=(performance.now()-t0)/len/1000;if(u>=1){clearInterval(sagT);Shatter.motor(1);return}Shatter.motor(1-(1-low)*Math.sin(Math.PI*Math.min(1,u))**.7)},60);return}el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=false;const t0=performance.now();sagT=setInterval(()=>{const u=(performance.now()-t0)/len/1000;if(u>=1){clearInterval(sagT);el.playbackRate=1;return}el.playbackRate=1-(1-low)*Math.sin(Math.PI*Math.min(1,u))**.7},60)},
   /* the chip hangs: the last few hundredths of a second, over and over, for as long as the picture stands still. cuts = [length, from second] */
   jam(dur,cuts=[[.09,0]]){if(!ac)return;on=true;const t=ac.currentTime+.004,e=t+dur;until=e+.05;for(const g of[din,fb,dry,wet])g.gain.cancelScheduledValues(t);dl.delayTime.cancelScheduledValues(t);for(const[l,s]of cuts)dl.delayTime.setValueAtTime(l,t+s);for(const[g,a,b]of[[din,0,1],[fb,1,0],[dry,.3,1],[wet,1.25,0]]){g.gain.setTargetAtTime(a,t,.0015);g.gain.setTargetAtTime(b,e,.002)}},
   reset(){clearInterval(sagT);bug.rt=1;Shatter.reset();if(!ac||!on)return;on=false;until=0;bug.g=0;clearTimeout(bug.tm);el.playbackRate=1;const t=ac.currentTime;set(dry.gain,1,t);set(din.gain,1,t);set(fb.gain,0,t);set(wet.gain,0,t);set(rough.gain,0,t);bug.w=0;set(wowG.gain,0,t);set(mash.gain,0,t);set(ring.gain,0,t);set(warpG.gain,0,t);set(wowD.delayTime,0,t)}}})();
-const api={bug,TR,N,bars,slow,env:0,hit:0,get now(){return cur>=0?TR[cur]:null},get playing(){return!!el&&!el.paused&&cur>=0},get sfx(){return bus.sfx},get mix(){return bus.out},
+const api={dbg(){return{el,t:el&&el.currentTime,dur:el&&el.duration,rate:el&&el.playbackRate,paused:el&&el.paused,ended:el&&el.ended,mus:bus.mus&&bus.mus.gain.value,duck:bus.duck.gain.value,low:bus.low.frequency.value,hushK,fade,cur,next}},bug,TR,N,bars,slow,env:0,hit:0,get now(){return cur>=0?TR[cur]:null},get healed(){return W.n},get playing(){return!!el&&!el.paused&&cur>=0},get sfx(){return bus.sfx},get mix(){return bus.out},
   setup(settings,onShow){S=settings;shown=onShow;if(S.track!=='all'&&!TR.some(t=>t.id===S.track))S.track='all';first=Math.floor(Math.random()*TR.length);load(S.track==='all'?first:Math.max(0,TR.findIndex(t=>t.id===S.track)))},
   /* call inside a tap: browsers only allow sound after one */
   start(ctx){if(!ac){ac=ctx;graph()}wantPlay=!document.hidden;if(cur<0&&next<0){el.play().catch(()=>{});go(S.track==='all'?first:Math.max(0,TR.findIndex(t=>t.id===S.track)))}else if(el.paused&&cur>=0&&wantPlay&&S.mus>0)el.play().catch(()=>{})},
@@ -64,7 +65,15 @@ const api={bug,TR,N,bars,slow,env:0,hit:0,get now(){return cur>=0?TR[cur]:null},
   muffle(v){muffled=v},
   hush(v){hushed=v}, // step aside completely while a film plays its own score
   visible(v){wantPlay=v;if(!el||cur<0)return;v?el.play().catch(()=>{}):el.pause()},
-  frame(dt){
+  /* somebody has to notice when the song is gone. Twice a second: is it meant to play, is it playing, does it move on, does anything come out? If not, the player is started again where it was */
+  watch(dt){if(!el||cur<0||!S)return;W.t+=dt;if(W.t<.5)return;const d=W.t;W.t=0;if(!wantPlay||document.hidden||S.mute||!(S.mus>0)){W.still=W.quiet=0;return}
+    if(ac.state!=='running'){ac.resume().catch(()=>{});return}
+    if(next>=0){W.load+=d;if(W.load>9){W.load=0;const i=next;delete blobs[i];next=-1;go(i)}return}W.load=0;if(fade<1)fade=1;
+    if(el.ended){W.still=0;S.track==='all'?go((cur+1)%TR.length):go(cur);return}
+    if(el.paused){el.play().catch(()=>{});W.still+=d}else if(Math.abs(el.currentTime-W.at)<.02)W.still+=d;else W.still=0;W.at=el.currentTime;
+    let hi=-200;if(!el.paused){an.getFloatFrequencyData(db);for(let i=1;i<db.length;i+=3)if(db[i]>hi)hi=db[i]}W.quiet=el.paused||hi>-95||el.duration-el.currentTime<4?0:W.quiet+d;
+    if(W.still>=1.5||W.quiet>=3){W.still=W.quiet=0;W.n++;const t=el.currentTime,u=W.n%2?el.src:TR[cur].src;bug.reset();el.pause();el.playbackRate=1;el.src=u;el.addEventListener('loadedmetadata',()=>{try{if(t>1&&t<el.duration-5)el.currentTime=t}catch{}},{once:true});el.load();el.play().catch(()=>{})}},
+  frame(dt){api.watch(dt);
     if(ac&&S){const t=ac.currentTime,f=FOCUS[S.focus],set=(p,v,c)=>p.setTargetAtTime(v,t,c);duckV*=Math.exp(-dt/.3);hushK+=((hushed?0:1)-hushK)*(1-Math.exp(-dt/(hushed?.12:.5)));
       set(bus.duck.gain,1-Math.min(.75,duckV),duckV>.05?.012:.09);set(bus.mus.gain,S.mute?0:S.mus*S.mus*1.15*f.m*fade*hushK,.07);set(bus.sfx.gain,S.mute?0:f.s,.05);set(bus.eq.gain,f.eq,.1);set(bus.low.frequency,muffled?620:20000,muffled?.09:.16)}
     const live=api.playing&&S.mus>0&&!S.mute;let hit=0,drive=0;

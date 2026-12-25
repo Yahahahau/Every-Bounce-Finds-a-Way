@@ -1,5 +1,5 @@
 {
-const $=id=>document.getElementById(id), TAU=Math.PI*2,R=300, rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const $=(M=>id=>{const e=M[id];return e&&e.isConnected?e:M[id]=document.getElementById(id)})({}), TAU=Math.PI*2,R=300, rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saved progress ---------- */
@@ -245,6 +245,8 @@ const gonP=(X,Y,r,n,a)=>{x.beginPath();for(let i=0;i<n;i++)x.lineTo(X+Math.cos(a
 const softPoly=(X,Y,r,n,a)=>{const m=Math.floor(n),f=n-m;x.beginPath();for(let i=0;i<=m;i++){if(i===m&&f<.01)break;const q=a+i*TAU/n;x.lineTo(X+Math.cos(q)*r,Y+Math.sin(q)*r)}x.closePath()};
 /* the beat: a zoom kick, a small tilt that changes side, and rings that run outward through the floor */
 let tilt=0,tiltV=0,beats=0,rings=[];
+/* the song on the rim of the card that lies over the picture */
+function cardRim(real){const e=$('res');if(sv.set.viz==='off'||calm||!sv.set.punch||e.hidden||sv.set.mus<=0)return;const q=e.getBoundingClientRect(),o=q.bottom>=H-2,r=Math.min(38,q.height/3),R=Rim.card('res',q.left,q.top,q.width,q.height,r,o);if(!paused)Rim.step(R,Math.min(real,.05),[q.width/2,-60],sv.set.punch*.8,Music,null,o);x.save();x.setTransform(D,0,0,D,0,0);Rim.paint(x,R,sv.set.viz,[css(col[1],.14),css(col[2],.5),css(col[2],.95)],null,-24);x.restore()}
 function pulseStep(real,pn){if(Music.hit&&pn){beats++;tiltV+=(beats%2?1:-1)*.34*Music.hit*pn;rings.push({t:0,p:Music.hit,x:ball.x,y:ball.y})}for(let q=real;q>0;q-=1/240){const h=Math.min(q,1/240);tiltV+=(-420*tilt-21*tiltV)*h;tilt+=tiltV*h}for(const r of rings)r.t+=real;rings=rings.filter(r=>r.t<.9)}
 /* what Blue may ask of the game: a sound, a puff, a few coins */
 const blueBox={snd(k){if(!AC)return;if(k==='dig'){play('tick',.4,.55);play('tick',.25,.8)}else if(k==='hey'){play('ping',.3,2.2);setTimeout(()=>play('ping',.26,2.9),85)}else if(k==='oh')play('ping',.4,2.7);else if(k==='bonk'){squish(760,15,0,1,{mat:'door'});play('ping',.3,1.8)}else if(k==='throw')play('dash',.35,1.5)},
@@ -255,7 +257,7 @@ function blueStep(real){blueBox.ball=ball;blueBox.t=wt;blueBox.dead=!!dead||st==
 let nestT=2;function nestWatch(real,b,ox,oy,S){Mosh.watch(real,0);const q=Scar.src.find(n=>Math.hypot(n[0]-b.x,n[1]-b.y)<430);if(!q){nestT=Math.min(nestT,1.2);return}if((nestT-=real)>0)return;nestT=rnd(2.6,5.5);const X=ox+q[0]*S,Y=oy+q[1]*S;Mosh.hold(rnd(.8,1.5),{at:[X,Y,250*S],clear:60});if(Math.random()<.5)Mosh.shards(X,Y,3,rnd(.2,.4))}
 function draw(real){
   {const h=Crash.loud?'hidden':'';if($('hud').style.visibility!==h)$('hud').style.visibility=h}if(Crash.on&&Crash.draw(x,cv,D,W,H,real,col))return;
-  pulseStep(real,calm?0:sv.set.punch);if(vx&&vx.snap){drawVortex(real);x.setTransform(D,0,0,D,0,0);Rot.after(x,cv,D,W,H,W/2,H*.33,Math.min(W,H*.72)*.062,real);return}
+  pulseStep(real,calm?0:sv.set.punch);if(vx&&vx.snap){drawVortex(real);x.setTransform(D,0,0,D,0,0);cardRim(real);Rot.after(x,cv,D,W,H,W/2,H*.33,Math.min(W,H*.72)*.062,real);return}
   const v=view(),b=ball,home=st==='demo',e=camInit?1-Math.exp(-real*(calm?99:7)):1;camInit=true;
   /* the camera leans toward where the ball flies, and further toward where you aim */
   const sp=Math.hypot(b.vx,b.vy),ax=aim&&aim.p>.06&&!dead?aim.dx:0,ay=aim&&aim.p>.06&&!dead?aim.dy:0,lx=ax?ax*210:b.vx*.13,ly=ay?ay*210:b.vy*.13,ke=1-Math.exp(-real*(ax||ay?4.5:3));look.x+=(lx-look.x)*ke;look.y+=(ly-look.y)*ke;
@@ -276,9 +278,12 @@ function draw(real){
   /* the way */
   const P=wallPath(L);
   if(sv.set.viz!=='off'&&pn){ // every wall is an equaliser: blocks are knocked into the rock by the song
-    const N=Music.N;for(const[arr,c,a,z]of[[Music.slow,K2,.12,1],[Music.bars,ac,.42,.92]]){x.fillStyle=blendc(K1,c,a);x.beginPath();L.edges.forEach((e,k)=>{const mx=e.ax+e.ux*e.l/2,my=e.ay+e.uy*e.l/2;if(Math.abs(mx-(vx0+vx1)/2)>(vx1-vx0)/2+e.l/2+60||Math.abs(my-(vy0+vy1)/2)>(vy1-vy0)/2+e.l/2+60)return;const n=Math.round(e.l/30);for(let i=0;i<n;i++){const m=Math.abs(i-(n-1)/2),v=arr[Math.min(N-1,Math.round(m*1.3+k%3))]*52*pn*z;if(v<2)continue;const p=i*30+4,X=e.ax+e.ux*p,Y=e.ay+e.uy*p,X1=X+e.ux*22-e.nx*v,Y1=Y+e.uy*22-e.ny*v;x.rect(Math.min(X,X1),Math.min(Y,Y1),Math.abs(X1-X),Math.abs(Y1-Y))}});x.fill()}}
+    const C=[blendc(K1,K2,.12),blendc(K1,ac,.42),blendc(K1,ac,.8)],on=(X,Y)=>X>vx0-20&&X<vx1+20&&Y>vy0-20&&Y<vy1+20,hop=Math.min(real,.05);for(const R of Rim.walls(L)){if(!paused)Rim.step(R,hop,[b.x,b.y],pn,Music,on);Rim.paint(x,R,sv.set.viz,C,on)}}
   x.fillStyle=blendc(bg,ink,.115+.07*Math.max(0,bump)+.02*amp);x.fill(P);
   x.save();x.clip(P);
+  /* and round everything round that stands on the floor */
+  if(sv.set.viz!=='off'&&pn&&!jr){const C=[css(ink,.1),css(ac,.3),css(ac,.75)],hop=paused?0:Math.min(real,.05),disc=(id,X,Y,R,g)=>{if(!seen(X,Y,R+70))return;const c=Rim.circle(id,X,Y,R);if(hop)Rim.step(c,hop,[b.x,b.y],pn*g,Music);Rim.paint(x,c,sv.set.viz,C)};
+    if((L.exit.s??1)>.98)disc('exit',L.exit.x,L.exit.y,108,.62);if(L.pz)for(const z of L.pz)if(z.k==='vault')disc('vault',z.x,z.y,156,.8);for(const e of L.ents)if(e.k==='hole'&&e.off!==1)disc('h'+e.x+e.y,e.x,e.y,e.r+10,.5)}
   if(S>.42){x.fillStyle=css(ink,.1*(jr?clamp((S-.42)*4,0,1):1));x.beginPath();for(let X=Math.floor(vx0/T)*T;X<vx1;X+=T)for(let Y=Math.floor(vy0/T)*T;Y<vy1;Y+=T){let r=2.2;for(const q of rings){const d=Math.abs(Math.hypot(X-q.x,Y-q.y)-q.t*900);if(d<110)r+=(1-d/110)*9*q.p*pn*(1-q.t/.9)}x.moveTo(X+r,Y);x.arc(X,Y,r,0,TAU)}x.fill()}
   if(L.water)for(let i=0;i<22;i++){const X=vx0+((hash1(i)*3000+Math.sin(now+i)*20)-(vx0%3000)+6000)%(vx1-vx0),Y=vy1-((hash1(i+40)*2000+now*(40+hash1(i+9)*60)+vy1)%(vy1-vy0));x.strokeStyle=css(ink,.22);x.lineWidth=2;x.beginPath();x.arc(X,Y,4+hash1(i+3)*9,0,TAU);x.stroke()}
   for(const e of L.ents)if(e.k==='flow'&&seen(e.x,e.y,700)){const l=Math.hypot(e.fx,e.fy),ux=e.fx/l,uy=e.fy/l,W0=Math.abs(e.dx)*e.hw+Math.abs(e.nx)*e.hh,H0=Math.abs(e.dy)*e.hw+Math.abs(e.ny)*e.hh;x.fillStyle=css(ac,.13);x.fillRect(e.x-W0,e.y-H0,W0*2,H0*2);x.strokeStyle=css(ac,.5);x.lineWidth=4;x.beginPath();for(let a=-W0+36;a<W0;a+=74)for(let c=-H0+36;c<H0;c+=74){const m=((t*l*.32+a*7+c*3)%74+74)%74-37,X=e.x+a+ux*m,Y=e.y+c+uy*m,k=11;x.moveTo(X-ux*k-uy*k,Y-uy*k+ux*k);x.lineTo(X,Y);x.lineTo(X-ux*k+uy*k,Y-uy*k-ux*k)}x.stroke()}
@@ -339,6 +344,7 @@ function draw(real){
   if(!home&&!jr&&!vx&&(!Talk.on||Tale.on)&&!EyE.busy){const X=ox+b.x*S,Y=oy+b.y*S;if(Tale.on);/* a film decides for itself when the picture breaks */else if(L.eye&&st==='play'&&!paused){const e=EyE.at;Mosh.watch(real,EyE.dbg.power,ox+e.x*S,oy+e.y*S)}else if(st==='play'&&!paused&&!dead)nestWatch(real,b,ox,oy,S);
     Mosh.spikes(x,D,W,H,cv,real,[X,Y],FC4);Mosh.draw(x,D,W,H,real,{ball:[X,Y],vel:[b.vx*S,b.vy*S],cam:[ox,oy],col})}
   Talk.over(x,W,H);if(Tale.on&&!home&&!jr)Tale.after(x,cv,D,W,H,S,(a,c)=>[ox+a*S,oy+c*S],real,col);
+  if(!home&&!jr)cardRim(real);
   if(!home&&!jr)Rot.after(x,cv,D,W,H,ox+b.x*S,oy+b.y*S,b.r*S,real);
   else if(jr&&jr.old.eye&&jr.t<1.7){const q=[ox+jr.P[0][0]*S,oy+jr.P[0][1]*S];EyE.rip(x,cv,D,W,H,q[0],q[1],Math.min(W,H)*.42,real,.8*(1-jr.t/1.7))}
 }
