@@ -292,7 +292,9 @@ function draw(real){
     for(const [arr,c,a] of [[Music.slow,K2,.05],[Music.bars,ac,.15]]){x.fillStyle=ate?css(c,a*1.6):blendc(bg,c,a);x.beginPath();for(let i=0;i<n;i++){const d=Math.abs(i-hf+1)/(hf-1)*(Music.N-1),j=Math.floor(d),q=arr[j]+(arr[Math.min(Music.N-1,j+1)]-arr[j])*(d-j),h=Math.round(q*top*(1-.35*d/Music.N));if(h>1)x.rect(i*w+(w-gw)/2,base-h,gw,h+(home?60:0))}x.fill()}}
   const ox=scr.x-cam.x*S+rnd(-sh,sh)+(calm?0:kick.x*S),oy=scr.y-cam.y*S+rnd(-sh,sh)+(calm?0:kick.y*S);{const c=Math.cos(tilt)*D*S,s=Math.sin(tilt)*D*S,X=cam.x,Y=cam.y;x.setTransform(c,s,-s,c,D*(ox+cam.x*S)-(c*X-s*Y),D*(oy+cam.y*S)-(s*X+c*Y))}x.lineJoin=x.lineCap='round';x.textAlign='center';x.textBaseline='middle';
   const vx0=-ox/S-80,vy0=-oy/S-80,vx1=(W-ox)/S+80,vy1=(H-oy)/S+80,seen=(X,Y,m=160)=>X>vx0-m&&X<vx1+m&&Y>vy0-m&&Y<vy1+m;
-  if(jr&&!jr.id){const P0=wallPath(jr.old);x.save();x.translate(jr.P[0][0]-jr.old.exit.x,jr.P[0][1]-jr.old.exit.y);x.fillStyle=blendc(bg,ink,.13);x.fill(P0);x.strokeStyle=css(ink,.5);x.lineWidth=2/S;x.stroke(P0);if(jr.old.eye)EyE.eaten(x,jr.old);x.restore()}
+  if(jr){const P0=wallPath(jr.old),c=jr.c0;x.save();x.translate(jr.P[0][0]-jr.old.exit.x,jr.P[0][1]-jr.old.exit.y);x.fillStyle=blendc(c[0],c[1],.16);x.fill(P0);x.strokeStyle=css(c[1],.85);x.lineWidth=2.6/S;x.stroke(P0);
+    if(jr.old.segs.length){x.beginPath();for(const s of jr.old.segs){x.moveTo(s.x*T,s.y*T);x.lineTo((s.x+s.dx*s.L)*T,(s.y+s.dy*s.L)*T)}x.strokeStyle=css(c[2],.9);x.lineWidth=3.4/S;x.setLineDash([1/S,9/S]);x.stroke();x.setLineDash([]);x.fillStyle=css(c[2]);x.beginPath();x.arc(jr.old.start?.x||0,jr.old.start?.y||0,5/S,0,TAU);x.fill()}
+    if(jr.old.eye)EyE.eaten(x,jr.old);x.restore()}
   /* what is wrong inside the rock: walls without texture, and the part of the slime that has soaked in */
   const FC4=[css(bg),css(ink),css(ac),css(hz)];if(!home&&!jr&&(!Talk.on||Tale.on)){const e=EyE.at;Mosh.world(x,L,[vx0,vy0,vx1,vy1],L.eye&&EyE.ate?[[e.x,e.y,520,.12+.3*EyE.dbg.power]]:Scar.src,FC4)}
   /* the way */
@@ -367,7 +369,6 @@ function draw(real){
   Talk.over(x,W,H);if(Tale.on&&!home&&!jr)Tale.after(x,cv,D,W,H,S,(a,c)=>[ox+a*S,oy+c*S],real,col);
   if(!home&&!jr)cardRim(real);
   if(!home&&!jr)Rot.after(x,cv,D,W,H,ox+b.x*S,oy+b.y*S,b.r*S,real);
-  else if(jr&&jr.old.eye&&jr.id){if(jr.t<.7)EyE.rip(x,cv,D,W,H,jr.sx,jr.sy,Math.min(W,H)*.42,real,.8*(1-jr.t/.7))}
   else if(jr&&jr.old.eye&&jr.t<1.7){const q=[ox+jr.P[0][0]*S,oy+jr.P[0][1]*S];EyE.rip(x,cv,D,W,H,q[0],q[1],Math.min(W,H)*.42,real,.8*(1-jr.t/1.7))}
 }
 const hash1=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
@@ -393,7 +394,7 @@ const MOOD={shock:{gasp:.75,wide:1,smile:-.1,brow:-.7},curious:{smile:.55,wide:.
 const toward=(X,Y)=>{const a=X-ball.x,c=Y-ball.y,l=Math.hypot(a,c)||1;return{x:a/l,y:c/l}};
 function sceneMood(){
   const m=(k,o)=>({...MOOD[k],...o});if(Tale.on&&!Talk.on){const q=Tale.mood;return q?m(q[0],q[1]?toward(q[1],q[2]):{}):null}if(Rot.dbg.on&&st==='win'&&cfg.eye!==undefined&&Rot.dbg.left<17)return m(Rot.dbg.left<9?'terror':'worry',{x:0,y:-.4});
-  if(jr){const u=jr.t/jr.len;if(jr.id==='gaze')return m(u<.75?'terror':'fear');if(jr.old.eye&&u<.3)return m('fear');return u<.16?m('shock'):u<.8?m('joy',{x:.4,y:0}):m('firm',{x:0,y:.5})}
+  if(jr){const u=jr.t/jr.len;if(jr.id==='crumble'&&u<.85)return m('terror');if(jr.old.eye&&u<.3)return m('fear');return u<.16?m('shock'):u<.8?m('joy',{x:.4,y:0}):m('firm',{x:0,y:.5})}
   if(vx){return vx.t<.12?m('shock'):vx.t<1.25?m('dizzy'):null}
   if(EyE.filming){const t=EyE.clock,C=EyE.CUT,e=toward(EyE.at.x,EyE.at.y);return t<C[0]?m('curious',{x:Math.sin(t*9),y:0}):t<C[1]?m('shock',{x:0,y:-.6}):t<C[3]?m('worry',e):t<C[4]?m('fear',e):t<C[6]?m('terror',e):m('firm',e)}
   if(Talk.on){const k=Talk.mood(),s=Talk.spot;if(Star.reading)return m('curious',{x:0,y:-.7});if(k){const e=Talk.bad?toward(EyE.at.x,EyE.at.y):s?toward(ball.x+s.x,ball.y+s.y-46):{x:0,y:0};return m(k,e)}}
@@ -403,8 +404,7 @@ function sceneMood(){
 const stillPtr=real=>{ptr.v*=Math.exp(-real*7);ptr.shake=Math.max(0,ptr.shake-real*.75)};
 function feelMain(real){
   const b=ball;if(!b||!L)return;const S=cam.s,r=fpos.r||20,k=S/(r||20)*.5;let danger=0;if(!jr&&!vx&&st!=='win'&&!dead&&!Star.god)for(const e of L.ents){if(e.k==='flow'||e.k==='gate'||e.k==='sw'||Math.abs(e.x-b.x)>330||Math.abs(e.y-b.y)>330)continue;danger=Math.max(danger,1-(dread(e,b.x+b.vx*.09,b.y+b.vy*.09,wt)-b.r-6)/62)}danger=clamp(danger,0,1);
-  const fl=jr&&jr.id?[(fpos.x-(jr.fx??fpos.x))/Math.max(real,.008)/r*.5,(fpos.y-(jr.fy??fpos.y))/Math.max(real,.008)/r*.5]:jr?[(flyPos(jr.t)[0]-flyPos(jr.t-.016)[0])/.016*S/r*.5,(flyPos(jr.t)[1]-flyPos(jr.t-.016)[1])/.016*S/r*.5]:vx?[0,0]:[b.vx*k*2,b.vy*k*2];
-  if(jr){jr.fx=fpos.x;jr.fy=fpos.y}
+  const fl=jr?[(flyPos(jr.t)[0]-flyPos(jr.t-.016)[0])/.016*S/r*.5,(flyPos(jr.t)[1]-flyPos(jr.t-.016)[1])/.016*S/r*.5]:vx?[0,0]:[b.vx*k*2,b.vy*k*2];
   feel(FC,fpos.x,fpos.y,r,real,{vx:fl[0],vy:fl[1],aim:aim&&aim.p>.06&&!jr&&!vx?aim:null,danger,hit:!jr&&!vx&&b.hold>0?b.hf*1.3+.2:0,joy:vx&&vx.t>1.3?1-FC.sleep:comboT>0&&combo>3?1:0,awake:!!jr,mood:st==='demo'?null:sceneMood()});
   if(window.EB?.mood)Object.assign(FC,EB.mood);
   const over=!aim&&!paused&&!ptr.touch&&Math.hypot(ptr.x-fpos.x,ptr.y-fpos.y)<r*1.15;if(over&&!FC.on&&!jr&&!vx){b.va+=(rnd()<.5?-1:1)*3.4*FX.wob;b.vb+=rnd(-2,2)*FX.wob;if(AC&&st!=='demo')play('tick',.14,1.5)}FC.on=over} // poked by the mouse
@@ -496,32 +496,33 @@ function soulBall(X,Y,r,ea,eb,an,now,ac,ink){fpos.x=X;fpos.y=Y;fpos.r=Math.max(8
 let jr=null;const HOP=[0,.62,1.2,2.25],FLY=2.25,lerp=(a,b,u)=>a+(b-a)*u,sm01=u=>u*u*(3-2*u);
 function fly(l,setup,land,then){
   if(calm||!vx||!vx.snap||wiping||vx.fly){wipe(scr.x,scr.y,l.c,then);return}
-  mazeOf(l);bye('res');vx.fly=1;vx.go=0;const id=Trips.pick(l);vx.launch=()=>{
-    const c0=col.map(c=>[...c]),old=L,sn=document.createElement('canvas');sn.width=cv.width;sn.height=cv.height;const sg_=sn.getContext('2d');sg_.drawImage(cv,0,0);const sx=scr.x,sy=scr.y,fx=fpos.x,fy=fpos.y,fr0=fpos.r;
+  mazeOf(l);bye('res');vx.fly=1;vx.go=0;const id=Roads.pick(l);vx.launch=()=>{
+    const c0=col.map(c=>[...c]),old=L,sn=document.createElement('canvas');sn.width=cv.width;sn.height=cv.height;const sg_=sn.getContext('2d');sg_.drawImage(cv,0,0);const sx=scr.x,sy=scr.y;/* the ball leaves the picture it was in */{const z=fpos.r*2.1;sg_.setTransform(D,0,0,D,0,0);for(let i=5;i>0;i--){sg_.beginPath();for(let k=0;k<3+i;k++){const a=i*.7+k/(3+i)*TAU;sg_.lineTo(fpos.x+Math.cos(a)*z*i/5,fpos.y+Math.sin(a)*z*i/5)}sg_.closePath();sg_.fillStyle=blendc(c0[0],i%2?c0[1]:c0[2],.1+.03*i);sg_.fill()}}
+    const was=deep?'':String(lv+1);
     setup();theme(l.c);begin(l,'ready');$('hud').hidden=true;
     const nm={n:deep?'':String(lv+1),name:deep?deepName(deep.n,l):say(l.name)};
-    if(id!=='sky'){/* a film from trips.js: the camera already waits where the level begins */const v=view(),z=fr0*2.1;/* the ball leaves the picture it was in */sg_.setTransform(D,0,0,D,0,0);for(let i=5;i>0;i--){sg_.beginPath();for(let k=0;k<3+i;k++){const a=i*.7+k/(3+i)*TAU;sg_.lineTo(fx+Math.cos(a)*z*i/5,fy+Math.sin(a)*z*i/5)}sg_.closePath();sg_.fillStyle=blendc(c0[0],i%2?c0[1]:c0[2],.1+.03*i);sg_.fill()}
-      jr={id,t:0,len:Trips.len(id),old,sn,sx:fx,sy:fy,r0:fr0,land,P:[[0,0]],...nm,fast:0,bye:Math.random()*5|0};cam.x=cam.y=0;cam.s=v.s;scr.x=v.x;scr.y=v.y;look.x=look.y=0;return}
-    const A=L.box,B=old.box,gap=1500,tall=H>W;let px,py; // the old maze is set down beside or below the new one, never on top
+    const A=L.box,B=old.box,gap=Math.max(1700,.42*(H>W?Math.max(A[3]-A[1],B[3]-B[1]):Math.max(A[2]-A[0],B[2]-B[0]))),tall=H>W;let px,py; // the old maze is set down beside or below the new one, never on top
     if(tall){px=(A[0]+A[2])/2-((B[0]+B[2])/2-old.exit.x);py=A[3]+gap-(B[1]-old.exit.y)}else{px=A[0]-gap-(B[2]-old.exit.x);py=(A[1]+A[3])/2-((B[1]+B[3])/2-old.exit.y)}
+    /* the way must be long enough to be a way: if door and start lie close together, the mazes move apart */{const span=tall?A[3]-A[1]+B[3]-B[1]+gap:A[2]-A[0]+B[2]-B[0]+gap,l=Math.hypot(px,py);if(l<span*.4){const e=(span*.4-l)*1.15;if(tall)py+=e;else px-=e}}
     const d=Math.hypot(px,py)||1,nx=-py/d,ny=px/d,K=(u,k)=>[px*(1-u)+nx*d*k,py*(1-u)+ny*d*k],ub=[Math.min(A[0],B[0]-old.exit.x+px),Math.min(A[1],B[1]-old.exit.y+py),Math.max(A[2],B[2]-old.exit.x+px),Math.max(A[3],B[3]-old.exit.y+py)];
-    for(const[u,k]of[[.36,.17],[.68,-.15]]){const q=K(u,k),m=420;ub[0]=Math.min(ub[0],q[0]-m);ub[1]=Math.min(ub[1],q[1]-m);ub[2]=Math.max(ub[2],q[0]+m);ub[3]=Math.max(ub[3],q[1]+m)}
-    jr={t:0,old,sn,sx,sy,land,P:[[px,py],K(.36,.17),K(.68,-.15),[0,0]],s0:view().s*.85,s1:Math.min((W-50)/(ub[2]-ub[0]),(H-170)/(ub[3]-ub[1])),mx:(ub[0]+ub[2])/2,my:(ub[1]+ub[3])/2,...nm,len:FLY,hit:0,fast:0};cam.x=px;cam.y=py;cam.s=jr.s0;look.x=look.y=0};
+    const road=id==='sky'?null:Roads.make(id,px,py),out=(q,m)=>{ub[0]=Math.min(ub[0],q[0]-m);ub[1]=Math.min(ub[1],q[1]-m);ub[2]=Math.max(ub[2],q[0]+m);ub[3]=Math.max(ub[3],q[1]+m)};
+    if(road){out(road.box.slice(0,2),road.d*.06);out(road.box.slice(2),road.d*.06)}else for(const[u,k]of[[.36,.17],[.68,-.15]])out(K(u,k),420);
+    jr={t:0,old,sn,sx,sy,land,P:[[px,py],K(.36,.17),K(.68,-.15),[0,0]],s0:view().s*.85,s1:Math.min((W-50)/(ub[2]-ub[0]),(H-(tall?270:170))/(ub[3]-ub[1])),mx:(ub[0]+ub[2])/2,my:(ub[1]+ub[3])/2,...nm,id,road,was,c0,len:road?Roads.len(id):FLY,box0:[B[0]-old.exit.x+px,B[1]-old.exit.y+py,B[2]-old.exit.x+px,B[3]-old.exit.y+py],box1:A,hit:0,fast:0};cam.x=px;cam.y=py;cam.s=jr.s0;look.x=look.y=0};
   flyScore(id);
 }
-function flyPos(t){const J=jr;t=clamp(t,0,FLY);let i=t<HOP[1]?0:t<HOP[2]?1:2;const u=(t-HOP[i])/(HOP[i+1]-HOP[i]),a=J.P[i],b=J.P[i+1],e=i<2?lerp(u,1-(1-u)**2,.45):1-(1-u)**3,dx=b[0]-a[0],dy=b[1]-a[1],k=(i%2?-1:1)*.16*Math.sin(Math.PI*e);return[a[0]+dx*e-dy*k,a[1]+dy*e+dx*k]}
+function flyPos(t){const J=jr;if(J.road)return J.road.pos(t);t=clamp(t,0,FLY);let i=t<HOP[1]?0:t<HOP[2]?1:2;const u=(t-HOP[i])/(HOP[i+1]-HOP[i]),a=J.P[i],b=J.P[i+1],e=i<2?lerp(u,1-(1-u)**2,.45):1-(1-u)**3,dx=b[0]-a[0],dy=b[1]-a[1],k=(i%2?-1:1)*.16*Math.sin(Math.PI*e);return[a[0]+dx*e-dy*k,a[1]+dy*e+dx*k]}
 function flyCam(){
-  if(jr.id){const v=view();cam.x=cam.y=0;cam.s=v.s;scr.x=v.x;scr.y=v.y;look.x=look.y=0;tilt=tiltV=0;kick.x=kick.y=0;return}
-  const J=jr,t=J.t,p=flyPos(t),v=view(),out=sm01(sgm(t,.02,.72)),inn=io3(sgm(t,1.12,FLY)),far=out*(1-inn),s=Math.exp(lerp(Math.log(t<1?J.s0:v.s),Math.log(J.s1),t<1?out:1-inn));
-  let ox=(J.mx-p[0])*far*s,oy=(J.my-46/J.s1-p[1])*far*s;const m=Math.min(1,Math.max(Math.abs(ox)/(W*.4),Math.abs(oy)/(H*.36)));if(m===1){const q=Math.max(Math.abs(ox)/(W*.4),Math.abs(oy)/(H*.36));ox/=q;oy/=q}
-  cam.s=s;cam.x=p[0]+ox/s;cam.y=p[1]+oy/s;const k=sm01(sgm(t,.1,FLY));scr.x=lerp(J.sx,v.x,k);scr.y=lerp(J.sy,v.y,k);look.x=look.y=0;tilt=tiltV=0;kick.x=kick.y=0;
+  const J=jr,t=J.t,p=flyPos(t),v=view(),out=sm01(sgm(t,.02,.72)),inn=io3(sgm(t,J.len-1.13,J.len)),far=out*(1-inn),s=Math.exp(lerp(Math.log(t<1?J.s0:v.s),Math.log(J.s1),t<1?out:1-inn));
+  let ox=(J.mx-p[0])*far*s,oy=(J.my-(H>W?84:46)/J.s1-p[1])*far*s;const m=Math.min(1,Math.max(Math.abs(ox)/(W*.4),Math.abs(oy)/(H*.36)));if(m===1){const q=Math.max(Math.abs(ox)/(W*.4),Math.abs(oy)/(H*.36));ox/=q;oy/=q}
+  cam.s=s;cam.x=p[0]+ox/s;cam.y=p[1]+oy/s;const k=sm01(sgm(t,.1,J.len));scr.x=lerp(J.sx,v.x,k);scr.y=lerp(J.sy,v.y,k);look.x=look.y=0;tilt=tiltV=0;kick.x=kick.y=0;
 }
 function drawFly(real,ox,oy,S){
-  if(jr.id){const now=performance.now()/1000,v=view();x.save();try{Trips.frame({x,cv,D,W,H,col,J:jr,v,R:BR*v.s,r0:jr.r0,ball:(X,Y,r,m,a)=>soulBall(X,Y,r,m*Math.cos(2*a),m*Math.sin(2*a),0,now,col[2],col[1])});}catch(e){/* a film must never stop the game */console.error(e);jr.t=jr.len}x.restore();x.setTransform(D,0,0,D,0,0);x.globalAlpha=1;flyName(now);return}
-  const J=jr,t=J.t,now=performance.now()/1000,[bg,ink,ac,hz]=col,on=(q)=>[ox+q[0]*S,oy+q[1]*S],mn=Math.min(W,H),base=BR*view().s,R=Math.max(BR*S,Math.min(mn*.026,base*.95)),fade=1-sgm(t,1.7,FLY);x.lineJoin=x.lineCap='round';
+  const J=jr,t=J.t,now=performance.now()/1000,[bg,ink,ac,hz]=col,on=(q)=>[ox+q[0]*S,oy+q[1]*S],mn=Math.min(W,H),base=BR*view().s,R=Math.max(BR*S,Math.min(mn*.026,base*.95)),fade=1-sgm(t,J.len-.55,J.len);x.lineJoin=x.lineCap='round';
   /* sky: small shapes at three depths, drawn out into lines by speed */
   const p=flyPos(t),p1=flyPos(t-.016),c=on(p),vX=(p[0]-p1[0])*S/.016,vY=(p[1]-p1[1])*S/.016;
   if(fade>0)for(let i=0;i<54;i++){const z=.25+hash1(i+7)*.75,X=(((hash1(i)*W*1.4-cam.x*J.s1*z*.9)%(W*1.4))+W*1.4)%(W*1.4)-W*.2,Y=(((hash1(i+90)*H*1.4-cam.y*J.s1*z*.9)%(H*1.4))+H*1.4)%(H*1.4)-H*.2,l=clamp(z*.028,0,.05);x.strokeStyle=css(i%5?ink:ac,fade*(.12+.4*z*z));x.lineWidth=1.2+z*2.6;x.beginPath();x.moveTo(X,Y);x.lineTo(X+clamp(vX*l,-70,70)+.1,Y+clamp(vY*l,-70,70));x.stroke()}
+  flyMap(ox,oy,S,now);
+  if(J.road){const kq=Skins.tail(sv.skin);try{Roads.frame({x,W,H,S,on,J,col,R,tail:kq?css(hex(kq)):null,ball:(X,Y,r,m,a)=>soulBall(X,Y,r,m*Math.cos(2*a),m*Math.sin(2*a),a,now,ac,ink)})}catch(e){/* scenery must never stop the game */console.error(e);jr.t=J.len}x.setTransform(D,0,0,D,0,0);x.globalAlpha=1}else{
   /* the planned way, as dots the ball eats */
   if(fade>0)for(let i=1;i<46;i++){const T0=i/46*FLY;if(T0<t+.05)continue;const q=on(flyPos(T0));x.fillStyle=css(ink,fade*.75*sgm(t,i*.007,i*.007+.2));x.beginPath();x.arc(q[0],q[1],2.6,0,TAU);x.fill()}
   /* two shapes to bounce on */
@@ -532,11 +533,19 @@ function drawFly(real,ox,oy,S){
   /* ribbon and ball */
   const Lf=[],Rt=[],N=30,len=.3,kq=Skins.tail(sv.skin),kc=kq?hex(kq):ac;for(let j=0;j<=N;j++){const T0=Math.max(0,t-len*(1-j/N)),a=on(flyPos(T0)),b=on(flyPos(T0+.006)),dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,w=R*.92*(j/N)**1.3;Lf.push([a[0]-dy/d*w,a[1]+dx/d*w]);Rt.unshift([a[0]+dy/d*w,a[1]-dx/d*w])}
   if(t>.02){x.beginPath();for(const q of Lf.concat(Rt))x.lineTo(...q);x.closePath();x.fillStyle=css(kc,.5*(1-sgm(t,2,FLY)));x.fill()}
-  const an=Math.atan2(vY,vX);/* each leap starts long and is round again two thirds of the way */const lg=t<HOP[1]?0:t<HOP[2]?1:2,lu=(t-HOP[lg])/(HOP[lg+1]-HOP[lg]);let m=clamp(Math.hypot(vX,vY)/2600,0,.34)*(1-sm01(sgm(lu,.12,.66)));for(let i=1;i<3;i++){const e=t-HOP[i];if(e>-.02&&e<.3)m-=.62*Math.exp(-Math.abs(e)*17)}m=Math.max(-.4,m);soulBall(c[0],c[1],R,m*Math.cos(2*an),m*Math.sin(2*an),an,now,ac,ink);
+  const an=Math.atan2(vY,vX);/* each leap starts long and is round again two thirds of the way */const lg=t<HOP[1]?0:t<HOP[2]?1:2,lu=(t-HOP[lg])/(HOP[lg+1]-HOP[lg]);let m=clamp(Math.hypot(vX,vY)/2600,0,.34)*(1-sm01(sgm(lu,.12,.66)));for(let i=1;i<3;i++){const e=t-HOP[i];if(e>-.02&&e<.3)m-=.62*Math.exp(-Math.abs(e)*17)}m=Math.max(-.4,m);soulBall(c[0],c[1],R,m*Math.cos(2*an),m*Math.sin(2*an),an,now,ac,ink)}
+  flyTags(ox,oy,S);
   /* what is left of the door flies past the camera */
   if(t<.55){const e=sgm(t,0,.5),k=1-(1-e)**2,r=Math.hypot(W,H)*1.05*k+R*1.5,m=3+7*k,z=1+k*1.5;const hole=q=>{for(let i=0;i<m;i++)q.lineTo(J.sx+Math.cos(i*TAU/m+k*1.6-1.57)*r,J.sy+Math.sin(i*TAU/m+k*1.6-1.57)*r);q.closePath()};x.save();x.beginPath();x.rect(0,0,W,H);x.moveTo(J.sx+Math.cos(k*1.6-1.57)*r,J.sy+Math.sin(k*1.6-1.57)*r);hole(x);x.clip('evenodd');x.translate(J.sx,J.sy);x.scale(z,z);x.drawImage(J.sn,-J.sx,-J.sy,W,H);x.restore();x.beginPath();hole(x);x.strokeStyle=css(ac);x.lineWidth=16*(1-k)+2;x.stroke()}
   flyName(now)
 }
+/* the map: which maze is behind, which is ahead, and where in it we begin */
+function flyMap(ox,oy,S,now){const J=jr,t=J.t,[bg,ink,ac,hz]=col,f=Math.min(sgm(t,.3,.65),1-sgm(t,J.len-1,J.len-.6));
+  {const X=ox,Y=oy,k=1-sgm(t,J.len-.5,J.len-.15);if(k>0)for(let i=0;i<3;i++){const u=(now*.8+i/3)%1;x.beginPath();x.arc(X,Y,6+u*Math.min(W,H)*.075,0,TAU);x.strokeStyle=css(ac,(1-u)*k*sgm(t,.2,.5));x.lineWidth=4*(1-u)+1;x.stroke()}}
+}
+function flyTags(ox,oy,S){const J=jr,t=J.t,[bg,ink,ac]=col,f=Math.min(sgm(t,.3,.65),1-sgm(t,J.len-1,J.len-.6));
+  if(f<=0||calm)return;const fs=clamp(Math.min(W,H)*.03,13,20);x.save();x.font=`700 ${fs}px Fredoka,Mitr,sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  for(const[b,s,c,done]of[[J.box0,say('ผ่านมาแล้ว')+(J.was?' '+J.was:''),J.c0,1],[J.box1,say('ด่านที่กำลังไป')+(J.n?' '+J.n:''),col,0]]){const w=x.measureText(s).width+fs*(done?2.7:1.5),h2=fs*1.75,X=clamp(ox+(b[0]+b[2])/2*S,w/2+10,W-w/2-10),Y=clamp(oy+b[3]*S+h2*.95,h2,H-h2*.8),k=bk(sgm(t,done?.3:.45,done?.65:.8));if(k<=0)continue;x.save();x.globalAlpha=f*(.2+.8*clamp(Math.max(Math.abs(fpos.x-X)/w-.5,Math.abs(fpos.y-Y)/h2-.7)*3,0,1));x.translate(X,Y);x.scale(k,k);x.beginPath();x.roundRect(-w/2,-h2/2,w,h2,h2*.42);x.fillStyle=done?blendc(c[0],c[1],.2):css(ac);x.fill();if(done){x.strokeStyle=css(c[2]);x.lineWidth=3;x.stroke();x.beginPath();x.moveTo(-w/2+fs*.75,0);x.lineTo(-w/2+fs*1.05,fs*.3);x.lineTo(-w/2+fs*1.6,-fs*.34);x.lineWidth=fs*.18;x.stroke()}x.fillStyle=done?css(c[1]):css(onAcc(cfg.c)===cfg.c[0]?bg:ink);x.fillText(s,done?fs*.6:0,1);x.restore()}x.restore()}
 /* where we are going */
 function flyName(now){const J=jr,t=J.t,[bg,ink,ac]=col;x.lineJoin='round';
   {const a=bk(sgm(t,.35,.8)),z=sgm(t,J.len-.65,J.len-.3)**2;if(a>0&&z<1){const fs=Math.min(58,W*.115),Y=Math.max(70,H*.1);x.save();x.translate(W/2,Y-z*(Y+fs*2));x.scale(a,a);x.textAlign='center';x.textBaseline='middle';x.font=`700 ${fs}px Fredoka,Mitr,sans-serif`;const w=x.measureText(J.name).width,n=J.n?fs*1.15:0,X0=-(w+n)/2;x.fillStyle=css(ink);Txt(x,J.name,X0+n+w/2,0,1,12,cfg.c[0]);if(J.n){gonP(X0+fs*.4,-2,fs*.55,3+Math.min(6,lv%6),now*.6);x.fillStyle=css(ac);x.fill();x.strokeStyle=css(ac);x.lineWidth=8;x.stroke();x.fillStyle=css(onAcc(cfg.c)===cfg.c[0]?bg:ink);x.font=`700 ${fs*.6}px Fredoka,Mitr,sans-serif`;Txt(x,J.n,X0+fs*.4,0)}x.restore()}}
@@ -547,7 +556,7 @@ function flyStep(real){
   const J=jr;jr=null;const v=view();cam.x=cam.y=0;cam.s=v.s;scr.x=v.x;scr.y=v.y;J.land();wave(0,0,8,320);wave(0,0,6,190,1);burst(0,0,22,2,1.1);shake=.7;kick.vy+=170;ball.va=-9*FX.soft;ball.vb=0;if(AC)squish(900,26,0,1.1,{mat:'land'});
 }
 function flyScore(id){if(!AC||sv.set.mute||sv.set.vol<.01)return;const k=synth(AC,Music.sfx||AC.destination,AC.currentTime+.01,0),o=.46;k.M.gain.value=sv.set.vol*.9;k.slide(260,90,0,.3,.2);k.air(.16,.4,.3,300,6000,.3,.4,.8);k.slide(110,900,.3,.24,.2,'triangle');
-  if(id!=='sky'){const e=o+Trips.len(id);k.thump(o,.6,190);k.pad([-24,-12,-5,2],o,1.4,.06,1200);Trips.score(id,k,o);k.thump(e,.9,170);k.pad([-24,-12,0,4,7],e,1.6,.12,1500);[12,16,19,24].forEach((n,i)=>k.bell(n,e+.03+i*.06,.045,(i%2?1:-1)*.5));return}
+  if(id!=='sky'){const e=o+Roads.len(id);k.thump(o,.6,190);k.pad([-24,-12,-5,2],o,1.4,.06,1200);Roads.score(id,k,o);k.thump(e,.9,170);k.pad([-24,-12,0,4,7],e,1.6,.12,1500);[12,16,19,24].forEach((n,i)=>k.bell(n,e+.03+i*.06,.045,(i%2?1:-1)*.5));return}
   k.thump(o,.8,190);k.pad([-24,-12,-5,2,7],o,2.1,.12,1700);k.bell(19,o+.02,.05,-.4);k.bell(26,o+.08,.04,.4);for(let i=0;i<14;i++)k.pluck([-5,0,2,7,9][i%5]+12*(i/5|0),o+.06+i*.085,.05+.004*i,.3,Math.sin(i*1.7)*.7,.6);
   [[HOP[1],7],[HOP[2],12]].forEach(([T,n],i)=>{k.pop(n,o+T,.4,i?.4:-.4);k.pluck(n,o+T,.22,.8,i?.4:-.4);k.pluck(n+7,o+T+.05,.13,.8,i?-.3:.3)});k.air(o+1.25,.98,.26,5200,420,.6,.5,.8);k.slide(1100,70,o+1.35,.9,.13,'triangle');k.thump(o+FLY,1,170);k.pad([-24,-12,0,4,7],o+FLY,1.7,.13,1500);[12,16,19,24].forEach((n,i)=>k.bell(n,o+FLY+.03+i*.06,.045,(i%2?1:-1)*.5))}
 /* ---------- the hand: a shape rides along with the mouse, and marks where a finger went down ---------- */
