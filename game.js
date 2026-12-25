@@ -753,6 +753,8 @@ function preview(dt){ // a ball hopping flat floor -> dome -> bowl -> another ba
 const taleEnv=()=>({audio:cineA.audio,out:cineA.out,vol:cineA.vol,say:s=>say(s),
   /* the film is played in the game itself: a level is put on, and the ball is thrown by the film instead of by you */
   stage(l){lv=-1;deep=null;vx=null;paused=false;$('home').hidden=true;$('res').hidden=true;begin(l,'play');Imps.begin(L,{env:impBox,live:false,n:0});Blue.begin(L,{live:false});Star.begin(L,{live:false});Scar.begin(L,{live:true,posts:[],clear:clearLine});theme(l.c);$('hud').hidden=true;Hint.hide();fpos.r=20;return L},
+  /* the ball itself, face and skin and all, where the film wants it: in front of whatever has been drawn */
+  paint(X,Y,r,ea,eb){const m=Math.hypot(ea,eb),tr=()=>{x.beginPath();x.ellipse(X,Y,r*Math.exp(m),r*Math.exp(-m),Math.atan2(eb,ea)/2,0,TAU)};if(!Skins.paint(x,sv.skin,X,Y,r,tr,ea,eb,skinQ(ball,performance.now()/1000),'rgba(239,232,255,.92)')){x.fillStyle=Skins.tint||'#ffe45c';tr();x.fill()}},
   get ball(){return ball},get size(){return[W,H]},base:()=>view().s,shoot,brake,wave,burst,strain,mk:mkBall,put(b){ball=b},aim(v){aim=v},quake(v){if(!calm)shake=Math.max(shake,v)},kick(a,c){kick.vx+=a;kick.vy+=c},cut(X,Y,s){cam.x=X;cam.y=Y;cam.s=view().s*s;look.x=look.y=0},theme,play,ring(X,Y,n,r,c){wave(X,Y,n,r,c)},col:()=>col});
 function ending(then,e){wake();wipe(...(e?from(e,null):[W/2,H/2]),['#4b3bb3','#f6f1e4','#ffd23f'],()=>{sv.tale=1;save();Tale.start(taleEnv(),()=>wipe(W/2,H/2,cfg.c,()=>{Tale.stop();sv.ch=5;then()},true))})}
 $('movie2').onclick=e=>ending(home,e);
