@@ -82,7 +82,7 @@ function lids(c,X,Y,r,open,lx,ly,ink,paper){c.fillStyle=ink;c.beginPath();c.arc(
 const crisp=(c,w,h)=>{const d=c.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){const o=a[i+3]>110;a[i+3]=o?255:0;const v=a[i]>120?255:0;a[i]=a[i+1]=a[i+2]=v}c.putImageData(d,0,0)};
 /* the eye with its rows slipping, from its own small sheet */
 function orb(x,ec,eye,power,seed=0){const n=ec.width,X=Math.round((eye.x+eye.gx)/P)*P,Y=Math.round((eye.y+eye.gy)/P)*P,z=n*P;x.save();x.imageSmoothingEnabled=false;
-  for(let j=0;j<n;){const h=1+Math.floor(h2(j,tick>>1,7+seed)*6),a=h2(j,tick>>1,3+seed),o=calm?0:a>.9-.25*power?Math.round((h2(j,tick>>1,5+seed)-.5)*(8+22*power))*P:0;if(!(a>.97&&!calm))x.drawImage(ec,0,j,n,Math.min(h,n-j),X-z/2+o,Y-z/2+j*P,z,Math.min(h,n-j)*P);j+=h}
+  for(let j=0;j<n;){const h=1+Math.floor(h2(j,tick>>1,7+seed)*6),a=h2(j,tick>>1,3+seed),o=calm?0:a>.9-.25*power?Math.round((h2(j,tick>>1,5+seed)-.5)*(8+22*power))*P:0;const q=Math.min(h,n-j);if(!(a>.97&&!calm)){if(!o)x.drawImage(ec,0,j,n,q,X-z/2,Y-z/2+j*P,z,q*P);else{const A=(h2(j,tick>>1,9+seed)*5|0)*n/8|0,B=Math.min(n,A+Math.ceil(n/8)*(1+(h2(j,tick>>1,11+seed)*5|0)));for(const[f,t,s]of[[0,A,0],[A,B,o],[B,n,0]])if(t>f)x.drawImage(ec,f,j,t-f,q,X-z/2+f*P+s,Y-z/2+j*P,(t-f)*P,q*P)}}j+=h}
   x.restore()}
 /* an eye that stays in one place: the same body, the same look, the same lids and nerves as the one that hunts */
 function still(x,y){const c=document.createElement('canvas');c.width=c.height=66;return{x,y,lx:0,ly:0,open:0,blink:0,nb:rnd(.5,3),big:.9,gx:0,gy:0,c,g:c.getContext('2d',{willReadFrequently:true}),k:-1}}
@@ -115,8 +115,13 @@ function rear(x,W,H,cx,cy,bx,by){if(!on||!seen)return false;x.save();x.fillStyle
 
 /* ---------- the tearing: strips of the finished frame, put back in the wrong place ---------- */
 const tc=document.createElement('canvas'),tx=tc.getContext('2d',{alpha:false});
-function plan(W,H,cx,cy,R){strips=[];const n=Math.round(3+power*13+full*16);for(let i=0;i<n;i++){const wide=Math.random()<full,h=Math.random()<.72?rnd(2,12):rnd(12,46),y=wide?rnd(0,H):cy+(rnd(-1,1)+rnd(-1,1))/2*R*1.25,w=wide?W:rnd(.35,1.5)*R,x=wide?0:cx+rnd(-.9,.9)*R-w/2;strips.push({x,y,w,h,dx:rnd(-1,1)*(wide?90*full+20:14+60*power),dy:Math.random()<.2?rnd(-10,10):0,k:Math.random()})}
-  if(power>.05)for(let i=0;i<2+power*5;i++){const w=rnd(20,120);strips.push({x:rnd(-20,W),y:H-rnd(0,H*.36),w,h:rnd(3,26),dx:rnd(-46,46),dy:rnd(-24,24),k:Math.random()})}} // the sound bars at the bottom skip as well
+function plan(W,H,cx,cy,R){strips=[];const seed=()=>Math.random()*1e9|0,put=(x,y,w,h,o)=>{for(const s of Tear.clump(seed(),x,y,w,h,o))strips.push(s)};
+  /* round the eye: a few clumps, dense in the middle, frayed at the ends */
+  for(let i=0,n=1+Math.round(power*2.2+full*2);i<n;i++){const w=rnd(.9,2.3)*R,h=rnd(.18,.62)*R*(.6+power*.7);put(cx+rnd(-.75,.75)*R-w/2,cy+(rnd(-1,1)+rnd(-1,1))/2*R*1.1-h/2,w,h,{cell:22,unit:1.7,fill:.3+.4*power,far:22+58*power})}
+  /* a jolt goes through the whole screen, still in pieces of every length */
+  if(full>.12)for(let i=0,n=1+Math.round(full*3);i<n;i++){const h=rnd(.08,.3)*H;put(-20,rnd(-.05,.95)*H,W+40,h,{cell:Math.max(28,W/26),unit:2.1,fill:.35+.4*full,far:30+110*full})}
+  if(power>.05)put(0,H*rnd(.62,.8),W,H*rnd(.08,.24),{cell:26,unit:1.8,fill:.12+.25*power,far:44}); // the sound bars at the bottom skip as well
+  if(strips.length>240){const k=240/strips.length;strips=strips.filter(()=>Math.random()<k)}}
 /* reading the big canvas back is the dearest thing in the whole frame, so it is done only when the strips change (about twelve times a second)
    and only for the part they need. In between the strips hold their old picture, which is what a torn screen does anyway */
 function grab(cv,D){if(tc.width!==cv.width||tc.height!==cv.height){tc.width=cv.width;tc.height=cv.height}let a=1e9,b=1e9,c=0,d=0;for(const s of strips)if(s.k<=.93){a=Math.min(a,s.x);b=Math.min(b,s.y);c=Math.max(c,s.x+s.w);d=Math.max(d,s.y+s.h)}
@@ -124,7 +129,7 @@ function grab(cv,D){if(tc.width!==cv.width||tc.height!==cv.height){tc.width=cv.w
 function tear(x,cv,D,W,H,cx,cy,R,real){
   full=Math.max(0,full-real*1.5);if(calm||!env.tear()||power<.07&&full<.03)return;hold-=real;if(hold<=0){hold=rnd(.045,Math.random()<.25?.24:.1);if(Math.random()<.2)strips=[];else{plan(W,H,cx,cy,R);grab(cv,D);if(full>.25||Math.random()<.2)Shatter.see('tear',Math.max(power*.7,full),hold+.08)}}if(!strips.length)return;
   x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;
-  for(const s of strips){const sx=cl(s.x*D|0,0,cv.width-2),sy=cl(s.y*D|0,0,cv.height-2),w=Math.min(cv.width-sx,Math.max(2,s.w*D|0)),h=Math.min(cv.height-sy,Math.max(2,s.h*D|0));if(s.k>.93){x.fillStyle=s.k>.965?'#fff':'#000';x.fillRect(sx,sy,w*.4,Math.min(h,10*D))}else x.drawImage(tc,sx,sy,w,h,sx+s.dx*D|0,sy+s.dy*D|0,w,h)}
+  for(const s of strips){const sx=cl(s.x*D|0,0,cv.width-2),sy=cl(s.y*D|0,0,cv.height-2),w=Math.min(cv.width-sx,Math.max(2,s.w*D|0)),h=Math.min(cv.height-sy,Math.max(2,s.h*D|0));if(s.k>.93){x.fillStyle=s.k>.975?'#fff':'#000';x.fillRect(sx,sy,w,Math.min(h,5*D))}else x.drawImage(tc,sx,sy,w,h,sx+s.dx*D|0,sy+s.dy*D|0,w,h)}
   x.restore()}
 
 /* ---------- sound: its own noises, and the song coming apart ---------- */

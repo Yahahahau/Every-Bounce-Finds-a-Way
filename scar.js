@@ -67,7 +67,7 @@ const mk=()=>{const c=document.createElement('canvas');return{c,g:c.getContext('
 function hurt(x,cv,D,W,H,z,X,Y,r,k,S,cascade){
   const s=r*2*S*D|0,x0=(X-r*S)*D|0,y0=(Y-r*S)*D|0;if(x0+s<0||y0+s<0||x0>cv.width||y0>cv.height||s<8)return;const b=z.buf||(z.buf=mk());
   if(z.tk===undefined||tick-z.tk>=z.keep||b.c.width!==s){z.tk=tick;z.keep=2+(Math.random()*3|0);if(b.c.width!==s)b.c.width=b.c.height=s;b.g.fillStyle='#050507';b.g.fillRect(0,0,s,s);b.g.drawImage(cv,x0,y0,s,s,0,0,s,s);const A=z.cut=[];
-    for(let i=0,n=3+k*7|0;i<n;i++){const h=R(.02,.09),w=R(.25,.8),u=R(0,1-w),v=R(.08,.9-h);A.push([u,v,w,h,u+R(-.2,.2)*k,v+(Math.random()<.2?R(-.06,.06):0)])}
+    for(const q of Tear.clump(Math.random()*1e9|0,0,0,1000,840,{cell:62,unit:7,fill:.3+.3*k,far:200*k}))A.push([q.x/1000,.08+q.y/1000,q.w/1000,q.h/1000,(q.x+q.dx)/1000,.08+(q.y+q.dy)/1000]);if(A.length>34)A.length=34;
     if(cascade&&Math.random()<.75){const w=R(.26,.38),h=R(.16,.26),u=R(.1,.6),v=R(.1,.6),dx=R(.028,.05)*(Math.random()<.5?-1:1),dy=R(.028,.05);for(let i=1;i<7;i++)A.push([u,v,w,h,u+dx*i,v+dy*i,1])}}
   stale(x,cv,D,z,x0,y0,s,k);
   const p=(a)=>Math.round(a*s);for(const[u,v,w,h,a,c,f]of z.cut){const X1=x0+p(a),Y1=y0+p(c),w1=Math.max(2,p(w)),h1=Math.max(2,p(h));if(f){x.fillStyle='#050507';x.fillRect(X1-2*D,Y1-2*D,w1+4*D,h1+4*D)}x.drawImage(b.c,p(u),p(v),w1,h1,X1,Y1,w1,h1)}

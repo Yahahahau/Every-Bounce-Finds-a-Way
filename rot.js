@@ -10,18 +10,23 @@ const $=(M=>id=>{const e=M[id];return e&&e.isConnected?e:M[id]=document.getEleme
 /* ---- the card itself comes apart ---- */
 const JUNK='#$%&0123456789ABCDEF/\\|<>_=+';
 function ui(p){const r=$('res');if(!keep)keep={rh:$('rh').textContent,rp:$('rp').textContent,rn:$('rn').textContent,rl:$('rl').textContent};const calmNow=Math.random()<.35-p*.3;
-  const bands=[];let y=0;while(y<100){const h=rnd(4,26);bands.push([y,Math.min(100,y+h),calmNow?0:Math.random()<.25+p*.5?rnd(-1,1)*p*9:0]);y+=h}
-  r.style.clipPath=calmNow?'':'polygon('+bands.map(b=>`${(-3+b[2]).toFixed(1)}% ${b[0].toFixed(1)}%,${(-3+b[2]).toFixed(1)}% ${b[1].toFixed(1)}%`).join()+','+bands.reverse().map(b=>`${(103+b[2]).toFixed(1)}% ${b[1].toFixed(1)}%,${(103+b[2]).toFixed(1)}% ${b[0].toFixed(1)}%`).join()+')';
+  const bands=[];let y=0,sl=0;const nick=()=>calmNow||Math.random()>.2+p*.4?0:(1+(Math.random()*Math.random()*5|0))*2.4*(.4+p);while(y<100){const q=Math.random(),h=q<.5?rnd(.8,2.6):q<.82?rnd(3,8):rnd(9,30);if(Math.random()<.3)sl=calmNow||Math.random()<.45?0:rnd(-1,1)*p*7;bands.push([y,Math.min(100,y+h),sl+nick(),sl-nick()]);y+=h}
+  r.style.clipPath=calmNow?'':'polygon('+bands.map(b=>`${(-3+b[2]).toFixed(1)}% ${b[0].toFixed(1)}%,${(-3+b[2]).toFixed(1)}% ${b[1].toFixed(1)}%`).join()+','+bands.reverse().map(b=>`${(103+b[3]).toFixed(1)}% ${b[1].toFixed(1)}%,${(103+b[3]).toFixed(1)}% ${b[0].toFixed(1)}%`).join()+')';
   r.style.translate=calmNow?'':`${rnd(-1,1)*p*16|0}px ${rnd(-1,1)*p*9|0}px`;for(const e of r.children)if(e.tagName!=='svg')e.style.translate=!calmNow&&Math.random()<p?`${rnd(-1,1)*p*46|0}px ${rnd(-1,1)*p*8|0}px`:'';
   if(!calmNow&&Math.random()<p*.6)Shatter.see('code',p,.1+.3*p);
   for(const k in keep)$(k).textContent=[...keep[k]].map(c=>c===' '||Math.random()>p*p*.75?c:JUNK[Math.random()*JUNK.length|0]).join('')}
 function mend(){const r=$('res');r.style.clipPath=r.style.translate='';for(const e of r.children)e.style.translate='';if(keep)for(const k in keep)$(k).textContent=keep[k];keep=null}
 
 /* ---- the black, the sparks, the eyes and the number, on one coarse grid over everything ---- */
+/* where the picture has holes this tick: runs of every length, thin and thick, crowded round a few sick places that move only now and then */
+let holes=null,holeK=-1;
+function pit(w,h,p){if(holes&&holeK===tick&&holes.length===w*h)return holes;holeK=tick;if(!holes||holes.length!==w*h)holes=new Uint8Array(w*h);else holes.fill(0);const r=Tear.rng(tick*7919+13),S=Tear.rng((tick>>3)*104729+7),C=[...Array(5)].map(()=>[S()*w,S()*h,(.05+S()*.16)*h]);
+  const put=(n,v)=>{for(let i=0;i<n;i++){const c=C[r()*5|0],near=r()<.66,y=near?c[1]+(r()+r()+r()-1.5)*c[2]*1.6|0:r()*h|0;let x=near?c[0]+(r()+r()-1)*w*.24:r()*w;x=(x/4|0)*4;const q=r(),l=q<.3?1+(r()*3|0):q<.93?Tear.many(r)*4:(6+r()*r()*w*.09|0)*4,t=r();for(let j=0,H=t<.72?1:t<.92?2:3+(r()*3|0);j<H;j++){/* a thick one is made of rows that do not all end together */const cut=j&&r()<.4?(r()*l*.6|0):0;for(let e=r()<.5?0:cut,b=e+l-cut;e<b;e++){const X=x+e,Y=y+j;if(X>=0&&X<w&&Y>=0&&Y<h)holes[Y*w+X]=v}}}};
+  put(w*h*p*p*.0075,1);put((w+h)*.5,2);return holes}
 function paint(W,H,k,p,num){
   const w=Math.ceil(W/Z),h=Math.ceil(H/Z);if(o.width!==w||o.height!==h||!img){o.width=w;o.height=h;o.style.width=w*Z+'px';o.style.height=h*Z+'px';img=g.createImageData(w,h);u32=new Uint32Array(img.data.buffer)}
-  const c=env.ball(),bx=c[0]/Z,by=c[1]/Z,far=Math.hypot(Math.max(bx,w-bx),Math.max(by,h-by)),t=tick/12,K=0xff000000,lim=1.06-k*1.14,tk=tick>>1;
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){let v=0;const ed=Math.min(i,j,w-1-i,h-1-j)/Math.min(w,h),d=Math.min(1,Math.hypot(i-bx,j-by)/far*.72+(.5-Math.min(.5,ed))*.56),n=(Math.sin(i*.21+t*1.9)+Math.sin(j*.27-t*1.5)+Math.sin((i+j)*.09+t*2.6))*.018+(h2(i>>1,j>>1,tk)-.5)*.05,a=h2((i+(j&1)*2)/4|0,j,tick+(j%3));if(k>0&&d+n>lim){v=K;if(d+n<lim+.035&&a>.9)v=0}else if(a>1-p*p*.05)v=K;u32[j*w+i]=v}
+  const c=env.ball(),bx=c[0]/Z,by=c[1]/Z,far=Math.hypot(Math.max(bx,w-bx),Math.max(by,h-by)),t=tick/12,K=0xff000000,lim=1.06-k*1.14,tk=tick>>1,pt=pit(w,h,p);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){let v=0;const ed=Math.min(i,j,w-1-i,h-1-j)/Math.min(w,h),d=Math.min(1,Math.hypot(i-bx,j-by)/far*.72+(.5-Math.min(.5,ed))*.56),n=(Math.sin(i*.21+t*1.9)+Math.sin(j*.27-t*1.5)+Math.sin((i+j)*.09+t*2.6))*.018+(h2(i>>1,j>>1,tk)-.5)*.05,a=pt[j*w+i];if(k>0&&d+n>lim){v=K;if(d+n<lim+.05&&a===2)v=0}else if(a===1)v=K;u32[j*w+i]=v}
   if(k>.3)for(let q=0;q<7;q++){const X=h2(q,1,5)*w|0,Y=h2(q,2,5)*h|0,A=5+h2(q,3,5)*6|0,dx=bx-X,dy=by-Y,l=Math.hypot(dx,dy)||1;if(Math.hypot(dx,dy)/far*.72<lim+.1||h2(q,tick>>3,6)>.86)continue;const op=cl((k-.3-q*.05)*5,0,1);for(let y=-A;y<=A;y++)for(let x=-A;x<=A;x++){const I=X+x,J=Y+y;if(I<0||J<0||I>=w||J>=h)continue;if(Math.abs(y)<A*.58*op*(1-(x/A)**2)&&Math.hypot(x-dx/l*A*.28,y-dy/l*A*.16)>A*.42)u32[J*w+I]=0xffffffff}}
   if(num!==null){const s=String(num).padStart(2,'0'),z=W<500?2:3,sw=(s.length*7+3)*z,X0=(w-sw)/2|0,Y0=Math.max(3,h*.07|0),jx=p>.5&&h2(tick,1,1)>.6?(h2(tick,2,2)-.5)*10|0:0;
     for(let y=-2;y<7*z+2;y++)for(let x=-2;x<sw+2;x++){const I=X0+x,J=Y0+y;if(I>=0&&I<w&&J>=0&&J<h)u32[J*w+I]=K}
@@ -34,7 +39,7 @@ const bc=document.createElement('canvas'),bg=bc.getContext('2d');
 let bugK=-1;
 function bug(x,cv,D,X,Y,R,k){if(k<=0||calm||!env.tear())return;const r=R*2.1,s=Math.ceil(r*2*D);if(s<4)return;const tk=performance.now()/75|0;if(tk!==bugK||bc.width!==s){bugK=tk;bc.width=bc.height=s;bg.drawImage(cv,(X-r)*D|0,(Y-r)*D|0,s,s,0,0,s,s)}x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;const x0=(X-r)*D|0,y0=(Y-r)*D|0;
   for(let i=0,n=2+k*6|0;i<n;i++)if(h2(i,tk>>1,31)<k*.8){const a=h2(i,tk>>2,32)*6.28,d=(.5+i*.32)*R*D*k*1.3,q=s*.26|0;x.drawImage(bc,q,q,s-2*q,s-2*q,x0+q+Math.cos(a)*d|0,y0+q+Math.sin(a)*d*.6|0,s-2*q,s-2*q)}
-  for(let j=0;j<s;){const h=Math.max(2,(1+h2(j,tk,33)*6)*D|0),z=h2(j,tk,34);if(z<.35+k*.5)x.drawImage(bc,0,j,s,Math.min(h,s-j),x0+(h2(j,tk,35)-.5)*R*D*2.6*k|0,y0+j,s,Math.min(h,s-j));if(z>.965){x.fillStyle=z>.982?'#fff':'#000';x.fillRect(x0+h2(j,tk,36)*s,y0+j,s*.25,h)}j+=h}x.restore()}
+  for(const q of Tear.clump(tk*7919+1,0,0,s,s,{cell:Math.max(3,s/9|0),unit:1.6*D,fill:.35+.55*k,far:R*D*1.5*k})){if(q.k>.95){x.fillStyle=q.k>.98?'#fff':'#000';x.fillRect(x0+q.x+q.dx|0,y0+q.y,q.w,Math.min(q.h,4*D))}else x.drawImage(bc,q.x,q.y,q.w,q.h,x0+q.x+q.dx|0,y0+q.y,q.w,q.h)}x.restore()}
 
 /* ---- loading in: tile by tile, coarse first ---- */
 const lc=document.createElement('canvas'),lg=lc.getContext('2d');
