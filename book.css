@@ -64,3 +64,5 @@
 
 /* where the outline is a shape of its own, the badge moves inside it */
 .ck-clip #bk1.nw::after{content:'';inset:0;right:0;top:0;width:auto;height:auto;border-radius:0;box-shadow:none;border:0;animation:none;transform:none;background:var(--bd);clip-path:var(--ring)}.ck-clip #bk1.nw::before{content:'';position:absolute;right:7px;top:7px;width:9px;height:9px;border-radius:50%;background:#ff5c8a}
+
+#book .toc{gap:5px}#book .toc button{height:49px;--rr:19px;border-radius:19px}#book .toc .po{width:35px;height:35px}#book .toc b{font-size:17px;line-height:1.15}#book .toc small{font-size:12.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#book .toc button>span{min-width:0}
