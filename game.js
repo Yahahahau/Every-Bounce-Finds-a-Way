@@ -42,7 +42,7 @@ function foes(l){const c=deep?Math.min(3,deep.n/2|0):l.ch||0,i=deep?deep.n:lv%6;
 function begin(l,state){
   if(!sim){aim=null;warped=0;Bot.reset();Hole.reset();Mosh.stop();bugged=false}cfg=l;L=mazeOf(l);st=state;wt=0;time=0;gemsGot=0;deaths=0;dead=0;dash=0;front=L.chase?-7:0;moved=0;bits=[];pops=[];waves=[];shake=0;why=null;pilot.path=null;pilot.leg=0;
   for(const d of L.doors){d.open=d.want=d.t=d.shake=0}if(!sim){vx=null;runCoins=0;combo=0}for(const g of L.gems)g.got=0;for(const c of L.coins){c.got=0;c.x=c.x0;c.y=c.y0}for(const c of L.cps)c.on=0;for(const e of L.ents)if(e.k==='sw'){e.on=0;e.pulse=0}
-  Blue.begin(L,{live:!sim&&state!=='demo',lv:deep||l.eye?-1:lv,deep:deep?deep.n:0});EyE.begin(L,eyeBox,!sim&&state!=='demo');Talk.hide();if(!sim){const q=!!L.eye&&sv.set.q==='auto';if(q!==thin){thin=q;size()}}Imps.begin(L,{env:impBox,live:!sim&&state!=='demo',...foes(l)});if(!sim)Scar.begin(L,{live:state!=='demo'&&Imps.on,posts:Imps.posts,eye:!!l.eye,clear:clearLine});{const live=!sim&&state!=='demo';Star.begin(L,{env:starBox,live,want:live&&(l.eye||deep&&deep.n%2===1||!deep&&lv>1&&lv%3!==0)})}L.hasLock=L.doors.some(d=>d.sides);cp={x:0,y:0,d:0,n:3,leg:0};ball=mkBall(0,0);kick.x=kick.y=kick.vx=kick.vy=0;if(!sim){look.x=look.y=0;if(state!=='demo'){cam.x=0;cam.y=0;cam.s=view().s*.55}else{cam.x=0;cam.y=0}}
+  if(!sim||L.eye){Blue.begin(L,{live:!sim&&state!=='demo',lv:deep||l.eye?-1:lv,deep:deep?deep.n:0});EyE.begin(L,eyeBox,!sim&&state!=='demo');Talk.hide();if(!sim){const q=!!L.eye&&sv.set.q==='auto';if(q!==thin){thin=q;size()}}Imps.begin(L,{env:impBox,live:!sim&&state!=='demo',...foes(l)});if(!sim)Scar.begin(L,{live:state!=='demo'&&Imps.on,posts:Imps.posts,eye:!!l.eye,clear:clearLine});{const live=!sim&&state!=='demo';Star.begin(L,{env:starBox,live,want:live&&(l.eye||deep&&deep.n%2===1||!deep&&lv>1&&lv%3!==0)})}}L.hasLock=L.doors.some(d=>d.sides);cp={x:0,y:0,d:0,n:3,leg:0};ball=mkBall(0,0);kick.x=kick.y=kick.vx=kick.vy=0;if(!sim){look.x=look.y=0;if(state!=='demo'){cam.x=0;cam.y=0;cam.s=view().s*.55}else{cam.x=0;cam.y=0}}
 }
 const burst=(x,y,n,c,pw=1)=>{if(sim||calm)return;for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(60,420)*pw;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:rnd(.45,1.1),r:rnd(3,8),c:c||2,k:3+rnd(4)|0,a:rnd(6)})}},wave=(x,y,n,r,c=2)=>{if(!sim)waves.push({x,y,n,r,c,t:0})};
 function shoot(dx,dy,sp){ // direction * power
@@ -466,7 +466,7 @@ function fly(l,setup,land,then){
     if(tall){px=(A[0]+A[2])/2-((B[0]+B[2])/2-old.exit.x);py=A[3]+gap-(B[1]-old.exit.y)}else{px=A[0]-gap-(B[2]-old.exit.x);py=(A[1]+A[3])/2-((B[1]+B[3])/2-old.exit.y)}
     const d=Math.hypot(px,py)||1,nx=-py/d,ny=px/d,K=(u,k)=>[px*(1-u)+nx*d*k,py*(1-u)+ny*d*k],ub=[Math.min(A[0],B[0]-old.exit.x+px),Math.min(A[1],B[1]-old.exit.y+py),Math.max(A[2],B[2]-old.exit.x+px),Math.max(A[3],B[3]-old.exit.y+py)];
     for(const[u,k]of[[.36,.17],[.68,-.15]]){const q=K(u,k),m=420;ub[0]=Math.min(ub[0],q[0]-m);ub[1]=Math.min(ub[1],q[1]-m);ub[2]=Math.max(ub[2],q[0]+m);ub[3]=Math.max(ub[3],q[1]+m)}
-    jr={t:0,old,sn,sx,sy,land,P:[[px,py],K(.36,.17),K(.68,-.15),[0,0]],s0:view().s*.85,s1:Math.min((W-50)/(ub[2]-ub[0]),(H-170)/(ub[3]-ub[1])),mx:(ub[0]+ub[2])/2,my:(ub[1]+ub[3])/2,n:deep?'':String(lv+1),name:deep?(LANG==='en'?'Depth ':'ชั้นที่ ')+(deep.n+1):say(l.name),hit:0,fast:0};cam.x=px;cam.y=py;cam.s=jr.s0;look.x=look.y=0};
+    jr={t:0,old,sn,sx,sy,land,P:[[px,py],K(.36,.17),K(.68,-.15),[0,0]],s0:view().s*.85,s1:Math.min((W-50)/(ub[2]-ub[0]),(H-170)/(ub[3]-ub[1])),mx:(ub[0]+ub[2])/2,my:(ub[1]+ub[3])/2,n:deep?'':String(lv+1),name:deep?deepName(deep.n,l):say(l.name),hit:0,fast:0};cam.x=px;cam.y=py;cam.s=jr.s0;look.x=look.y=0};
   flyScore();
 }
 function flyPos(t){const J=jr;t=clamp(t,0,FLY);let i=t<HOP[1]?0:t<HOP[2]?1:2;const u=(t-HOP[i])/(HOP[i+1]-HOP[i]),a=J.P[i],b=J.P[i+1],e=i<2?lerp(u,1-(1-u)**2,.45):1-(1-u)**3,dx=b[0]-a[0],dy=b[1]-a[1],k=(i%2?-1:1)*.16*Math.sin(Math.PI*e);return[a[0]+dx*e-dy*k,a[1]+dy*e+dx*k]}
@@ -597,7 +597,7 @@ function homeText(){
 }
 const tipOf=l=>say(l.how);
 function hudText(){
-  if(deep){roll('ln',(LANG==='en'?'Depth ':'ชั้นที่ ')+(deep.n+1));$('lg').textContent=(LANG==='en'?'Deepest so far: ':'ลึกสุดที่เคยไป: ')+(sv.deep||0)}else{roll('ln',`${lv+1}. ${say(cfg.name)}`);$('lg').textContent=`${lv+1}. ${say(cfg.name)}`}
+  if(deep){roll('ln',deepName(deep.n,cfg));$('lg').textContent=(LANG==='en'?'Deepest so far: ':'ลึกสุดที่เคยไป: ')+(sv.deep||0)}else{roll('ln',`${lv+1}. ${say(cfg.name)}`);$('lg').textContent=`${lv+1}. ${say(cfg.name)}`}
   Hint.set(`${deep?$('lg').textContent:tipOf(cfg)}<small>${say('กดค้างเพื่อเล็ง ดึงถอยหลัง แล้วปล่อย')}</small><small>${say('ดึงสั้นไปช้า ดึงยาวไปแรง แตะเฉย ๆ คือเบรก')}</small>`);
 }
 function setLang(v){
@@ -643,9 +643,28 @@ function arriveAt(){hud();hudText();greet()}
 function playLevel(i){
   lv=i;deep=null;const l=fateOf(i);theme(l.c);hud();begin(l,'ready');hudText();greet();
 }
-/* endless: every floor is new, and the pilot has to finish it before you get it */
-function proven(n){for(let k=0;k<24;k++){const l={id:'deep',name:'',how:'',c:PALS[(n+k)%6][n%3],spec:deepSpec(n+1,Math.floor(Math.random()*1e6))};sim=true;const S=[sv.set,FX];FX=SD;let ok=false;try{begin(l,'play');pilot.stuck=pilot.fail=0;pilot.go=null;for(let f=0;f<2400&&st==='play'&&deaths<3&&!pilot.stuck;f++){tick(1/60,1/60);pilot.think()}ok=st==='win'}catch{}FX=S[1];sim=false;if(ok)return l}return LV[Math.min(35,n)]}
-function playDeep(keepRun){lv=-1;if(!keepRun||!deep)deep={n:0,lives:3};const l=deep.next||proven(deep.n);deep.next=null;theme(l.c);hud();begin(l,'ready');hudText();Hint.show(1)}
+/* endless: every floor is new, and the pilot has to finish it before you get it.
+   The next one is made while you play this one, a few thousandths of a second in every picture, so nothing stops when a floor begins.
+   The workshop has a game of its own: everything the pilot changes is put aside and brought back, and what you see is never touched */
+const Forge=(()=>{
+let job=null,mine=null,maxMs=0;const last=[];
+const PF=['path','leg','wait','go','stuck','fail','lost','stale'];
+const take=()=>({L,cfg,st,ball,wt,time,gemsGot,deaths,front,dead,cp,dash,bits,pops,waves,shake,why,sim,lastHit,moved,vx,runCoins,combo,comboT,aim,bugged,impHit,warped,FX,k:{...kick},p:PF.map(f=>pilot[f])});
+const give=s=>{({L,cfg,st,ball,wt,time,gemsGot,deaths,front,dead,cp,dash,bits,pops,waves,shake,why,sim,lastHit,moved,vx,runCoins,combo,comboT,aim,bugged,impHit,warped,FX}=s);Object.assign(kick,s.k);PF.forEach((f,i)=>pilot[f]=s.p[i])};
+function*make(n,q){for(let k=0;k<60;k++){
+    const seed=Math.floor(Math.random()*1e6),spec=deepSpec(n+1,seed,last.slice(-Math.min(4,1+n))),t=DEEP.find(a=>a.id===spec.theme),l={id:'deep',name:'',how:'',ch:t.ch,c:PALS[t.ch][seed%3],spec};let m=null;
+    for(let i=0;i<40&&!m;i++){m=tryGrow(spec,seed*7919+i*104729);yield}if(!m)continue;const g=gradeFloor(m);if(g<0)continue;l.maze=m;
+    let ok=false;try{begin(l,'play');pilot.stuck=pilot.fail=0;pilot.go=null;for(let f=0;f<3600&&st==='play'&&deaths<2&&!pilot.stuck;f++){tick(1/60,1/60);pilot.think();if(f%6===5)yield}ok=st==='win'}catch(e){}
+    if(ok){const v=g-deaths*3;if(!q.best||v>q.v){q.best=l;q.v=v}if(++q.ok>=3)return}yield}}
+/* ms: for how long. Without it: until there is one */
+function work(ms){if(!job||job.done)return;const t0=performance.now(),mineS=take();if(job.s)give(job.s);sim=true;aim=null;vx=null;FX=SD;
+  try{for(let c=0;c<1e6;c++){if(job.it.next().done){job.done=true;break}if(ms?performance.now()-t0>ms:job.best)break}}finally{job.s=take();give(mineS)}
+  const d=performance.now()-t0;if(ms&&d>maxMs)maxMs=d}
+const want=n=>{if(!job||job.n!==n){job={n,best:null,v:0,ok:0,done:false,s:null};job.it=make(n,job)}};
+function get(n){want(n);if(!job.best)work(0);const l=job.best||LV[Math.min(35,n)];job=null;if(l.spec.theme)last.push(l.spec.theme);if(last.length>6)last.shift();return l}
+return{want,work,get,get dbg(){return{maxMs,ok:job&&job.ok,done:job&&job.done,last}}}})();
+const deepName=(n,l)=>{const t=deepTheme(l),a=(LANG==='en'?'Depth ':'ชั้นที่ ')+(n+1);return t?a+' · '+(LANG==='en'?t.e:t.n):a};
+function playDeep(keepRun){lv=-1;if(!keepRun||!deep)deep={n:0,lives:3};const l=deep.next||Forge.get(deep.n);deep.next=null;theme(l.c);hud();begin(l,'ready');hudText();Hint.show(1)}
 function showRes(){
   const en=LANG==='en';if(deep){$('rh').textContent=say('จบการดำดิ่ง');$('rp').textContent=en?`You reached depth ${deep.n+1}. Deepest: ${Math.max(sv.deep||0,deep.n)} cleared`:`ไปถึงชั้นที่ ${deep.n+1} ผ่านมากสุด ${Math.max(sv.deep||0,deep.n)} ชั้น`;$('rn').textContent=say('ดำใหม่')}
   else{$('rh').textContent=say(cfg.eye?'หนี EyE พ้นแล้ว!':'ผ่านแล้ว!');$('rp').textContent=en?`${why.first?'First clear':'Clear'} bonus ${why.bonus}, balance ${sv.coins}`:`โบนัส${why.first?'ผ่านครั้งแรก':'ผ่านด่าน'} ${why.bonus} เหรียญ ยอดรวม ${sv.coins}`;$('rn').textContent=say(lv<LV.length-1?'ด่านต่อไป':'ดูฉากจบอีกครั้ง')}
@@ -763,7 +782,7 @@ $('movie2').onclick=e=>ending(home,e);
 $('movie').onclick=e=>{wake();film(sv.ch,e,null,(px,py)=>{const l=LV[at(sv.last)],ch=sv.ch;wipe(px,py,l.c,()=>{Cine.stop();sv.ch=ch;home()},true)})};
 $('chs').onclick=e=>{const b=e.target.closest('button');if(b){sv.ch=+b.dataset.c;save();grid()}};
 $('grid').onclick=e=>{const b=e.target.closest('.tile');if(b){wake();goLevel(+b.dataset.i,e,b)}};
-const goFree=(e,b)=>{const l=proven(0);deep={n:0,lives:3,next:l};wipe(...from(e,b),l.c,()=>playDeep(1))};
+const goFree=(e,b)=>{const l=Forge.get(0);deep={n:0,lives:3,next:l};wipe(...from(e,b),l.c,()=>playDeep(1))};
 $('go').onclick=e=>{wake();goLevel(at(sv.last),e)};$('free').onclick=e=>{wake();goFree(e)};
 /* the handbook, from the menu and from the pause screen */
 const openBook=(e,at)=>{if(wiping||Book.on)return;wake();const h=$('home').hidden,hands=new Image();hands.src='cursor/hand.png';Book.open({from:from(e),audio:()=>AC,out:()=>Music.mix,sfx:()=>Music.sfx,vol:()=>sv.set.mute?0:sv.set.mus*sv.set.mus*1.45,fx:()=>sv.set.mute?0:sv.set.vol,play,lang:()=>LANG,say,chapters:CH,coin:COIN,pow:()=>!!sv.pow,
@@ -791,13 +810,14 @@ function scramble(){const t='Every Bounce Finds a Way',el=$('title'),ch='aBcdeHk
 
 /* Steady clock. Safari rounds frame times to whole milliseconds, which makes motion shiver on 120 Hz iPads.
    Find the screen's real frame length and snap to it, paying back any drift slowly. */
-let last=performance.now(),beat=1/60,drift=0,hist=[],late=0,fpsN=0,fpsT=0,cuts=0;
+let last=performance.now(),beat=1/60,drift=0,hist=[],late=0,fpsN=0,fpsT=0,cuts=0,smoothT=0,ups=0;
 function clock(now){
   const raw=Math.max(0,(now-last)/1000);last=now;if(raw>.25){drift=0;return 1/60}
   hist.push(raw);if(hist.length>48)hist.shift();if(hist.length>=12){const m=hist.reduce((a,b)=>a+b,0)/hist.length,ok=hist.filter(v=>Math.abs(v-m)<m*.3);if(ok.length>hist.length*.6)beat=ok.reduce((a,b)=>a+b,0)/ok.length}
   let k=Math.round(raw/beat),dt=k>=1&&k<=4&&Math.abs(raw-k*beat)<Math.max(.0016,beat*.3)?k*beat:raw;
   drift+=raw-dt;const pay=clamp(drift*.04,-dt*.03,dt*.03);drift-=pay;
-  if(sv.set.q==='auto'&&!document.hidden){late=raw>.0215?late+1:Math.max(0,late-.34);if(late>26&&cuts<3){cuts++;cut*=.7;late=0;size()}}
+  if(sv.set.q==='auto'&&!document.hidden){/* a change of scene is not a slow machine: only play itself is judged */late=jr||vx||wiping||raw>.12?late:raw>.0215?late+1:Math.max(0,late-.34);if(late>26&&cuts<3){cuts++;cut*=.7;late=0;size()}
+    /* and once it has been smooth for a good while, the picture gets its sharpness back */smoothT=raw<.0185?smoothT+1:Math.max(0,smoothT-8);if(cuts&&smoothT>1200&&ups<2){ups++;cuts--;cut=cuts?cut/.7:1;smoothT=0;size()}}
   fpsN++;fpsT+=raw;if(fpsT>.5){if(sv.set.fps)$('fps').textContent=`${Math.round(fpsN/fpsT)} FPS  ${cv.width}×${cv.height}`;fpsN=fpsT=0}
   return Math.min(.04,dt+pay);
 }
@@ -810,7 +830,8 @@ let rest=0,restT=0;
   if(Intro.on){Intro.frame(real);if(!Intro.open)return}
   if(Tale.on)Tale.step(real);
   if(Cine.on){Cine.frame(real);drawWipe(now);return}
-  flyStep(real);if(!paused&&!jr&&!Crash.on){Talk.step(real);if(Talk.on)restShape(real)}if(!paused&&!jr&&!(vx&&vx.fly)&&!Crash.on&&!Talk.on&&(st==='demo'?Pix.k<1:Pix.k<.12)){const slow=(aim&&!dead?(sv.set.slow?.1:.4):1)*(calm?1:Imps.slow*Star.slow);tick(real*slow,real);if((st==='win'||st==='lose')&&overT>0&&(overT-=real)<=0){if(deep&&st==='win'){deep.sum=(deep.sum||0)+runCoins;const l=proven(deep.n);deep.next=l;st='win';fly(l,()=>{lv=-1;deep.next=null},()=>arriveAt(),()=>playDeep(1))}else if(st==='win'&&!deep&&lv===LV.length-1&&!sv.tale)ending(home);else showRes()}}
+  /* the next floor, or the first one while the menu is up */if(!wiping&&!jr&&!Tale.on&&!Cine.on&&!Book.on&&!Crash.on){if(deep&&st!=='lose')Forge.want(st==='win'?deep.n:deep.n+1);else if(!deep&&st==='demo')Forge.want(0);if(!vx)Forge.work(real>.02?1:2.5)}
+  flyStep(real);if(!paused&&!jr&&!Crash.on){Talk.step(real);if(Talk.on)restShape(real)}if(!paused&&!jr&&!(vx&&vx.fly)&&!Crash.on&&!Talk.on&&(st==='demo'?Pix.k<1:Pix.k<.12)){const slow=(aim&&!dead?(sv.set.slow?.1:.4):1)*(calm?1:Imps.slow*Star.slow);tick(real*slow,real);if((st==='win'||st==='lose')&&overT>0&&(overT-=real)<=0){if(deep&&st==='win'){deep.sum=(deep.sum||0)+runCoins;const l=Forge.get(deep.n);deep.next=l;fly(l,()=>{lv=-1;deep.next=null},()=>arriveAt(),()=>playDeep(1))}else if(st==='win'&&!deep&&lv===LV.length-1&&!sv.tale)ending(home);else showRes()}}
   /* behind a menu the maze only needs to be looked at now and then */
   const veiled=!Talk.on&&!wiping&&!vx&&!jr&&!Crash.on&&(paused||st==='demo'&&(!$('shop').hidden||!$('set').hidden));Pix.step(real,veiled);const late3=veiled&&!Pix.moving&&++rest%6!==0;restT=late3?restT+real:0;
   if(window.EB?.robot&&(st==='play'||st==='ready')&&!paused&&!jr)pilot.think();Stretch.step(real);feelMain(real);stillPtr(real);if(!late3){draw(paused?0:real);if(!Crash.on&&!jr&&!vx)Pix.draw(x,cv,W,H,D,css(col[0]))}drawWipe(now);drawLiq(now);Hover.frame(real);hudFrame();Star.frame();Star.page(real,Talk.cv);if(!calm&&!Crash.on)Coin.frame(real);stepKnobs(real);preview(real);shopFrame(real);
