@@ -51,7 +51,10 @@ function path(K,T){let i=0;while(i<K.length-2&&T>=K[i+1][0])i++;const a=K[i],b=K
 
 /* ---- Blue. get(i): {x,h,p} of i twelfths ago; x and h in the maze, U: maze units to one of his pixels ---- */
 const lim=(v,m)=>Math.max(-m,Math.min(m,v));
-function follow(get,U=2.5,k=1){const F=[0,1,2,3].map(get),a=F[0],p=a.p;if(!p||!p.v3||!p.h)return a;const by=p.by||0,c=Math.cos(by),s=Math.sin(by),D=[];
+/* his poses come twelve times a second, his place does not. Films say where he is pose by pose; taken over the length of one pose, and evened out, those steps become an even way.
+   Somebody who is suddenly somewhere else (a cut) is there at once */
+function even(get){const a=get(0);if(!a||a.x===undefined)return a;let x=a.x,h=a.h||0,n=1,q=a;for(let i=1;i<8;i++){const b=get(i/8);if(!b||b.x===undefined||Math.hypot(b.x-q.x,(b.h||0)-(q.h||0))>110)break;x+=b.x;h+=b.h||0;n++;q=b}return n>1?{...a,x:x/n,h:h/n}:a}
+function follow(get,U=2.5,k=1){const F=[0,1,2,3].map(get),a=even(get),p=a.p;if(!p||!p.v3||!p.h)return a;const by=p.by||0,c=Math.cos(by),s=Math.sin(by),D=[];
   for(let i=0;i<3;i++){const A=F[i],B=F[i+1];if(!A||!B||!B.p||!B.p.v3){D.push(null);continue}let mx=(A.x-B.x)/U,my=((A.h||0)-(B.h||0))/U+(A.p.dy||0)-(B.p.dy||0);if(Math.hypot(mx,my)>42)mx=my=0;const sp=Math.abs((A.p.spin||0)-(B.p.spin||0))>.45;D.push([lim(mx,11),lim(my,11),[0,1].map(n=>{const u=A.p.h&&A.p.h[n],v=B.p.h&&B.p.h[n];return u&&v&&!sp?[lim(u[0]-v[0],9),lim(u[1]-v[1],9),lim(u[2]-v[2],9)]:[0,0,0]}),A.x-B.x])}
   const W=[-.42*k,.22*k,-.08*k],h=p.h.map((q,n)=>{if(!q)return q;let X=0,Y=0,Z=0;D.forEach((d,i)=>{if(!d)return;const w=W[i];X+=w*(d[2][n][0]+d[0]*c);Y+=w*(d[2][n][1]+d[1]);Z+=w*(d[2][n][2]+d[0]*s)});return[q[0]+lim(X,5),q[1]+lim(Y,5),q[2]+lim(Z,5)]});
   const o={...p,h};if(!p.air&&D[0]&&D[1]){const j=lim(-(D[0][0]-D[1][0])*.22,2);o.lean=(p.lean||0)+Math.round(j)}
@@ -71,4 +74,4 @@ class Cam{constructor(){this.on=false}
 /* ---- lids. want: how eager the eye is to stay open (frightened: 2). Gives how far they are shut, 0..1 ---- */
 function blink(o,dt,want=1,turned=0){o.n=(o.n??1)-dt/want;if(turned>.8&&o.n<2.4&&!(o.b>0)&&Math.random()<dt*9)o.n=0;if(o.n<=0){o.b=.0001;o.n=Math.random()<.17?.24:.9-Math.log(1-Math.random()*.97)*1.9}
   if(o.b>0){o.b+=dt;const u=o.b;if(u>.23){o.b=0;return 0}return u<.06?sm(u/.06):u<.085?1:1-sm((u-.085)/.145)}return 0}
-return{path,wave,drift,breath,ring,sim,Body,follow,linger,Cam,blink,h1,sm}})();
+return{path,wave,drift,breath,ring,sim,Body,follow,even,linger,Cam,blink,h1,sm}})();

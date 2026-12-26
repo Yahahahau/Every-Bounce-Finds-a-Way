@@ -1,5 +1,5 @@
 /* Blue: a small round friend drawn by the maker of the game. He hides inside the rock and hops out to help.
-   He lives on a real pixel grid and moves in whole pixels at 12 poses a second; nothing in between is ever smoothed.
+   His looks and his gestures live on a real pixel grid, 12 poses a second, nothing blended in between. Where he IS does not: his place, his jumps, his walking and the zoom follow the camera in every frame.
    All he can do to the maze is switch a trap off (e.off) and lean on a timed door. */
 const Blue=(()=>{
 const cl_=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -78,6 +78,15 @@ function render(f,fx){
   g.clearRect(0,0,GW,GH);for(let i=0;i<GW*GH;i++)if(G[i]){g.fillStyle=C[G[i]];g.fillRect(i%GW,i/GW|0,1,1)}
 }
 
+/* ---- a pixel picture anywhere, at any size, without a step. Rounding it to whole pixels makes it jump behind a moving camera, and leaving it to the browser makes its pixels unequal.
+   So it is first blown up by a whole number, hard edged, and that is laid down smoothly in its exact place: every pixel stays the same size and only its rim is softened, by less than one pixel of the screen ---- */
+const big=document.createElement('canvas'),bg_=big.getContext('2d');
+function put(x,src,dx,dy,dw,dh){const w=src.width,h=src.height,m=x.getTransform(),z=Math.hypot(m.a,m.b)*dw/w,k=Math.ceil(z-.02);x.save();
+  if(k<=1||k>9){x.imageSmoothingEnabled=k<=1;x.drawImage(src,dx,dy,dw,dh)}
+  else{if(big.width!==w*k||big.height!==h*k){big.width=w*k;big.height=h*k}else bg_.clearRect(0,0,w*k,h*k);bg_.imageSmoothingEnabled=false;bg_.drawImage(src,0,0,w*k,h*k);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';x.drawImage(big,dx,dy,dw,dh)}x.restore()}
+/* one pixel drawing, straight onto the screen: all pixels of a colour in one path, so there are no seams */
+function bits(x,X,Y,rows,s){const by={};rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.')(by[c]=by[c]||[]).push(i,rows.length-1-j)}));for(const c in by){x.fillStyle=C[c];x.beginPath();for(let i=0;i<by[c].length;i+=2)x.rect((X+by[c][i])*s,-(Y+by[c][i+1])*s,s,s);x.fill()}}
+
 /* ---- where he may come out: flat rock, room to stand, out of every trap's sweep ---- */
 function spots(L,x,y,far,floor){const S=[];for(const e of L.edges){if(floor&&e.ny>-.5||e.l<150)continue;for(let a=70;a<=e.l-70;a+=20){const X=e.ax+e.ux*a,Y=e.ay+e.uy*a,d=Math.hypot(X-x,Y-y);if(d<far)S.push({x:X,y:Y,nx:e.nx,ny:e.ny,d})}}return S}
 function free(L,s,soft){const x=s.x+s.nx*28,y=s.y+s.ny*28;if(!openAt(L,s.x+s.nx*100,s.y+s.ny*100))return false;
@@ -132,7 +141,8 @@ function*smash(e){const m=loc(...trapAt(e))[0]<0?-1:1,h=k=>m>0?{R:k}:{L:k};for(l
 const give=n=>{if(gift||!live)return;gift=1;const[a,b]=out(0,28);env.coin(n,a,b)};
 const twins=e=>L.ents.filter(o=>o===e||o.k===e.k&&e.orb&&o.orb&&Math.hypot(o.x-e.x,o.y-e.y)<3);
 const trapAt=e=>e.k==='saw'?sawAt(e,env.t):e.k==='mine'?mineAt(e,env.t):e.k==='press'?[e.x-e.nx*e.side*30,e.y-e.ny*e.side*30]:[e.x,e.y];
-function show(s,sc){spot=s;script=sc;fx=[];acc=1;cur=null}
+let was=[0,0],is=[0,0],fresh=true;const up=f=>f.dy<0?Math.round(f.dy*1.4):f.dy;
+function show(s,sc){fresh=true;spot=s;script=sc;fx=[];acc=1;cur=null}
 function*life(){yield*rise();if(job==='dig'){yield*joy(1);yield*wait(14);yield*LIFE.hi()}else yield*LIFE[job]()}
 function*ambient(){yield*life()}
 function*helping(e){if(e.k==='sp')yield*pull(e);else{yield*rise();yield*smash(e)}yield*wait(8);yield*dive()}
@@ -158,18 +168,20 @@ function help(e){const[x,y]=trapAt(e);let s;if(e.k==='sp')s={x:e.x,y:e.y,nx:e.sx
   if(!s){for(const o of twins(e))o.off=1;env.boom(x,y);return}show(s,helping(e));cur=e}
 
 function pump(){ // one pose, twelve times a second
-  if(script){const r=script.next();if(r.done){script=null;spot=null;cur=null}else F=flow(r.value,own_)}
-  for(const p of fx){p.t--;if(p.o!==undefined){const a=(p.o+(16-p.t)/9)*Math.PI*2;p.x=Math.cos(a)*9-1;p.y=24+Math.sin(a)*2}else{p.x+=p.vx;p.y+=p.vy;p.vy-=p.g}}fx=fx.filter(p=>p.t>0&&p.y>-1);
+  if(script){const r=script.next();if(r.done){script=null;spot=null;cur=null}else{F=flow(r.value,own_);was=is;is=[F.u,up(F)];if(fresh){was=is;fresh=false}}}
+  for(const p of fx){p.X=p.x;p.Y=p.y;p.t--;if(p.o!==undefined){const a=(p.o+(16-p.t)/9)*Math.PI*2;p.x=Math.cos(a)*9-1;p.y=24+Math.sin(a)*2}else{p.x+=p.vx;p.y+=p.vy;p.vy-=p.g}}fx=fx.filter(p=>p.t>0&&p.y>-1);
   for(const q of tools)if(++q.i===q.n){q.b=trapAt(q.e);for(const o of twins(q.e))o.off=1;env.boom(...q.b)}tools=tools.filter(q=>q.i<q.n*2);
-  if(spot)render(F,fx)}
+  if(spot)render({...F,dy:0,u:0},[])} // the pose alone; where he is comes in draw()
 function step(real,e){env=e;if(!live||!L)return;if(e.beat)beat=1;
   if(!spot||!cur){const w=Q.find(q=>{const[x,y]=trapAt(q);return Math.hypot(x-e.ball.x,y-e.ball.y)<430});if(w&&!e.dead){Q.splice(Q.indexOf(w),1);help(w)}}
   if(!script&&A&&!e.dead&&!(A.e&&A.e.off&&on)){const d=Math.hypot(A.s.x-e.ball.x,A.s.y-e.ball.y);if(d<(job==='dig'?400:460)){on=true;show(A.s,job==='dig'?(function*(){if(!A.e.off)yield*pull(A.e);else yield*rise();yield*wait(10);yield*LIFE.hi()})():ambient())}}
   bonk-=real;if(spot&&script&&!script0&&!cur&&bonk<=0&&F.dy>-3&&F.prop!=='spike'){const b=e.ball,[u,v]=loc(b.x,b.y);if(Math.abs(u)<13&&v>-2&&v<25&&Math.hypot(b.vx,b.vy)>110&&!e.dead){bonk=2.5;script0=script;script=bonked()}}
   acc+=real*FPS;if(acc>3)acc=3;while(acc>=1){acc--;pump()}}
 function draw(x){
-  if(spot&&script){x.save();x.imageSmoothingEnabled=false;x.translate(spot.x,spot.y);x.rotate(Math.atan2(spot.nx,-spot.ny));
-    x.drawImage(cv,(F.u-CX)*PX,-BY*PX,GW*PX,GH*PX);x.restore()}
-  for(const q of tools){const[X,Y]=q.b||trapAt(q.e),k=q.i<=q.n?q.i/q.n:2-q.i/q.n,px=q.a[0]+(X-q.a[0])*k,py=q.a[1]+(Y-q.a[1])*k-Math.sin(k*Math.PI)*34,z=PX*1.25;x.save();x.translate(px-2.5*z,py-2.5*z);x.fillStyle=C.b;x.fillRect(z,0,3*z,5*z);x.fillRect(0,z,5*z,3*z);x.restore()}}
-return{flow,figure,joints,limb,C,HAND,EYE,best,begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
+  const q_=Math.max(0,Math.min(1,acc)),mid=(a,b)=>a+(b-a)*q_;
+  if(spot&&script){x.save();x.translate(spot.x,spot.y);x.rotate(Math.atan2(spot.nx,-spot.ny));const u=mid(was[0],is[0]),h=mid(was[1],is[1]);
+    x.save();if(h<0){x.beginPath();x.rect(-GW*PX,-GH*PX,GW*2*PX,(GH+GH-BY)*PX);x.clip()}put(x,cv,(u-CX)*PX,(-BY-h)*PX,GW*PX,GH*PX);x.restore();
+    for(const p of fx){const X=p.X===undefined?p.x:mid(p.X,p.x),Y=p.Y===undefined?p.y:mid(p.Y,p.y);bits(x,X+u,Y,p.a||[p.c],PX)}x.restore()}
+  for(const q of tools){const[X,Y]=q.b||trapAt(q.e),i_=Math.max(0,q.i-1+q_),k=i_<=q.n?i_/q.n:2-i_/q.n,px=q.a[0]+(X-q.a[0])*k,py=q.a[1]+(Y-q.a[1])*k-Math.sin(k*Math.PI)*34,z=PX*1.25;x.save();x.translate(px-2.5*z,py-2.5*z);x.fillStyle=C.b;x.fillRect(z,0,3*z,5*z);x.fillRect(0,z,5*z,3*z);x.restore()}}
+return{put,flow,figure,joints,limb,C,HAND,EYE,best,begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
 })();

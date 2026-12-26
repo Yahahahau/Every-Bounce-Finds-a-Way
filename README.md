@@ -57,7 +57,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `mosh.js` | Broken pictures: datamoshing (the old frame stays and is replaced block by block), stretched polygons, missing textures |
 | `bounce.js`, `bouncesounds.js` | The voice of the ball: one recording split into tap, body and thud, mixed again for every hit by speed, angle, material and space |
 | `hole.js` | Black holes: the lens that bends the picture, the tide on the ball, the spiral in and the rebirth |
-| `music.js`, `songs.js` | Beat follower and mixer, song list |
+| `music.js`, `songs.js`, `songs2.js` | Beat follower and mixer, and the two song lists (files in `music/` and `music2/`). A song whose file is missing is skipped |
 | `book.js`, `bookdata.js`, `book.css`, `book/` | The handbook: page turning, its words in two languages, and films recorded from the game |
 | `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |
 | `chapters.js`, `intro.js` | Chapter films and the opening |
@@ -67,4 +67,4 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 
 Game, Blue and EyE by Nooby4. Rounded corners adapted from [cornerKit](https://github.com/bejarcode/cornerKit) (see `cornerkit-license.txt`). System font in the error windows: "MS Sans Serif" by lou, CC BY-SA 3.0 (see `winfont-license.txt`). 
 
-Music: *Jazz Hop*, *Upbeat Jazz*, *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game. The handbook plays *bee.* by GroovyDominoes52. Its page-turn sound is by c_janine (Pixabay).
+Music: *Jazz Hop*, *Upbeat Jazz*, *Chill Lofi* and *Jazzy Lofi*, uploaded as no copyright music by Chill - Copyright Free Music. The covers were drawn for this game. *crystal settings* by alyzea, *shop* by nicopatty, *video game lobby* by nicopatty and dashie, *Wii Shop Channel* by Toasty and *Windows 95* by Che Mac and Ed Lake belong to their artists and are used with permission given to Nooby4. The handbook plays *bee.* by GroovyDominoes52. Its page-turn sound is by c_janine (Pixabay).

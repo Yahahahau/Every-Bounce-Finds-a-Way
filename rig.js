@@ -6,7 +6,8 @@
      Rig.clip('punch',t)  Rig.pose('strain')  Rig.mix(a,b,k)   // movement made for films, a single pose, something in between
 
    THE RULES HE MOVES BY (they are the game's; keep them for anything new):
-     1  one grid: a body 18 pixels across, hands of 5 x 5, legs 2 wide, eyes of 4 x 4. One size of pixel, never half a pixel, never smoothed or turned
+     1  one grid: a body 18 pixels across, hands of 5 x 5, legs 2 wide, eyes of 4 x 4. One size of pixel within him, never turned. The grid is his own and goes with him:
+        his place and his size on the screen are exact, never rounded to the grid (Blue.put), so he keeps up with every move and zoom of the camera
      2  12 poses a second. A pose is held, then the next one is there; nothing is blended in between
      3  the body is a flat ball in #3a5fff. Three heights only: normal, pressed (sq 1), stretched (sq -1). It is never scaled, and leaning moves it sideways by whole pixels
      4  hands are loose balls, never joined to the body, always the same size. In the mazes two straight legs; in films each has a hip, a knee and a foot,
@@ -106,7 +107,7 @@ function make(){
     const body=rgb(o.pal?.body||Blue.C.b),ink=rgb(o.pal?.ink||Blue.C.k),to=o.flash?[255,255,255]:o.tint?rgb(o.tint[0]):body,k=o.flash||(o.tint?o.tint[1]:0),pack=a=>(255<<24|R(mx(a[2],to[2],k))<<16|R(mx(a[1],to[1],k))<<8|R(mx(a[0],to[0],k)))>>>0,P1=pack(body),PP=[0,P1,pack(ink),pack(o.pal?.line?rgb(o.pal.line):rgb(Blue.C.l)),pack(rgb(Blue.C.m)),pack(rgb('#ffffff')),pack(rgb(Blue.C.c))],L=o.line&&(a=>(255<<24|a[2]<<16|a[1]<<8|a[0])>>>0)(rgb(o.line)),top=OY-28,low=OY;
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const n=j*W+i;let v=A[n],w=0;if(v)w=PP[v];else if(L&&(i&&A[n-1]||i<W-1&&A[n+1]||j&&A[n-W]||j<H-1&&A[n+W]))w=L;if(w&&o.gone&&h2(i,j,q+11)<o.gone)w=0;if(w&&o.wipe){const y=(j-top)/(low-top);if(o.wipe>0?y<o.wipe:y>1+o.wipe)w=0}u[n]=w}
     g.putImageData(im,0,0);return[c,OX,OY+1]}
-  /* z: screen pixels to one of his. Always whole, so all of his pixels are the same size */
-  function draw(x,X,Y,size,p,o={}){const m=x.getTransform(),sc=Math.hypot(m.a,m.b),z=o.z||Math.max(1,R(size*sc/9)),[s,ox,oy]=render(p,o),px=R((m.a*X+m.c*Y+m.e)/z)*z-ox*z,py=R((m.b*X+m.d*Y+m.f)/z)*z-oy*z;x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;if(o.alpha!==undefined)x.globalAlpha=o.alpha;x.drawImage(s,px,py,W*z,H*z);x.restore();return z}
+  /* z: screen pixels to one of his. Any number: he is exactly where he is meant to be, and exactly as big */
+  function draw(x,X,Y,size,p,o={}){const m=x.getTransform(),sc=Math.hypot(m.a,m.b),z=o.z||Math.max(.5,size*sc/9),[s,ox,oy]=render(p,o),px=m.a*X+m.c*Y+m.e-ox*z,py=m.b*X+m.d*Y+m.f-oy*z;x.save();x.setTransform(1,0,0,1,0,0);if(o.alpha!==undefined)x.globalAlpha=o.alpha;Blue.put(x,s,px,py,W*z,H*z);x.restore();return z}
   return{render,draw}}
 return{make,toFK,toIK,feel,mood,EMO,V,Q,mirror,blend,seq,run,walk,breathe,play,pose,mix,clip,FPS,POSES:P,CLIPS:C,LIVE,ease:E,set tick(v){tick=v}}})();

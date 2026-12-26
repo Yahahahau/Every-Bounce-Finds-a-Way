@@ -21,7 +21,8 @@ function guard(){const w=performance.now()/1000,a=ac.currentTime;if(ac.state!=='
   if(lag>.05){Gd.s++;Gd.ok=0}else{Gd.s=Math.max(0,Gd.s-.34);Gd.ok++}
   if(Gd.s>=2&&!Gd.on){Gd.on=true;Gd.n++;Gd.s=0;Shatter.shut(true);bug.reset();try{localStorage.setItem('zz.snd','1')}catch{}}else if(Gd.on&&Gd.ok>30&&Gd.n<3){Gd.on=false;Shatter.shut(false)}}
 const R={lo:-120,hi:-120,slow:-120,warm:0,init:true,env:0,trans:0};
-const load=i=>blobs[i]||(blobs[i]=fetch(Q[i].src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>Q[i].src));
+/* a song whose file is not there is passed over: the next one plays, never silence */const usable=i=>{for(let n=0;n<TR.length&&i<TR.length&&Q[i].gone;n++)i=(i+1)%TR.length;return i};
+const load=i=>blobs[i]||(blobs[i]=fetch(Q[i].src).then(r=>{if(r.status===404||r.status===410)Q[i].gone=1;if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>Q[i].src));
 function graph(){
   const G=v=>{const g=ac.createGain();g.gain.value=v;return g},Q=(t,f,q,g)=>{const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;if(g!=null)b.gain.value=g;return b};
   const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=10;lim.attack.value=.003;lim.release.value=.16;
@@ -35,7 +36,7 @@ function graph(){
 }
 const over=()=>S.track==='all'&&cur<TR.length?go((cur+1)%TR.length):go(cur);
 async function go(i,from){ // change song: short fade, then swap
-  next=i;const u=await load(i);if(next!==i)return;if(cur>=0&&!el.paused&&cur!==i){fade=0;await new Promise(r=>setTimeout(r,260));if(next!==i)return}
+  i=usable(i);next=i;const u=await load(i);if(next!==i)return;if(Q[i].gone&&i<TR.length&&usable(i)!==i)return go(usable(i));if(cur>=0&&!el.paused&&cur!==i){fade=0;await new Promise(r=>setTimeout(r,260));if(next!==i)return}
   const fresh=cur!==i;cur=i;next=-1;el.src=u;if(from>0)el.addEventListener('loadedmetadata',()=>{try{if(from<el.duration-2)el.currentTime=from}catch{}},{once:true});R.warm=3;R.init=true;fade=1;if(wantPlay)el.play().catch(()=>{});if(fresh&&!(from>=0))shown(Q[i]);if(i<TR.length)load((i+1)%TR.length);
 }
 /* the song breaking down: a short delay line that can be frozen (a skipping disc), a gate (drop-outs), playback speed (a bent tape), a rough shaper (grit) */
