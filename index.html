@@ -172,7 +172,8 @@ body.ate #hud{--bg:#0b0b0e;--ink:#f6f3ee}#info{flex:0 1 330px;min-width:0;backgr
 #hint .tx{position:relative;display:block;padding:9px 18px 10px;transform-origin:50% 50%}#hint .ln{display:block;transform-origin:50% 100%}
 #hint small{font-size:15px;font-weight:500}#hint small.ln{filter:opacity(.85)}
 #hint.still svg{display:none}#hint.still{background:color-mix(in srgb,var(--bg) 82%,var(--ink));border-radius:32px;corner-shape:superellipse(1.78)}
-@media(max-width:699px){#gear2{display:none}}
+@media(max-width:699px){#gear2{display:none}/* the gems move down beside the bar, and the name has the whole line */#info{position:relative}#gm{position:absolute;right:13px;bottom:6px}#gm svg{width:10px;height:12px}#pr{margin-right:43px}}
+@media(max-width:389px){#top{gap:6px;left:8px;right:8px}#info{padding-left:11px;padding-right:11px}#gm{right:11px}#cash{padding:0 11px 0 8px}}
 /* pause: shapes that gain sides, like everything else here */
 #pau{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;animation:veil .25s}#hud,#hero,#list{transition:opacity .4s}body:has(#pau:not([hidden])) :is(#hud,#hint){opacity:.22!important}body:has(#home:not([hidden])):has(:is(#set,#shop):not([hidden])) #hero{opacity:.3}body:has(#home:not([hidden])):has(:is(#set,#shop):not([hidden])) #list{opacity:.5}
 @keyframes veil{from{opacity:0}}

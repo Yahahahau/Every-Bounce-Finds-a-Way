@@ -71,6 +71,8 @@ function brake(){
   wave(b.x,b.y,6,84);if(!sim)dust.brake(b.x,b.y,Math.cos(a)*sp,Math.sin(a)*sp);if(!sim&&st!=='demo'){play('tick',.5,.55);squish(200+sp*.45,24,fpos.x/W*2-1,.7,{mat:'land'})}
 }
 /* money: banked the moment it is touched, dying takes nothing back */
+/* 1234 -> 1.2K, 10002 -> 10K: always rounded down, so it never promises more than there is. The shop shows the exact sum */
+const brief=n=>{for(const[d,u]of[[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=d){const v=n/d;return(v>=100?Math.floor(v):Math.floor(v*10)/10)+u}return String(n)};
 let saveT;const earn=n=>{if(sim||st==='demo')return;sv.coins=(sv.coins||0)+n;runCoins+=n;clearTimeout(saveT);saveT=setTimeout(save,500)};
 function chime(k){if(!AC||sim||st==='demo'||!buf.ping||sv.set.vol<.01)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf.ping;s.playbackRate.value=2**(([0,2,4,7,9][k%5]+12*Math.min(2,k/5|0)+5)/12);g.gain.value=.24*sv.set.vol;s.connect(g).connect(Music.sfx||AC.destination);s.start()}
 function openDoor(d){d.want=1;if(d.timed)d.t=d.timed;wave(d.x,d.y,d.sides||4,150);shake=Math.max(shake,.4);if(!sim&&st!=='demo'){play('win',.35,1.3);play('bass',.35,1.2)}if(!sim)dust.door(d.x,d.y,d.hw,d.hh)}
@@ -446,7 +448,7 @@ function hudFrame(){
   if(hudL!==L){hudL=L;hudV={};pr.querySelectorAll('b').forEach(e=>e.remove());for(const c of L.cps){const e=document.createElement('b');e.style.left=clamp((distAt(L,c.x,c.y)||0)/L.total,0,1)*100+'%';pr.append(e)}$('gm').innerHTML='<svg viewBox="0 0 16 20"><path d="M8 0l8 7-8 13L0 7z"/></svg>'.repeat(L.gems.length);return}
   set('p',Math.round(clamp(L.pz?Riddle.share(L):(distAt(L,ball.x,ball.y)||0)/L.total,0,1)*400)/400,v=>pr.children[0].style.transform=`scaleX(${v})`);set('f',L.chase?Math.round(clamp(front/L.total,0,1)*400)/400:0,v=>pr.children[1].style.transform=`scaleX(${v})`);
   set('c',L.cps.map(c=>c.on?1:0).join(''),v=>{pr.querySelectorAll('b').forEach((e,i)=>e.classList.toggle('on',v[i]==='1'));bump1(v)});set('g',L.gems.map(q=>q.got?1:0).join(''),v=>{[...$('gm').children].forEach((e,i)=>e.classList.toggle('on',v[i]==='1'));bump1(v)});
-  set('m',sv.coins||0,v=>{const q=$('cs');if(q.querySelector('.co'))q.lastChild.textContent=v;else q.innerHTML=COIN+v;const e=$('cash');if(runCoins){Coin.kick(q);e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}});set('l',deep?Math.max(0,deep.lives):-1,v=>{$('lv').hidden=v<0;$('lv').textContent='♥ '+v});set('d',st==='win'||st==='lose',v=>$('hud').classList.toggle('done',v))}
+  set('m',sv.coins||0,v=>{const q=$('cs');if(q.querySelector('.co'))q.lastChild.textContent=brief(v);else q.innerHTML=COIN+brief(v);const e=$('cash');if(runCoins){Coin.kick(q);e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}});set('l',deep?Math.max(0,deep.lives):-1,v=>{$('lv').hidden=v<0;$('lv').textContent='♥ '+v});set('d',st==='win'||st==='lose',v=>$('hud').classList.toggle('done',v))}
 const sab=0;
 /* ---------- the door swallows the picture ----------
    One still of the maze is cut into rings. Each ring turns and shrinks by its own amount, so walls, dots and traps bend
@@ -678,9 +680,12 @@ function grid(){
 function homeText(){
   const en=LANG==='en',l=LV[at(sv.last)];
   $('go').textContent=(Object.keys(sv.done).length?(en?'Next: ':'เล่นต่อ: '):en?'Play: ':'เริ่มเล่น: ')+say(l.name);
-  $('total').innerHTML=COIN+(sv.coins||0)+`<span>${say('ร้านค้า')}</span>`;
+  $('total').innerHTML=COIN+brief(sv.coins||0)+`<span>${say('ร้านค้า')}</span>`;
 }
 const tipOf=l=>say(l.how);
+/* a level with a long name gets smaller letters, so that the whole name is there. Measured again whenever its room changes, as when the coins need another digit */
+const fitName=()=>{const e=$('ln');if(!e.clientWidth)return;e.style.fontSize='';const k=e.clientWidth/e.scrollWidth;if(k<1)e.style.fontSize=Math.max(12,Math.floor(17*k*10)/10-.2)+'px'};
+if(window.ResizeObserver)new ResizeObserver(()=>fitName()).observe($('ln'));new MutationObserver(()=>fitName()).observe($('ln'),{childList:true,characterData:true,subtree:true});
 function hudText(){
   if(deep){roll('ln',deepName(deep.n,cfg));$('lg').textContent=(LANG==='en'?'Deepest so far: ':'ลึกสุดที่เคยไป: ')+(sv.deep||0)}else{roll('ln',`${lv+1}. ${say(cfg.name)}`);$('lg').textContent=`${lv+1}. ${say(cfg.name)}`}
   Hint.set(`${deep?$('lg').textContent:tipOf(cfg)}<small>${say('กดค้างเพื่อเล็ง ดึงถอยหลัง แล้วปล่อย')}</small><small>${say('ดึงสั้นไปช้า ดึงยาวไปแรง แตะเฉย ๆ คือเบรก')}</small>`);
