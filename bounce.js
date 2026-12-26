@@ -35,16 +35,16 @@ function play(out,o){
   const sc=o.scale||[0,2,4,7,9],step=sc[WALK[run%8]%sc.length]*(o.tune===false?0:1),semi=2**((step-3)/12),size=Math.pow(18/(o.size||18),.3),base=m.p*size*mix(.93,1.1,hit)*semi*(1+(g1-.5)*.045);
   const v=(o.vol??1)*(.62+.52*hit)*Math.pow(.86,Math.max(0,heat-1)),len=mix(.13,.3,hit)*(m.q>12?1.25:1);
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=.6;const top=cl((2100+5200*hit*hit+900*gl)*m.lp*mix(.85,1.2,g2),240,15000);lp.frequency.setValueAtTime(top,now);lp.frequency.exponentialRampToValueAtTime(Math.max(180,top*.35),now+len);
-  let head=lp;if(o.bug>0){const s=ac.createWaveShaper();s.curve=crush;const w=ac.createGain(),d=ac.createGain();w.gain.value=.5*o.bug;d.gain.value=1-.45*o.bug;const e=ac.createGain();lp.connect(s).connect(w).connect(e);lp.connect(d).connect(e);head=e}
+  let head=lp;if(o.bug>0&&!Music.strained){const s=ac.createWaveShaper();s.curve=crush;const w=ac.createGain(),d=ac.createGain();w.gain.value=.5*o.bug;d.gain.value=1-.45*o.bug;const e=ac.createGain();lp.connect(s).connect(w).connect(e);lp.connect(d).connect(e);head=e}
   if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=cl((o.x||0)*.6,-.6,.6);head.connect(p);head=p}head.connect(lift(out));
   const strand=(k,rate,gain,at,dst,dur,bend)=>{const b=buf[k];if(!b||gain<.01)return null;const s=ac.createBufferSource(),g=ac.createGain(),t=now+at;s.buffer=b;const r=cl(rate,.3,3);s.playbackRate.setValueAtTime(cl(r*(1+bend),.3,3.4),t);s.playbackRate.exponentialRampToValueAtTime(r,t+dur*.4);g.gain.setValueAtTime(gain,t);g.gain.setValueAtTime(gain,t+dur*.4);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(g).connect(dst);s.start(t);s.stop(t+dur+.02);return g};
   const bend=m.bend*(.35+.65*hit),T=strand('tap'+take,mix(.82,1.3,g2)*Math.sqrt(m.p),v*m.t*(.3+.16*hit)*(1+.6*gl),0,lp,.09,0),B=strand('body'+take,base,v*m.b*.8*(1-.45*gl),0,lp,len,bend);
   strand('thud'+Math.max(0,take-1),Math.sqrt(base)*mix(.92,1.06,g1),v*m.d*(.34+.5*hit*hit)*(1-.35*gl),0,lp,len*1.1,bend*.6);
   /* the material rings along with the strike */
-  for(const[f,a]of m.res){const r=ac.createBiquadFilter(),g=ac.createGain();r.type='bandpass';r.frequency.value=cl(f*semi*(1+(g2-.5)*.03),60,9000);r.Q.value=m.q;g.gain.value=a*(.6+m.q*.085)*(.4+.6*hit);if(T)T.connect(r);if(B)B.connect(r);r.connect(g).connect(lp)}
+  const thin=Music.strained;if(!thin)for(const[f,a]of m.res){const r=ac.createBiquadFilter(),g=ac.createGain();r.type='bandpass';r.frequency.value=cl(f*semi*(1+(g2-.5)*.03),60,9000);r.Q.value=m.q;g.gain.value=a*(.6+m.q*.085)*(.4+.6*hit);if(T)T.connect(r);if(B)B.connect(r);r.connect(g).connect(lp)}
   /* the far wall answers */
-  if(o.room>70&&hit>.2){const at=cl(o.room/3600,.028,.17);strand('body'+Math.min(3,take+1),base*.97,v*.2*m.b*(1-o.room/900),at,lp,len*.7,0)}
+  if(!thin&&o.room>70&&hit>.2){const at=cl(o.room/3600,.028,.17);strand('body'+Math.min(3,take+1),base*.97,v*.2*m.b*(1-o.room/900),at,lp,len*.7,0)}
   /* a broken place says it twice, or three times */
-  if(o.bug>.3)for(let i=1;i<2+(n%3===0);i++)strand('body'+take,base*(i%2?1.5:.75),v*.3*o.bug,.034*i+.012*g1,lp,.045,0);
+  if(!thin&&o.bug>.3)for(let i=1;i<2+(n%3===0);i++)strand('body'+take,base*(i%2?1.5:.75),v*.3*o.bug,.034*i+.012*g1,lp,.045,0);
   ends.push(now+len+.1);return true}
 return{init,play,room:c=>ROOM[c]||'rock',MAT,get ready(){return!!buf.body0},get run(){return run}}})();
