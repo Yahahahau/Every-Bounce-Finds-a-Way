@@ -229,7 +229,7 @@ window.CALM=calm;const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),css=(c
 const lum=h=>{const [r,g,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b},ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const onAcc=c=>ratio(c[2],c[0])>=ratio(c[2],c[1])?c[0]:c[1];
 function theme(c){tgt=[c[0],c[1],c[2],c[3]||'#ff5468'].map(hex);const s=document.documentElement.style;s.setProperty('--hz',c[3]||'#ff5468');s.setProperty('--on',onAcc(c));s.setProperty('--bg',c[0]);s.setProperty('--ink',c[1]);s.setProperty('--acc',c[2]);document.querySelector('meta[name=theme-color]').content=c[0]}
-const LIMIT={auto:3e6,smooth:1.4e6,sharp:9e6};let cut=1;
+const LIMIT={auto:3e6,smooth:1.4e6,sharp:9e6};let cut=1,lite=false; // lite: a slow machine also gets fewer specks and one glow less
 let thin=false; // EyE's levels are drawn in coarse pixels anyway, so on automatic quality they get fewer real ones
 function size(){W=View.W;H=View.H;D=Math.min(View.dpr,2,Math.max(.75,Math.sqrt((LIMIT[sv.set.q]||3e6)*(thin?.6:1)*cut/(W*H))));cv.width=Math.round(W*D);cv.height=Math.round(H*D)}
 function view(){ // centre of the picture on screen, and how big the world is: only the neighbourhood is ever visible
@@ -289,7 +289,7 @@ function draw(real){
   x.setTransform(D,0,0,D,0,0);x.fillStyle=css(bg);x.fillRect(0,0,W,H);const ate=L.eye&&!jr&&EyE.rear(x,W,H,cam.x*S,cam.y*S,scr.x+(b.x-cam.x)*S,scr.y+(b.y-cam.y)*S),K1=ate?[0,0,0]:bg,K2=ate?[255,255,255]:ink;{const q=!!ate;if(document.body.classList.contains('ate')!==q)document.body.classList.toggle('ate',q)}
   if(sv.set.viz!=='off'){ // music bars live inside the rock
     const wideH=home&&W>=900,X1=wideH?W/2:W,base=home?(wideH?H:Math.max(330,H*.48)-$('home').scrollTop+26):H,top=(home?(wideH?H*.5:base*.7):H*.62)*(1+bump*.05),hf=Math.min(Music.N,Math.max(9,Math.round(X1/46))),n=hf*2-1,w=X1/n,tight=sv.set.viz==='solid',gw=tight?w+.6:w*.62;
-    for(const [arr,c,a] of [[Music.slow,K2,.05],[Music.bars,ac,.15]]){x.fillStyle=ate?css(c,a*1.6):blendc(bg,c,a);x.beginPath();for(let i=0;i<n;i++){const d=Math.abs(i-hf+1)/(hf-1)*(Music.N-1),j=Math.floor(d),q=arr[j]+(arr[Math.min(Music.N-1,j+1)]-arr[j])*(d-j),h=Math.round(q*top*(1-.35*d/Music.N));if(h>1)x.rect(i*w+(w-gw)/2,base-h,gw,h+(home?60:0))}x.fill()}}
+    for(const [arr,c,a] of lite?[[Music.bars,ac,.15]]:[[Music.slow,K2,.05],[Music.bars,ac,.15]]){x.fillStyle=ate?css(c,a*1.6):blendc(bg,c,a);x.beginPath();for(let i=0;i<n;i++){const d=Math.abs(i-hf+1)/(hf-1)*(Music.N-1),j=Math.floor(d),q=arr[j]+(arr[Math.min(Music.N-1,j+1)]-arr[j])*(d-j),h=Math.round(q*top*(1-.35*d/Music.N));if(h>1)x.rect(i*w+(w-gw)/2,base-h,gw,h+(home?60:0))}x.fill()}}
   const ox=scr.x-cam.x*S+rnd(-sh,sh)+(calm?0:kick.x*S),oy=scr.y-cam.y*S+rnd(-sh,sh)+(calm?0:kick.y*S);{const c=Math.cos(tilt)*D*S,s=Math.sin(tilt)*D*S,X=cam.x,Y=cam.y;x.setTransform(c,s,-s,c,D*(ox+cam.x*S)-(c*X-s*Y),D*(oy+cam.y*S)-(s*X+c*Y))}x.lineJoin=x.lineCap='round';x.textAlign='center';x.textBaseline='middle';
   const vx0=-ox/S-80,vy0=-oy/S-80,vx1=(W-ox)/S+80,vy1=(H-oy)/S+80,seen=(X,Y,m=160)=>X>vx0-m&&X<vx1+m&&Y>vy0-m&&Y<vy1+m;
   if(jr){const P0=wallPath(jr.old),c=jr.c0;x.save();x.translate(jr.P[0][0]-jr.old.exit.x,jr.P[0][1]-jr.old.exit.y);x.fillStyle=blendc(c[0],c[1],.16);x.fill(P0);x.strokeStyle=css(c[1],.85);x.lineWidth=2.6/S;x.stroke(P0);
@@ -303,7 +303,7 @@ function draw(real){
     const C=[blendc(K1,K2,.12),blendc(K1,ac,.42),blendc(K1,ac,.8)],on=(X,Y)=>X>vx0-20&&X<vx1+20&&Y>vy0-20&&Y<vy1+20,hop=Math.min(real,.05);for(const R of Rim.walls(L)){if(!paused)Rim.step(R,hop,[b.x,b.y],pn,Music,on);Rim.paint(x,R,sv.set.viz,C,on)}}
   const floor_=blendc(bg,ink,.115+.07*Math.max(0,bump)+.02*amp),pit3=!!L.pz&&!jr,low=f=>pit3?Deep.at(x,Deep.F,f):f();
   /* the second part has depth: the way is sunk into the rock (deep.js) */if(pit3)Deep.eye((W/2-ox)/S,(H/2+Math.min(H*.42,360)-oy)/S);
-  x.save();if(pit3)Deep.room(x,P,L.loops,blendc(bg,ink,.5),floor_,(a,b,c,d)=>ox+c*S>-90&&ox+a*S<W+90&&oy+d*S>-90&&oy+b*S<H+90);else{x.fillStyle=floor_;x.fill(P);x.clip(P)}
+  x.save();if(pit3)Deep.room(x,P,L.loops,blendc(bg,ink,.3),floor_,(a,b,c,d)=>ox+c*S>-90&&ox+a*S<W+90&&oy+d*S>-90&&oy+b*S<H+90);else{x.fillStyle=floor_;x.fill(P);x.clip(P)}
   /* and round everything round that stands on the floor */
   low(()=>{if(sv.set.viz!=='off'&&pn&&!jr){const C=[css(ink,.1),css(ac,.3),css(ac,.75)],hop=paused?0:Math.min(real,.05),disc=(id,X,Y,R,g)=>{if(!seen(X,Y,R+70))return;const c=Rim.circle(id,X,Y,R);if(hop)Rim.step(c,hop,[b.x,b.y],pn*g,Music);Rim.paint(x,c,sv.set.viz,C)};
     if((L.exit.s??1)>.98)disc('exit',L.exit.x,L.exit.y,108,.62);if(L.pz)for(const z of L.pz)if(z.k==='vault')disc('vault',z.x,z.y,156,.8);for(const e of L.ents)if(e.k==='hole'&&e.off!==1)disc('h'+e.x+e.y,e.x,e.y,e.r+10,.5)}
@@ -342,7 +342,7 @@ function draw(real){
   for(const d of L.doors)if(seen(d.x,d.y,300+Math.max(d.hw,d.hh))){d.shake=Math.max(0,d.shake-real*3);const o=smooth(d.open),j=Math.sin(d.shake*30)*5*d.shake,v=d.hw<d.hh,l=(v?d.hh:d.hw)*(1-o);x.fillStyle=css(ac);for(const s of[-1,1]){const X=v?d.x+j-d.hw:s<0?d.x-d.hw:d.x+d.hw-l,Y=v?(s<0?d.y-d.hh:d.y+d.hh-l):d.y+j-d.hh;x.beginPath();x.roundRect(X,Y,v?d.hw*2:l,v?l:d.hh*2,6);x.fill()}
     if(d.sides&&o<.9){const k=1-o;x.fillStyle=css(bg);x.beginPath();x.arc(d.x+j,d.y,42*k,0,TAU);x.fill();x.strokeStyle=css(ac);x.lineWidth=6;gonP(d.x+j,d.y,33*k,d.sides,-TAU/4);x.stroke();x.fillStyle=css(ink);x.font='700 28px Fredoka,Mitr,sans-serif';Txt(x,d.sides,d.x+j,d.y+2*k,k)}
     if(d.timed&&d.t>0){x.strokeStyle=css(d.t<2?hz:ac);x.lineWidth=7;x.beginPath();x.arc(d.x,d.y,24,-TAU/4,-TAU/4+TAU*d.t/d.timed);x.stroke()}}
-  if(!jr){const dt=paused?0:Math.min(real,.05);if(!calm&&dt)air(dt,seen,[vx0,vy0,vx1,vy1]);dust.step(dt,b);dust.draw(x,[bg,ink,ac,hz],(X,Y)=>seen(X,Y,20))}
+  if(!jr){const dt=paused?0:Math.min(real,.05);if(!calm&&dt)air(lite?dt*.35:dt,seen,[vx0,vy0,vx1,vy1]);dust.step(dt,b);dust.draw(x,[bg,ink,ac,hz],(X,Y)=>seen(X,Y,20))}
   if(!jr&&!home){if(!dead&&!vx)Imps.glow(x,b,real);Talk.world(x,b);if(!vx)Star.draw(x,b,paused?0:real,{ac:css(ac),ink:css(ink),bg:css(bg),hz:css(hz),acc:css(ac)})}
   if(L.pz){RB.see=seen;Riddle.under(x,now,dead||jr||vx||home?null:b)}
   if(L.exit.gw&&!Hole.calm&&(!vx||!vx.snap)&&!jr)Hole.floor(x,L.exit,ac,css,ink);
@@ -350,7 +350,7 @@ function draw(real){
     if(Hole.sw&&!Hole.held)inHole();function inHole(){Hole.body(x,BR,r=>{const tr=()=>{x.beginPath();x.arc(0,0,r,0,TAU)};if(!Skins.paint(x,sv.skin,0,0,r,tr,0,0,skinQ(b,now),css(ink,.92))){x.fillStyle=Skins.tint||css(ac);tr();x.fill()}})}}
   if(!dead&&st!=='lose'&&!vx&&!jr){if(!Hole.held){const z=pit3?Riddle.depth(b):0;if(z)Deep.at(x,z,()=>drawBall(b,ac,ink,now,real));else drawBall(b,ac,ink,now,real)}if(pit3)Riddle.mid(x,now);if(!home)Star.shell(x,b,paused?0:real,{ink:css(ink),bg:css(bg)})}
   x.restore();
-  x.strokeStyle=css(ink,.95);x.lineWidth=Math.max(3.4,2.2/S)+Math.max(0,bump)*9;x.stroke(P);if(amp>.05){x.strokeStyle=css(ac,.34*amp);x.lineWidth=15*amp;x.stroke(P)}
+  x.strokeStyle=css(ink,.95);x.lineWidth=Math.max(3.4,2.2/S)+Math.max(0,bump)*9;x.stroke(P);if(amp>.05&&!lite){x.strokeStyle=css(ac,.34*amp);x.lineWidth=15*amp;x.stroke(P)}
   if(pit3)Riddle.front(x,now);
   /* in front of the maze: the slime that stays, those who live in it, then EyE */
   if(!jr&&!home){Scar.front(x,[vx0,vy0,vx1,vy1],b,paused?0:real);Scar.sparks(x);if(Imps.on&&!EyE.filming)Imps.draw(x,paused?0:real,b,!!L.eye&&!EyE.filming||ink[0]+ink[1]+ink[2]<380,[vx0,vy0,vx1,vy1])}
@@ -837,7 +837,7 @@ const TABS=[['play','การเล่น'],['ball','ลูกบอล'],['snd
 const showTab=v=>{const o=TABS.findIndex(q=>q[0]===setTab),n=TABS.findIndex(q=>q[0]===v);setTab=v;setA.settle?.();for(const e of setIn.children){e.style.setProperty('--from',(n<o?-46:46)+'px');e.hidden=e.dataset.s!==v}setIn.scrollTop=0;SK?.forEach(k=>k.sync())};
 segment($('stb'),TABS.map(([k,n])=>[k,TICO[k]+`<span>${say(n)}</span>`]),()=>setTab,showTab);
 const GROUP={play:['sens','line','slow'],ball:['pre','soft','stretch','wob','hold'],snd:['mus','vol','mute','bnc','focus'],pic:['q','punch','shake','viz','tear','fps'],gen:['edge','ui','hov','intro']};
-for(const b of document.querySelectorAll('.rst'))b.onclick=()=>{for(const k of GROUP[b.dataset.r])SS[k]=SET0[k];save();SK.forEach(k=>k.sync());$('fps').hidden=!SS.fps;View.mode(SS.ui);cut=1;cuts=0;size();window.tickSnd?.(.7)};
+for(const b of document.querySelectorAll('.rst'))b.onclick=()=>{for(const k of GROUP[b.dataset.r])SS[k]=SET0[k];save();SK.forEach(k=>k.sync());$('fps').hidden=!SS.fps;View.mode(SS.ui);cut=1;cuts=0;vain=0;capped=lite=false;learn();window.tickSnd?.(.7)};
 const pv={b:null,t:0,i:0};
 function preview(dt){ // a ball hopping flat floor -> dome -> bowl -> another ball
   const c=$('pv'),w=c.clientWidth,h=c.clientHeight;if($('set').hidden||!w)return;const d=Math.min(View.dpr,2);if(c.width!==(w*d|0)){c.width=w*d;c.height=h*d}
@@ -907,14 +907,18 @@ function scramble(){const t='Every Bounce Finds a Way',el=$('title'),ch='aBcdeHk
 
 /* Steady clock. Safari rounds frame times to whole milliseconds, which makes motion shiver on 120 Hz iPads.
    Find the screen's real frame length and snap to it, paying back any drift slowly. */
-let last=performance.now(),beat=1/60,drift=0,hist=[],late=0,fpsN=0,fpsT=0,cuts=0,smoothT=0,ups=0;
+let last=performance.now(),beat=1/60,drift=0,hist=[],late=0,fpsN=0,fpsT=0,cuts=0,smoothT=0,ups=0,pace=1/60,pace0=1,vain=0,capped=false;
+/* what this machine can do is remembered, so that a slow phone does not have to stumble again next time */
+function learn(){size();try{localStorage.setItem('zz.pace',cuts)}catch{}} // about this machine, so it stays out of the save that travels
+try{const n=+localStorage.getItem('zz.pace');if(sv.set.q==='auto'&&n>0){cuts=Math.min(2,n);cut=.7**cuts;lite=cuts>1;size()}}catch{}
 function clock(now){
   const raw=Math.max(0,(now-last)/1000);last=now;if(raw>.25){drift=0;return 1/60}
   hist.push(raw);if(hist.length>48)hist.shift();if(hist.length>=12){const m=hist.reduce((a,b)=>a+b,0)/hist.length,ok=hist.filter(v=>Math.abs(v-m)<m*.3);if(ok.length>hist.length*.6)beat=ok.reduce((a,b)=>a+b,0)/ok.length}
   let k=Math.round(raw/beat),dt=k>=1&&k<=4&&Math.abs(raw-k*beat)<Math.max(.0016,beat*.3)?k*beat:raw;
   drift+=raw-dt;const pay=clamp(drift*.04,-dt*.03,dt*.03);drift-=pay;
-  if(sv.set.q==='auto'&&!document.hidden){/* a change of scene is not a slow machine: only play itself is judged */late=jr||vx||wiping||raw>.12?late:raw>.0215?late+1:Math.max(0,late-.34);if(late>26&&cuts<3){cuts++;cut*=.7;late=0;size()}
-    /* and once it has been smooth for a good while, the picture gets its sharpness back */smoothT=raw<.0185?smoothT+1:Math.max(0,smoothT-8);if(cuts&&smoothT>1200&&ups<2){ups++;cuts--;cut=cuts?cut/.7:1;smoothT=0;size()}}
+  if(sv.set.q==='auto'&&!document.hidden){/* a change of scene is not a slow machine: only play itself is judged */const play_=!(jr||vx||wiping||raw>.12);if(play_)pace+=(raw-pace)*.05;late=!play_?late:raw>.0215?late+1:Math.max(0,late-.34);
+    if(late>26&&cuts<3&&!capped){late=0;/* fewer pixels did not help, twice: the browser itself keeps to a slower beat (to save the battery), or it is not the pixels. Then the picture may as well be sharp */if(cuts&&pace>pace0*.93&&++vain>1){capped=true;cuts=0;cut=1;lite=true}else{pace0=pace;cuts++;cut*=.7;lite=cuts>1}learn()}
+    /* and once it has been smooth for a good while, the picture gets its sharpness back */smoothT=raw<.0185?smoothT+1:Math.max(0,smoothT-8);if(cuts&&smoothT>1200&&ups<2){ups++;cuts--;cut=cuts?cut/.7:1;lite=cuts>1;smoothT=0;learn()}}
   fpsN++;fpsT+=raw;if(fpsT>.5){if(sv.set.fps)$('fps').textContent=`${Math.round(fpsN/fpsT)} FPS  ${cv.width}×${cv.height}`;fpsN=fpsT=0}
   return Math.min(.04,dt+pay);
 }
