@@ -47,6 +47,7 @@ function tryGrow(sp,seed){
     door(s,a,b,timed){const u=b+.6;let o=null;for(const sd of r()<.5?[1,-1]:[-1,1]){o=alcove(s,Math.round(a+1),sd,3);if(o)break}if(!o){const[x,y]=W(s,a,(r()<.5?1:-1)*(s.h-.1));o={x,y}}const dr=mkDoor(s,u);dr.timed=timed?7.5-2.2*d:0;add('sw',s,0,0,{x:o.x,y:o.y,door:dr});s.legs.push({x:o.x,y:o.y,sw:1},{x:W(s,u+1.2,0)[0],y:W(s,u+1.2,0)[1],pass:dr})},
     lock(s,a,b){const u=b+.6,dr=mkDoor(s,u);dr.sides=ri(4,7);s.legs.push({x:W(s,u-1.6,0)[0],y:W(s,u-1.6,0)[1],lock:dr},{x:W(s,u+1.2,0)[0],y:W(s,u+1.2,0)[1],after:dr});if(b-a>4)spikes(s,a+1.2,r()<.5?1:-1,1.8)}};
   GAD.timer=(s,a,b)=>GAD.door(s,a,b,1);
+  /* the town of the third part has furniture of its own (grin.js) */if(sp.tw)Object.assign(GAD,Grin.gadgets({GAD,add,W,half,spikes,per,alcove,mkDoor:(s,u)=>mkDoor(s,u),r,ri,pick,sp,gems}));
   /* only below, in the endless maze: a comb of spikes with a winding gap, and a row of small saws that runs like a wave */
   GAD.comb=(s,a,b)=>{const p=r()*6,W_=half(s)*2,gap=2.5-.5*d;if(s.h===1)return GAD.spikes(s,a,b);for(let u=a+.4;u<=b;u+=1.15){const c=Math.sin(u*.75+p)*(W_-gap)/2,up=W_/2+c-gap/2,dn=W_/2-c-gap/2;if(up>.45)spikes(s,u,-1,1,{h:up*T});if(dn>.45)spikes(s,u,1,1,{h:dn*T})}};
   GAD.sweep=(s,a,b)=>{const n=Math.max(2,Math.min(5,Math.round((b-a)/1.6))),p=per(3.4,2.3),v=half(s)*.8;for(let i=0;i<n;i++)add('saw',s,a+(b-a)*(i+.5)/n,0,{r:T*(s.h===1?.34:.42),ax:-s.dy*v*T,ay:s.dx*v*T,per:p,ph:i*.13})};
@@ -67,7 +68,7 @@ function tryGrow(sp,seed){
     if(++sinceCp>=(d<.4?3:4)&&i<sp.n-1){sinceCp=0;cps.push({x:(s.x+s.dx*s.L)*T,y:(s.y+s.dy*s.L)*T,on:0})}});
   /* 3. three gems, off the beaten track */
   const cand=segs.map((s,i)=>i).filter(i=>i>0);for(let i=cand.length;i-->1;){const j=ri(0,i);[cand[i],cand[j]]=[cand[j],cand[i]]}
-  for(const want of[1,0])for(const i of cand){if(gems.length>=3)break;const s=segs[i];if(s.gem)continue;if(want){if(/door|timer|warp|spin/.test(s.g)||s.form==='neck')continue;const u=Math.round(s.L*.5),o=alcove(s,u,r()<.5?1:-1,3)||alcove(s,u,1,3)||alcove(s,u,-1,3);if(!o)continue;s.gem=1;for(let k=ents.length;k--;){const e=ents[k];if(e.k==='sp'&&Math.hypot(e.x-o.mouth[0]*T,e.y-o.mouth[1]*T)<e.len/2+T*1.7)ents.splice(k,1);else if(e.k==='press'&&Math.hypot(e.x-o.mouth[0]*T,e.y-o.mouth[1]*T)<T*2.4)ents.splice(k,1);else if(e.k==='beam'&&Math.abs((e.x-o.x)*s.dx+(e.y-o.y)*s.dy)<T*1.7)ents.splice(k,1)}gems.push({x:o.x,y:o.y,got:0})}else{const[x,y]=W(s,s.L,0);s.gem=1;if(cps.some(c=>c.x===x&&c.y===y))continue;gems.push({x:x+(r()<.5?1:-1)*T*.6,y:y+(r()<.5?1:-1)*T*.6,got:0})}}
+  for(const want of[1,0])for(const i of cand){if(gems.length>=3)break;const s=segs[i];if(s.gem)continue;if(want){if(/door|timer|warp|spin|photo|smile|bare|laugh|fear|anger|both/.test(s.g)||s.form==='neck')continue;const u=Math.round(s.L*.5),o=alcove(s,u,r()<.5?1:-1,3)||alcove(s,u,1,3)||alcove(s,u,-1,3);if(!o)continue;s.gem=1;for(let k=ents.length;k--;){const e=ents[k];if(e.k==='sp'&&Math.hypot(e.x-o.mouth[0]*T,e.y-o.mouth[1]*T)<e.len/2+T*1.7)ents.splice(k,1);else if(e.k==='press'&&Math.hypot(e.x-o.mouth[0]*T,e.y-o.mouth[1]*T)<T*2.4)ents.splice(k,1);else if(e.k==='beam'&&Math.abs((e.x-o.x)*s.dx+(e.y-o.y)*s.dy)<T*1.7)ents.splice(k,1)}gems.push({x:o.x,y:o.y,got:0})}else{const[x,y]=W(s,s.L,0);s.gem=1;if(cps.some(c=>c.x===x&&c.y===y))continue;gems.push({x:x+(r()<.5?1:-1)*T*.6,y:y+(r()<.5?1:-1)*T*.6,got:0})}}
   if(gems.length<3)return null;
   for(const g of gems)for(const e of ents)if(e.k==='saw'&&Math.hypot(e.x-g.x,e.y-g.y)<T*1.2)return null;
   route.at(-1).exit=1;if(V){const air=(x,y)=>isOpen(Math.round(x/T),Math.round(y/T));/* nothing may sit in the rock, or run through it */for(let k=ents.length;k--;){const e=ents[k];if(e.k==='sp'||e.k==='sw'||e.k==='gate'||e.k==='flow'||e.k==='press')continue;let ok=air(e.x,e.y);if(ok&&e.k==='saw'&&!e.orb)for(let q=-1;q<=1&&ok;q+=.125)ok=air(e.x+e.ax*q*.92,e.y+e.ay*q*.92);if(ok&&e.k==='mine')ok=['1,0','-1,0','0,1','0,-1'].every(p=>{const[a,b]=p.split(',');return air(e.x+a*e.r,e.y+b*e.r)});if(!ok&&e.k!=='spin')ents.splice(k,1)}}
@@ -185,9 +186,10 @@ function dread(e,x,y,t){if(e.off)return 1e9;switch(e.k){
   case'hole':return Math.max(0,Math.hypot(x-e.x,y-e.y)-e.r+4);
   case'press':{const o=pressOut(e,t)*e.full;const a=(x-e.x)*e.dx+(y-e.y)*e.dy,b=((x-e.x)*e.nx+(y-e.y)*e.ny)*-e.side;return Math.hypot(Math.max(0,Math.abs(a)-e.w/2+3),Math.max(0,b-o+3))}
   case'beam':return beamOn(e,t)>0?Math.max(0,segD(x,y,e.x-e.nx*e.half,e.y-e.ny*e.half,e.x+e.nx*e.half,e.y+e.ny*e.half)-3):1e9;
-  case'spin':{let m=Math.hypot(x-e.x,y-e.y)-16;for(let i=0;i<e.arms;i++){const q=t/e.per*TAU2+i*TAU2/e.arms;m=Math.min(m,segD(x,y,e.x,e.y,e.x+Math.cos(q)*e.len,e.y+Math.sin(q)*e.len)-4)}return Math.max(0,m)}}
+  case'spin':{let m=Math.hypot(x-e.x,y-e.y)-16;for(let i=0;i<e.arms;i++){const q=t/e.per*TAU2+i*TAU2/e.arms;m=Math.min(m,segD(x,y,e.x,e.y,e.x+Math.cos(q)*e.len,e.y+Math.sin(q)*e.len)-4)}return Math.max(0,m)}
+  case'bite':case'maw':case'boss':return Grin.dread(e,x,y,t)}
   return 1e9}
-const still=e=>e.k==='sp'&&!e.per||e.k==='hole';
+const dreadAll=dread,still=e=>e.k==='sp'&&!e.per||e.k==='hole';
 function deadly(L,x,y,t,r,front){for(const e of L.ents){if(Math.abs(e.x-x)>420||Math.abs(e.y-y)>420)continue;if(dread(e,x,y,t)<r)return e}if(front>0){const d=distAt(L,x,y);if(d!==undefined&&d<front)return{k:'flood'}}return null}
 /* push a circle out of the walls and closed doors; returns the contact normal */
 const HIT={x:0,y:0,nx:0,ny:0,door:null,pz:null};
@@ -196,12 +198,13 @@ function solid(L,x,y,r,bare){
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(!L.isOpen(tx+i,ty+j))test((tx+i-.5)*T,(ty+j-.5)*T,(tx+i+.5)*T,(ty+j+.5)*T,null);
   if(!bare)for(const d of L.doors)if(d.open<.75&&Math.abs(d.x-x)<d.hw+90&&Math.abs(d.y-y)<d.hh+90)test(d.x-d.hw,d.y-d.hh,d.x+d.hw,d.y+d.hh,d);
   /* the things of the second part (puzzle.js) know their own skin */if(!bare&&L.pz){const c=Riddle.touch(L,x,y,best);if(c){hit=HIT;HIT.nx=c.nx;HIT.ny=c.ny;HIT.x=x+c.nx*(r-c.d);HIT.y=y+c.ny*(r-c.d);HIT.door=null;HIT.pz=c.o}}
+  /* and so do those of the third (grin.js) */if(!bare&&L.tw){const c=Grin.touch(L,x,y,best);if(c){hit=HIT;HIT.nx=c.nx;HIT.ny=c.ny;HIT.x=x+c.nx*(r-c.d);HIT.y=y+c.ny*(r-c.d);HIT.door=null;HIT.pz=c.o}}
   return hit}
 
 /* ---------- chapters and levels ---------- */
-const CH=['ทางหนาม','โรงเลื่อย','ใต้น้ำ','ห้องแสง','มิติบิด','แกนกลาง','ประตูห้าแบบ','ห้องเครื่อง'];
-/* two chapters, and the zones (CH) that belong to each */
-const PARTS=[{name:'เขาวงกตของ EyE',from:0,to:6},{name:'ปริศนาของกุญแจ',from:6,to:8}],partOf=c=>c<6?0:1;
+const CH=['ทางหนาม','โรงเลื่อย','ใต้น้ำ','ห้องแสง','มิติบิด','แกนกลาง','ประตูห้าแบบ','ห้องเครื่อง','เมืองยิ้ม','หลังรอยยิ้ม'];
+/* three chapters, and the zones (CH) that belong to each */
+const PARTS=[{name:'เขาวงกตของ EyE',from:0,to:6},{name:'ปริศนาของกุญแจ',from:6,to:8},{name:'ด้านหลังรอยยิ้ม',from:8,to:10}],partOf=c=>c<6?0:c<8?1:2;
 const PALS=[
  [['#1d1436','#f6efff','#ffd23f','#ff5468'],['#262b63','#eceeff','#ffb52e','#ff5c6c'],['#14342b','#e4fff4','#ffd86b','#ff5a5f']],
  [['#ffd23f','#2b1d00','#2a2af0','#d3175a'],['#33231a','#ffeeda','#ffc03d','#ff5436'],['#ff9a62','#2e0d05','#5b1bd1','#c40f3c']],
@@ -210,7 +213,9 @@ const PALS=[
  [['#08040d','#d9ccf5','#ff9d5c','#ff4d8d'],['#4b1670','#f8e8ff','#5cf0c4','#ff6a6a'],['#f6bfd0','#4a0f2e','#4b1fd1','#d3114a']],
  [['#2a0a12','#ffe9e2','#ffcb3d','#ff4a26'],['#0f0c0b','#ffe9e2','#ff9a50','#ff2e4d'],['#3b0d5a','#ffe8ff','#b9ff2e','#ff4d6d']],
  /* the second part */[['#1b0f3b','#efe8ff','#ffe45c','#ff3d7f'],['#46163a','#ffeaf4','#ffc94a','#ff5c5c'],['#12304a','#e6f6ff','#ffd23f','#ff5c8a']],
- [['#232a5e','#edf0ff','#ffce3a','#ff5c8a'],['#0f1030','#eeeaff','#ffe07a','#ff4d8d'],['#123c3a','#e6fff8','#ffd86b','#ff6a6a']]];
+ [['#232a5e','#edf0ff','#ffce3a','#ff5c8a'],['#0f1030','#eeeaff','#ffe07a','#ff4d8d'],['#123c3a','#e6fff8','#ffd86b','#ff6a6a']],
+ /* the third part: the town as it wants to be seen */[['#ffe49a','#3a2300','#1f5fff','#d61f45'],['#ffdccb','#41150e','#1766d6','#c9143f'],['#fff0cc','#33230c','#2a2af0','#c21a3a']],
+ /* and what is behind it: every level has colours of its own */[['#4a4166','#ece6ff','#ffd23f','#ff6f8a'],['#cfeaf2','#12303c','#1f5fff','#d61f45'],['#f08a3c','#2e0c00','#2330d8','#8f0f3a'],['#5a1230','#ffe3e8','#ffd23f','#fff8e6'],['#2a0f2e','#ffe6f4','#ffd23f','#ff5c7a'],['#ffd84a','#2b1500','#1f4fff','#c3123c']]];
 const GADS=[
  [['spikes'],['spikes','pops'],['spikes','spikes','pops'],['spikes','pops'],['spikes','pops','pops'],['spikes','pops']],
  [['saw','spikes'],['saw','rail'],['press','saw'],['rail','press','spikes'],['orbit','saw','press'],['orbit','rail','press','saw']],
@@ -229,7 +234,13 @@ const PART2=36,ROOM_=[
  ['ปริศนาของกุญแจ','ห้าประตู ห้ากุญแจ เริ่มจากบานไหนก่อนก็ได้'],['เสียงในกำแพง','ฟังมันเคาะ แล้วเคาะตอบให้แรงเท่ากัน'],['กังหัน','ผลักให้ช่องว่างหมุนมาหา แล้วลอดไป'],['ลูกกลิ้ง','เด้งจนรูปของเราตรงกับรูบนประตู'],['สวนรังผึ้ง','ชนก้อนไหน เพื่อนของมันพลิกตาม ทำให้สว่างหมด'],['หน้าปัด','ปล่อยให้สีตรงกับวง วงนั้นหมุนเข้าที่ ตรงแล้วล็อกเลย'],
  ['ลูกเต๋าหิน','ชนให้กลิ้งไปนอนบนแผ่นสี่เหลี่ยม'],['ทางของแสง','หมุนกระจก พาแสงไปหาคริสตัล'],['แม่พิมพ์','แท่นลอยเปลี่ยนรูปของเราได้ทันที'],['สองตะเกียง','แสงสองเส้นต้องถึงพร้อมกัน'],['เครื่องจักร','ทุกอย่างที่เคยเจอ ต่อกันเป็นเครื่องเดียว'],['หัวใจของประตู','คำถามเดิมห้าข้อ แต่คราวนี้มันไม่ออมมือ']];
 ROOM_.forEach(([name,how],i)=>LV.push({id:`c${6+(i/6|0)}l${i%6}`,ch:6+(i/6|0),name,how,c:PALS[6+(i/6|0)][i%3],rid:i}));
-const mazeOf=l=>l.maze||(l.maze=l.rid!==undefined?Riddle.level(l.rid):growLevel(l.spec));
+/* part three (grin.js): the town of smiley. cb: the colours while it has its back turned */
+const PART3=48,TOWN=[
+ ['ยินดีต้อนรับ','มันหันหน้า ผนังเหลืองแข็ง มันหันหลัง เหลืองทะลุได้'],['ทุกคนยิ้ม','เหลืองกับม่วงสลับกันแข็ง ดูหน้ามันแทนนาฬิกา'],['ยิ้มหน่อย','นับถึงศูนย์เมื่อไร ต้องเบรกให้นิ่ง'],['รูปหมู่','หยุดให้ทันกล้อง แต่อย่าหยุดในผนัง'],['ร้านหน้ากาก','หน้ากากทำให้เล็งกลับด้าน ชนผนัง 3 ครั้งถึงหลุด'],['เสียงหัวเราะ','ยิงไปพร้อมคลื่น จะแรงกว่า 100'],
+ ['หลังฉาก','ผนังที่ไม่มีความหนาคือฉากปลอม และอย่าขยับตอนมันหันมา'],['กระจก','อีกลูกทำตรงข้ามกับเราเสมอ พาไปให้ถึงพร้อมกัน'],['ยิ้มกว้างกว่านี้','มันกลิ้งตามมาแล้ว ห้ามหยุดนาน'],['ลงคอ','ในนี้มีแรงดึงลง เบรกเกาะได้แค่แป๊บเดียว'],['ที่เก็บสีหน้า','ประตูบางบานอยากเห็นหน้ากลัว บางบานอยากเห็นหน้าโกรธ'],['หันหลังมา','ดูให้ออกว่ามันกำลังยิ้ม หรือกำลังร้องไห้']];
+TOWN.forEach(([name,how],i)=>{const ch=8+(i/6|0);LV.push({id:`c${ch}l${i%6}`,ch,name,how,c:PALS[ch][i<6?i%3:i-6],cb:Grin_BACK(i),gid:i})});
+function Grin_BACK(i){return[['#54496f','#efe9ff','#ffd23f','#ff6f8a'],['#4a4a72','#e9edff','#ffce3a','#ff6b86'],['#5b4c66','#fbeaff','#7fe0ff','#ff7a8a']][i%3]}
+const mazeOf=l=>l.maze||(l.maze=l.gid!==undefined?Grin.level(l.gid):l.rid!==undefined?Riddle.level(l.rid):growLevel(l.spec));
 /* endless: every depth has a theme, never one of the last few, and grows longer and meaner */
 const deepSpec=(n,seed,last=[])=>{const r=rngOf(seed),pk=a=>a[r()*a.length|0],D=n-1;let c=DEEP.filter(t=>t.from<=D&&!last.includes(t.id));if(!c.length)c=DEEP.filter(t=>t.from<=D);/* what has just become possible comes up more often */const t=pk(c.concat(c.filter(q=>q.from>=D-1&&D>0))),P=t.puz||['door','lock','timer'],sh=pk(t.shapes),d=Math.min(1,.08+D*.068),m=Math.min(18,Math.round(7+D*.85)*(sh==='long'?.85:1)|0);
   return{seed,ch:t.ch,n:m,d,g:t.main,p:t.chase||n<2?[]:n>6&&m>11?[pk(P),pk(['door','lock','timer'])]:[pk(P)],water:!!t.water,chase:t.chase?t.chase+Math.min(.5,D*.04):0,theme:t.id,v:{shape:sh,main:t.main,all:[...t.main,...t.also],room:t.room,form:Math.min(.75,t.form+D*.02)}}};

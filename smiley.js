@@ -1,6 +1,6 @@
 /* smiley: the one Chapter 3 is about. Of the same kind as the player's ball (same eyes, same pen), but it has smiled for so long that the line has grown all the way round its head.
    A real solid, worked out in space and drawn as flat vector shapes on a 2D canvas: no library, no pictures, sharp at any size, turned any way.
-   NOT LOADED BY THE GAME YET. Only the model lives here; the chapter is a plan so far.
+   Only the model lives here. What it does is in grin.js, how the town looks in grinview.js, what it says in says.js, its films in reel.js.
 
      Smiley.draw(ctx, x,y, r, {...Smiley.FACES.kind, q:Smiley.Q.ypr(yaw,pitch,roll)})       r: radius of the ball
      Smiley.mix(a,b,k)                   any state between two others (turns go the short way round)

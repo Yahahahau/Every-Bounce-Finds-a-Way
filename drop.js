@@ -30,7 +30,7 @@ function frame(real,b){
   for(let q=Math.min(real,.05);q>0;q-=1/240){const s=Math.min(q,1/240);if(live){spr(w,tw,260,17,s);spr(h,th,300,16,s)}spr(e,b.bad?1:0,190,19,s);spr(open,b.bad&&blink<=0?1:0,240,20,s);spr(face,live&&pt>.12&&!b.bad?1:0,330,17,s);
     for(let i=0;i<N;i++){const a=o[(i+N-1)%N],z=o[(i+1)%N];o[i].v+=((a.x+z.x-2*o[i].x)*520-o[i].x*210-o[i].v*11)*s;o[i].x+=o[i].v*s}}
   blink-=real;if(b.bad&&blink<-1.5-Math.random()*2)blink=.13;
-  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,cw,ch);g.translate(PAD,PAD);const cx=b.W/2,cy=b.H/2,k=cl(e.x,0,1),ink=b.bad||k>.5,fill=ink?'#07070b':'#fffdf5',back=ink?'#ff2850':'#3a5fff';
+  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,cw,ch);g.translate(PAD,PAD);const cx=b.W/2,cy=b.H/2,k=cl(e.x,0,1),ink=b.bad||k>.5,fill=ink?'#07070b':'#fffdf5',back=ink?'#ff2850':b.sm?'#fbc512':'#3a5fff';
   if(phase==='fall'){const u=sm(cl(pt/.3,0,1)),p=from||{x:cx,y:-80},x=mix(p.x,cx,u),y=mix(p.y,cy,u*u)-Math.sin(u*Math.PI)*34,v=1-Math.abs(u-.5)*2;for(const[f,a,b2]of[[back,9,10],[fill,0,0]]){g.fillStyle=f;g.save();g.translate(x+a,y+b2);g.rotate(Math.atan2(cy-p.y,cx-p.x));g.scale(1+.45*v,1-.25*v);g.beginPath();g.arc(0,0,14+26*u,0,TAU);g.fill();g.restore();if(u<.75){neck(p.x+a,p.y+b2,9*(1-u),x+a,y+b2,16,3*(1-u));g.fill()}}return}
   if(phase==='drain'){const u=cl(pt/.4,0,1),q=sm(u);if(u>=1){phase='gone';return}const p=to||{x:cx,y:-90},W=mix(w.x,30,Math.min(1,u*1.9)),H=mix(h.x,30,Math.min(1,u*1.6)),x=mix(cx,p.x,q*q),y=mix(cy,p.y,q*q);for(const[f,a]of[[back,9*(1-u)],[fill,0]]){const P=[];for(let i=0;i<N;i++){const r=outline(i/N,W,H,40,0);P.push([r[0]+x-W/2+Math.sin(i*.9+t*30)*3*u,r[1]+y-H/2])}g.fillStyle=f;trace(P,a,a);g.fill()}return}
   if(phase==='gone')return;

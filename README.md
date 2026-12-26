@@ -8,8 +8,9 @@ A floating ball, a zigzag maze, and a slingshot that slows time. Plain HTML, CSS
 
 Hold anywhere to aim (time slows down), pull back, let go. Short pulls go gently, long pulls go hard, and a tap brakes. Reach the door.
 
-- 48 levels: chapter 1 has six zones, chapter 2 has two, plus an endless dive
+- 60 levels: chapter 1 has six zones, chapters 2 and 3 have two each, plus an endless dive
 - Chapter 2, "Riddle of the Keys": five kinds of puzzle door, stone dice, mirrors and light, floating moulds. No traps, no dying
+- Chapter 3, "Behind the Smile": a town where everybody has to smile. Yellow walls are solid while **smiley** faces you, purple ones when it turns its back. Cameras, masks, laughter, a looking glass, a chase, a throat and a boss. What smiley says depends on the skin you wear
 - Coins, skins and trails
 - **Blue**, a small pixel friend who helps when a trap keeps beating you
 - **EyE**, who owns the last level of every zone in chapter 1 and sometimes turns up elsewhere. Do not leave the results screen open too long.
@@ -45,6 +46,9 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `win.js` | Error windows drawn pixel by pixel, and the copies a hung window leaves behind |
 | `tale.js` | The two ending films, the shader, and the way they wait for a tap |
 | `puzzle.js` | Part two: the doors and puzzle pieces, the twelve rooms, the hints |
+| `smiley.js` | smiley as a reusable model: a real solid drawn as flat vector shapes, turned any way, no library. How to use it is written at the top of the file |
+| `grin.js`, `grinview.js` | Part three: the rules, the twelve levels and the boss, and how the town looks from both sides |
+| `says.js`, `reel.js` | Part three: everything that is said, in two languages and for each skin, and its seven films |
 | `rig.js` | Blue as a reusable pixel-perfect puppet: poses, clips, looks. How to use it is written at the top of the file |
 | `foley.js` | One-shot noises for the film; built from scratch here when `fight-sound.js` is not there |
 | `vram.js` | The results screen after EyE: garbage in the picture memory, a lost palette, smeared and duplicated interface |

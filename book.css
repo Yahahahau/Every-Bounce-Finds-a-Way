@@ -55,7 +55,7 @@
 #book .leaf{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 #book .pag.mz0 *{animation:none!important;transition:none!important}#book .pag.mz *{transform:none!important}#book .pag.na :not(.fr2 *){animation:none!important}#book .pag.na .kw{background-size:100% 74%}
 
-#book .pag.s7 .kw{--h:rgba(255,210,63,.75)}#book .pag.s7.en .kw{--h:rgba(255,228,92,.3)}
+#book .pag.s7 .kw,#book .pag.s8 .kw{--h:rgba(255,210,63,.75)}#book .mo.m4{grid-template-columns:repeat(2,1fr);gap:8px 0}#book .pag.s7.en .kw{--h:rgba(255,228,92,.3)}
 /* doors that can be played, and the pages of the endless mode */
 #book .th12{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:3px}#book .th12>div{height:84px;--rr:22px;border-radius:22px;padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between}#book .th12 b{font-size:15px;line-height:1.2;font-weight:600}#book .th12 i{font-style:normal;font:700 21px/1 Fredoka,Mitr,sans-serif;color:var(--a)}
 #book .wg{display:grid;gap:9px;margin-top:2px}#book .wg>div{display:flex;gap:13px;align-items:center;font-size:15px;line-height:1.32}#book .wg .po{width:50px;height:50px}#book .wg b{display:block;font-size:18px;line-height:1.25}
@@ -66,3 +66,6 @@
 .ck-clip #bk1.nw::after{content:'';inset:0;right:0;top:0;width:auto;height:auto;border-radius:0;box-shadow:none;border:0;animation:none;transform:none;background:var(--bd);clip-path:var(--ring)}.ck-clip #bk1.nw::before{content:'';position:absolute;right:7px;top:7px;width:9px;height:9px;border-radius:50%;background:#ff5c8a}
 
 #book .toc{gap:5px}#book .toc button{height:49px;--rr:19px;border-radius:19px}#book .toc .po{width:35px;height:35px}#book .toc b{font-size:17px;line-height:1.15}#book .toc small{font-size:12.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#book .toc button>span{min-width:0}
+/* ten sections, three chapters: a little closer together */
+#book .toc{gap:4px}#book .toc button{height:43px;--rr:17px;border-radius:17px}#book .toc .po{width:32px;height:32px}#book .toc b{font-size:16px;line-height:1.12}#book .pag .toc small{font-size:12px;line-height:1.1}
+#book .ch6.e8{margin-bottom:12px}#book .ch6.e8 button,#book .ch6.t3 button{height:82px}#book .pt2{margin-bottom:5px}
