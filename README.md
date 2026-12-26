@@ -47,6 +47,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `tale.js` | The two ending films, the shader, and the way they wait for a tap |
 | `puzzle.js` | Part two: the doors and puzzle pieces, the twelve rooms, the hints |
 | `smiley.js` | smiley as a reusable model: a real solid drawn as flat vector shapes, turned any way, no library. How to use it is written at the top of the file |
+| `plan.js` | The level architect: write down what should happen in a level (or let it write that itself) and it lays out the way, the traps, the side rooms, the coins and the houses so that nothing overlaps, then measures everything again. How to use it is written at the top of the file |
 | `grin.js`, `grinview.js` | Part three: the rules, the twelve levels and the boss, and how the town looks from both sides |
 | `says.js`, `reel.js` | Part three: everything that is said, in two languages and for each skin, and its seven films |
 | `rig.js` | Blue as a reusable pixel-perfect puppet: poses, clips, looks. How to use it is written at the top of the file |

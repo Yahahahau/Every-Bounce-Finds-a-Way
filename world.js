@@ -47,7 +47,6 @@ function tryGrow(sp,seed){
     door(s,a,b,timed){const u=b+.6;let o=null;for(const sd of r()<.5?[1,-1]:[-1,1]){o=alcove(s,Math.round(a+1),sd,3);if(o)break}if(!o){const[x,y]=W(s,a,(r()<.5?1:-1)*(s.h-.1));o={x,y}}const dr=mkDoor(s,u);dr.timed=timed?7.5-2.2*d:0;add('sw',s,0,0,{x:o.x,y:o.y,door:dr});s.legs.push({x:o.x,y:o.y,sw:1},{x:W(s,u+1.2,0)[0],y:W(s,u+1.2,0)[1],pass:dr})},
     lock(s,a,b){const u=b+.6,dr=mkDoor(s,u);dr.sides=ri(4,7);s.legs.push({x:W(s,u-1.6,0)[0],y:W(s,u-1.6,0)[1],lock:dr},{x:W(s,u+1.2,0)[0],y:W(s,u+1.2,0)[1],after:dr});if(b-a>4)spikes(s,a+1.2,r()<.5?1:-1,1.8)}};
   GAD.timer=(s,a,b)=>GAD.door(s,a,b,1);
-  /* the town of the third part has furniture of its own (grin.js) */if(sp.tw)Object.assign(GAD,Grin.gadgets({GAD,add,W,half,spikes,per,alcove,mkDoor:(s,u)=>mkDoor(s,u),r,ri,pick,sp,gems}));
   /* only below, in the endless maze: a comb of spikes with a winding gap, and a row of small saws that runs like a wave */
   GAD.comb=(s,a,b)=>{const p=r()*6,W_=half(s)*2,gap=2.5-.5*d;if(s.h===1)return GAD.spikes(s,a,b);for(let u=a+.4;u<=b;u+=1.15){const c=Math.sin(u*.75+p)*(W_-gap)/2,up=W_/2+c-gap/2,dn=W_/2-c-gap/2;if(up>.45)spikes(s,u,-1,1,{h:up*T});if(dn>.45)spikes(s,u,1,1,{h:dn*T})}};
   GAD.sweep=(s,a,b)=>{const n=Math.max(2,Math.min(5,Math.round((b-a)/1.6))),p=per(3.4,2.3),v=half(s)*.8;for(let i=0;i<n;i++)add('saw',s,a+(b-a)*(i+.5)/n,0,{r:T*(s.h===1?.34:.42),ax:-s.dy*v*T,ay:s.dx*v*T,per:p,ph:i*.13})};
@@ -237,7 +236,7 @@ ROOM_.forEach(([name,how],i)=>LV.push({id:`c${6+(i/6|0)}l${i%6}`,ch:6+(i/6|0),na
 /* part three (grin.js): the town of smiley. cb: the colours while it has its back turned */
 const PART3=48,TOWN=[
  ['ยินดีต้อนรับ','มันหันหน้า ผนังเหลืองแข็ง มันหันหลัง เหลืองทะลุได้'],['ทุกคนยิ้ม','เหลืองกับม่วงสลับกันแข็ง ดูหน้ามันแทนนาฬิกา'],['ยิ้มหน่อย','นับถึงศูนย์เมื่อไร ต้องเบรกให้นิ่ง'],['รูปหมู่','หยุดให้ทันกล้อง แต่อย่าหยุดในผนัง'],['ร้านหน้ากาก','หน้ากากทำให้เล็งกลับด้าน ชนผนัง 3 ครั้งถึงหลุด'],['เสียงหัวเราะ','ยิงไปพร้อมคลื่น จะแรงกว่า 100'],
- ['หลังฉาก','ผนังที่ไม่มีความหนาคือฉากปลอม และอย่าขยับตอนมันหันมา'],['กระจก','อีกลูกทำตรงข้ามกับเราเสมอ พาไปให้ถึงพร้อมกัน'],['ยิ้มกว้างกว่านี้','มันกลิ้งตามมาแล้ว ห้ามหยุดนาน'],['ลงคอ','ในนี้มีแรงดึงลง เบรกเกาะได้แค่แป๊บเดียว'],['ที่เก็บสีหน้า','ประตูบางบานอยากเห็นหน้ากลัว บางบานอยากเห็นหน้าโกรธ'],['หันหลังมา','ดูให้ออกว่ามันกำลังยิ้ม หรือกำลังร้องไห้']];
+ ['หลังฉาก','ผนังที่ไม่มีความหนาคือฉากปลอม และอย่าขยับตอนมันหันมา'],['กระจก','เงาอยู่ตรงกับเราเสมอ ของที่เห็นแค่ในกระจกมีอยู่จริง'],['ยิ้มกว้างกว่านี้','มันกลิ้งตามมาแล้ว ห้ามหยุดนาน'],['ลงคอ','ในนี้มีแรงดึงลง เบรกเกาะได้แค่แป๊บเดียว'],['ที่เก็บสีหน้า','ประตูบางบานอยากเห็นหน้ากลัว บางบานอยากเห็นหน้าโกรธ'],['หันหลังมา','ดูให้ออกว่ามันกำลังยิ้ม หรือกำลังร้องไห้']];
 TOWN.forEach(([name,how],i)=>{const ch=8+(i/6|0);LV.push({id:`c${ch}l${i%6}`,ch,name,how,c:PALS[ch][i<6?i%3:i-6],cb:Grin_BACK(i),gid:i})});
 function Grin_BACK(i){return[['#54496f','#efe9ff','#ffd23f','#ff6f8a'],['#4a4a72','#e9edff','#ffce3a','#ff6b86'],['#5b4c66','#fbeaff','#7fe0ff','#ff7a8a']][i%3]}
 const mazeOf=l=>l.maze||(l.maze=l.gid!==undefined?Grin.level(l.gid):l.rid!==undefined?Riddle.level(l.rid):growLevel(l.spec));

@@ -2,7 +2,7 @@
    ONE IDEA RUNS THROUGH ALL OF IT: a smile seen from behind is a sad mouth. smiley hangs behind the maze and turns. While it looks at you the world shows its front and yellow walls are hard;
    while it looks away everything is seen from behind and purple walls are hard. A wall that is not hard just now is only a drawing on the floor.
    What moves is a function of the maze's clock, as everywhere else (world.js), so the pilot can see it coming. What has a memory (a mask, a face, the boss) lives in here:
-     gadgets(G)   furniture for the ordinary maze grower      level(i)  one of the twelve levels      begin step touch hit dread risk   the rules      rear under front over cam   the pictures
+     PIECES   what the architect (plan.js) can put down here      level(i)  one of the twelve levels      begin step touch hit dread risk   the rules      rear under front over cam   the pictures
    two   wall of one side only          cam   counts 3 2 1: be still when it flashes, or a mask comes      mk   a mask that floats about: it turns your aim round, three knocks and it is off
    horn  laughs in rings that push      bite  two rows of teeth        flat  scenery: a wall without thickness is no wall       pface  a face that was taken        maw   smiley, rolling after you */
 const Grin=(()=>{
@@ -21,79 +21,101 @@ let ct=NaN,cM=null,cc=null;const cur=(M,t)=>t===ct&&cM===M?cc:(ct=t,cM=M,cc=turn
 
 /* ---------- things with a skin ---------- */
 const box=(x,y,cx,cy,hw,hh)=>{const dx=x-cx,dy=y-cy,ax=Math.abs(dx)-hw,ay=Math.abs(dy)-hh;if(ax>0&&ay>0){const d=hyp(ax,ay);return{d,nx:ax/d*Math.sign(dx),ny:ay/d*Math.sign(dy)}}return ax>ay?{d:ax,nx:Math.sign(dx)||1,ny:0}:{d:ay,nx:0,ny:Math.sign(dy)||1}};
-function touch(M,x,y,best){let c=null;const S=cur(M,env.time());if(!ghost)for(const w of M.two){if(w.gone>0||Math.abs(x-w.x)>w.hw+best||Math.abs(y-w.y)>w.hh+best)continue;const k=upOf(S,w.side);if(!k)continue;const q=box(x,y,w.x,w.y,w.hw<=w.hh?w.hw*k:w.hw,w.hw<=w.hh?w.hh:w.hh*k);if(q.d<best){best=q.d;c=q;c.o=w}}
+function touch(M,x,y,best){let c=null;const S=cur(M,env.time());for(const w of M.veils){if(w.gone||Math.abs(x-w.x)>w.hw+best||Math.abs(y-w.y)>w.hh+best)continue;const q=box(x,y,w.x,w.y,w.hw,w.hh);if(q.d<best){best=q.d;c=q;c.o=w}}
+  if(!ghost)for(const w of M.two){if(w.gone>0||Math.abs(x-w.x)>w.hw+best||Math.abs(y-w.y)>w.hh+best)continue;const k=upOf(S,w.side);if(!k)continue;const q=box(x,y,w.x,w.y,w.hw<=w.hh?w.hw*k:w.hw,w.hw<=w.hh?w.hh:w.hh*k);if(q.d<best){best=q.d;c=q;c.o=w}}
   const b=M.boss;if(b&&b.on&&!b.soft){const dx=x-b.x,dy=y-b.y,q=hyp(dx,dy)||1;if(q-b.R<best)c={d:q-b.R,nx:dx/q,ny:dy/q,o:b}}return c}
 /* for the pilot: will it be hard there, then? */
 function risk(M,x,y,t){for(const w of M.two){if(Math.abs(x-w.x)>w.hw+BR+3||Math.abs(y-w.y)>w.hh+BR+3)continue;for(const a of[-.05,.1])if(turnAt(M,t+a).side===w.side)return true}return false}
-/* a place where one wall or the other is always hard */const never=(M,x,y)=>{let m=0;for(const w of M.two)if(Math.abs(x-w.x)<w.hw+BR+4&&Math.abs(y-w.y)<w.hh+BR+4)m|=1<<w.side;return m===3};
+/* a place where one wall or the other is always hard */const never=(M,x,y)=>{let m=0;for(const w of M.veils)if(!w.gone&&(w.side<0)&&Math.abs(x-w.x)<w.hw+BR+5&&Math.abs(y-w.y)<w.hh+BR+5)return true;for(const w of M.two)if(Math.abs(x-w.x)<w.hw+BR+4&&Math.abs(y-w.y)<w.hh+BR+4)m|=1<<w.side;return m===3};
 const biteAt=(e,t)=>{const q=frac(t/e.per+e.ph);return q<.5?.16:q<.61?.2+.03*Math.sin(q*400):q<.65?mix(.2,1,(q-.61)/.04):q<.74?1:mix(1,.16,smooth((q-.74)/.2))};
 function dread(e,x,y,t){if(e.k==='bite'){const a=Math.abs((x-e.x)*e.dx+(y-e.y)*e.dy),c=Math.abs((x-e.x)*e.nx+(y-e.y)*e.ny),g=e.half*(1-biteAt(e,t));if(c>e.half+30)return 1e9;return hyp(Math.max(0,a-e.len+4),Math.max(0,g-c+4))}
   if(e.k==='maw'){const p=e.go?along(e,e.s+e.v*Math.max(0,t-env.time())):[e.x,e.y];return Math.max(0,hyp(x-p[0],y-p[1])-e.r+6)}
   return e.bite>0?Math.max(0,hyp(x-e.x,y-e.y)-e.bite):1e9}
 
-/* ---------- furniture for the maze grower: s a corridor, a..b the part of it that is free ---------- */
-function gadgets({GAD,add,W,half,spikes,per,alcove,mkDoor,r,ri,pick,sp}){
-  const wall=(s,u,v,lu,lv,side)=>add('two',s,u,v,{side,hw:(s.dx?lu:lv)*T/2,hh:(s.dx?lv:lu)*T/2}),full=s=>half(s)*2,leg=(s,u,o)=>{const[x,y]=W(s,u,0);s.legs.push({x,y,...o})},cam=(s,a,b,o)=>{const[x,y]=W(s,(a+b)/2,0),q=r()<.5?1:-1;return add('cam',s,(a+b)/2,q*(half(s)-.35),{zx:x,zy:y,zw:s.dx?(b-a+1.4)*T/2:half(s)*T,zh:s.dx?half(s)*T:(b-a+1.4)*T/2,per:5.6,ph:r(),...o})},gate=(s,u,tag,o)=>Object.assign(mkDoor(s,u),{tag,...o});
-  const G={
-    /* yellow only, one at a time: how it works */
-    one(s,a,b){const m=b-a;wall(s,a+m*.32,0,m>5?1.4:1,full(s),0);if(m>4)wall(s,a+m*.86,0,1,full(s),0)},
-    two(s,a,b){const m=b-a,k=ri(0,3),q=ri(0,1);if(k===0||m<3.4){wall(s,a+m*.2,0,1,full(s),q);if(m>3)wall(s,a+m*.8,0,1,full(s),1-q)}
-      else if(k===1&&s.h===2){let z=q;for(let u=a+.5;u<=b;u+=2.3){wall(s,u,-1.25,1,2.5,z);wall(s,u,1.25,1,2.5,1-z);z=1-z}}
-      else if(k===2)wall(s,a+m/2,0,Math.min(3.2,m*.55),full(s),q);
-      else{let z=q;for(let u=a+.3;u<=b;u+=2.5){wall(s,u,0,1,full(s),z);z=1-z}}},
-    cam(s,a,b){cam(s,a,b)},
-    camtwo(s,a,b){cam(s,a,b);const q=ri(0,1);wall(s,a+(b-a)*.25,-half(s)/2,1.2,half(s),q);wall(s,a+(b-a)*.75,half(s)/2,1.2,half(s),1-q)},
-    masks(s,a,b){const n=b-a>4?2:1,v=half(s)*.8;for(let i=0;i<n;i++)add('mk',s,a+(b-a)*(i+.5)/n,0,{ax:-s.dy*v*T,ay:s.dx*v*T,per:per(3.4,2.4),ph:i*.5+r()*.2})},
-    horn(s,a,b){add('horn',s,(a+b)/2,0,{R:T*5.4,per:per(3.6,2.8),ph:r()});spikes(s,a+.6,1,1.8);spikes(s,b-.6,-1,1.8)},
-    bite(s,a,b){const n=Math.max(1,Math.min(3,Math.floor((b-a+1.4)/3))),p=per(3.1,2.4);for(let i=0;i<n;i++)add('bite',s,a+(b-a+1)*(i+.5)/n-.5,0,{len:T*.95,half:half(s)*T,per:p,ph:i*.34})},
-    /* a wall that is only painted, and behind it something that is not */
-    flat(s,a,b){add('flat',s,a-.3,0,{hw:s.dx?T/2:half(s)*T,hh:s.dx?half(s)*T:T/2,id:ri(0,999)});if(b-a>3.6)GAD[pick(['saw','press','laser'])](s,a+1.6,b)},
-    /* ---- doors with a wish ---- */
-    photo(s,a,b){const d=gate(s,b+.6,'photo');cam(s,a,b-.4,{door:d});leg(s,(a+b)/2,{ok:()=>d.want});leg(s,b+1.8,{pass:d})},
-    smile(s,a,b){const d=gate(s,b+.6,'smile');add('mk',s,a+.8,0,{ax:-s.dy*T*.5,ay:s.dx*T*.5,per:3,ph:0,free:1});leg(s,a+.8,{ok:()=>mask>0||d.want});leg(s,b-.9,{ok:()=>d.want});leg(s,b+1.8,{pass:d})},
-    bare(s,a,b){const d=gate(s,b+.6,'bare');if(b-a>4)G.masks(s,a,a+2);leg(s,b-.9,{ok:()=>{if(auto)unmask();return d.want}});leg(s,b+1.8,{pass:d})},
-    laugh(s,a,b){const d=gate(s,b+.6,'brick',{brick:120});add('horn',s,a+.2,0,{R:T*7,per:3,ph:r(),big:1});leg(s,a+2.4,{ok:()=>{if(auto&&!d.want)smash(d);return d.want}});leg(s,b+1.8,{pass:d})},
-    fear(s,a,b){const d=gate(s,b+.6,'fear'),q=r()<.5?1:-1;if(!sp.has?.fear){add('pface',s,a+.2,0,{m:'fear'});leg(s,a+.2,{ok:()=>got.fear})}spikes(s,(a+b)/2+.6,q,2.6);leg(s,(a+b)/2+.6,{ok:()=>{if(auto&&got.fear&&!d.want)env.open(d);return d.want}});leg(s,b+1.8,{pass:d})},
-    anger(s,a,b){const d=gate(s,b+.6,'anger');add('pface',s,a+.2,0,{m:'anger'});leg(s,a+.2,{ok:()=>got.anger});leg(s,b-1.4,{ok:()=>{if(auto&&got.anger&&!d.want)env.open(d);return d.want}});leg(s,b+1.8,{pass:d})},
-    both(s,a,b){const d=gate(s,b+.6,'both');spikes(s,(a+b)/2+.4,1,2.4);leg(s,(a+b)/2+.4,{ok:()=>{if(auto&&!d.want)env.open(d);return d.want}});leg(s,b+1.8,{pass:d})}};
-  return G}
+/* ---------- the pieces of the town, for the architect (plan.js): c.a..c.b is the floor of the piece, c.m its middle, c.H half its width; all in tiles ---------- */
+const wall=(c,u,v,lu,lv,side)=>c.block('two',u,v,lu,lv,{side}),full=c=>c.H*2,rnd2=c=>c.r()<.5?1:0;
+const lens=(c,u,l,o)=>{const p=c.pos(u,0),q=c.r()<.5?1:-1;return c.add('cam',u,q*(c.H+.22),{zx:p.x,zy:p.y,zw:c.s.dx?l*T/2:(c.H-.3)*T,zh:c.s.dx?(c.H-.3)*T:l*T/2,per:5.6,ph:c.r(),...o})};
+const wish=(c,tag,o)=>c.door(c.b-.5,{tag,...o}),after=(c,d)=>c.leg(c.b+.7,0,{pass:d});
+const PIECES={
+  /* yellow only, one at a time: how it works */
+  gate:{n:()=>3,make(c){wall(c,c.m,0,1,full(c),c.k===2?1:0)}},
+  /* one after the other, always the other colour next */
+  gates:{n:c=>(c.k=c.k||(c.d>.5?3:2))*3,make(c){const q=rnd2(c);for(let i=0;i<c.k;i++)wall(c,c.a+1.5+i*3,0,1,full(c),(i+q)%2)}},
+  /* a thick one: through it in one go */
+  slab:{n:()=>5,make(c){wall(c,c.m,0,3,full(c),rnd2(c))}},
+  /* half of the way yellow, half of it purple, and the halves change places */
+  weave:{h:[2],n:c=>(c.k=c.k||(c.d>.45?3:2))*3,make(c){const q=rnd2(c);for(let i=0;i<c.k;i++){const u=c.a+1.5+i*3,z=(i+q)%2;wall(c,u,-c.H/2,1,c.H,z);wall(c,u,c.H/2,1,c.H,1-z);c.via(u,(z?-1:1)*c.H/2)}}},
+  /* wait for the wall, or go round it past the spikes */
+  lane:{h:[2],n:()=>5,make(c){const q=c.r()<.5?1:-1;wall(c,c.m,q,1,3,rnd2(c));c.spikes(c.m,-q,2,34);c.via(c.m,-q*1.05)}},
+  /* an island with a yellow way round it and a purple one */
+  fork:{h:[2],n:()=>9,make(c){for(let u=c.a+1.5;u<c.b-1;u++)c.rock(u,0);const q=rnd2(c);wall(c,c.a+2.5,-1.5,1,2,q);wall(c,c.a+2.5,1.5,1,2,1-q);wall(c,c.b-2.5,-1.5,1,2,1-q);wall(c,c.b-2.5,1.5,1,2,q);const v=c.r()<.5?1.5:-1.5;c.via(c.a+1,v);c.via(c.b-1,v)}},
+  /* walls of rock from either side, and the gap in each is yellow or purple: over, and back again */
+  baffle:{h:[2],n:c=>(c.k=c.k||(c.d>.5?3:2))*3+1,make(c){const f=c.r()<.5?1:-1,z=rnd2(c);for(let i=0;i<c.k;i++){const u=c.a+2+i*3,q=i%2?-f:f;for(let v=0;v<3;v++)c.rock(u,q*(v-2));wall(c,u,q*1.5,.8,2,(i+z)%2);c.via(u,q*1.5)}}},
+  cam:{n:()=>5,make(c){lens(c,c.m,4.4)}},
+  /* a wall comes up in the middle of the picture: stand to one side of it */
+  camgate:{h:[2],n:()=>7,make(c){lens(c,c.m,6.4,{lu:2});wall(c,c.m,0,1,full(c),rnd2(c))}},
+  photo:{n:()=>7,make(c){const d=wish(c,'photo');lens(c,c.a+2.6,4.4,{door:d});c.leg(c.a+2.6,0,{ok:()=>d.want});after(c,d)}},
+  masks:{n:c=>(c.k=c.k||(c.d>.4?3:2))*3,make(c){const p=c.per(3.6,2.7);for(let i=0;i<c.k;i++){const v=(c.H-.55)*T;c.add('mk',c.a+1.5+i*3,0,{ax:-c.s.dy*v,ay:c.s.dx*v,per:p,ph:i*.5})}}},
+  /* they dance round a pillar */
+  dance:{h:[3],n:()=>7,make(c){c.rock(c.m,0);for(let i=0;i<3;i++)c.add('mk',c.m,0,{ax:0,ay:0,orb:T*2.05,per:c.per(5.4,4.2),ph:i/3});c.via(c.m-1.8,1.8);c.via(c.m,2.9);c.via(c.m+1.8,1.8)}},
+  smile:{n:()=>6,make(c){const d=wish(c,'smile');c.add('mk',c.a+1.5,0,{ax:-c.s.dy*T*.45,ay:c.s.dx*T*.45,per:3,ph:0,free:1});c.leg(c.a+1.5,0,{ok:()=>mask>0||d.want});c.leg(c.b-2,0,{ok:()=>d.want});after(c,d)}},
+  bare:{n:()=>7,make(c){const d=wish(c,'bare'),v=(c.H-.55)*T;c.add('mk',c.a+1.5,0,{ax:-c.s.dy*v,ay:c.s.dx*v,per:3.2,ph:c.r()});c.leg(c.b-2,0,{ok:()=>{if(auto)unmask();return d.want}});after(c,d)}},
+  horn:{n:()=>8,make(c){c.add('horn',c.m,0,{R:T*4.6,per:c.per(3.6,2.9),ph:c.r()});const q=c.r()<.5?1:-1;c.spikes(c.a+1.2,q,2,T*.55);c.spikes(c.b-1.2,-q,2,T*.55);c.via(c.m-1,c.H*.45);c.via(c.m+1,c.H*.45)}},
+  laugh:{n:()=>9,make(c){const d=wish(c,'brick',{brick:120});c.add('horn',c.a+1,0,{R:T*7,per:3,ph:c.r(),big:1});c.leg(c.a+3.2,0,{ok:()=>{if(auto&&!d.want)smash(d);return d.want}});after(c,d)}},
+  bites:{n:c=>(c.k=c.k||(c.d>.45?3:2))*3,make(c){const p=c.per(3.1,2.5);for(let i=0;i<c.k;i++)c.add('bite',c.a+1.5+i*3,0,{len:T*.95,half:c.H*T,per:p,ph:i*.34})}},
+  /* a wall that is only painted */
+  flat:{h:[1,2,3],n:()=>2,make(c){c.block('flat',c.m,0,1,full(c),{id:c.ri(0,999)})}},
+  fear:{n:()=>9,make(c){const d=wish(c,'fear');c.add('pface',c.a+1,0,{m:'fear'});c.leg(c.a+1,0,{ok:()=>got.fear});c.spikes(c.a+4.6,c.r()<.5?1:-1,3);c.leg(c.a+4.6,0,{ok:()=>{if(auto&&got.fear&&!d.want)env.open(d);return d.want}});after(c,d)}},
+  anger:{n:()=>9,make(c){const d=wish(c,'anger');c.add('pface',c.a+1,0,{m:'anger'});c.leg(c.a+1,0,{ok:()=>got.anger});c.leg(c.b-2.4,0,{ok:()=>{if(auto&&got.anger&&!d.want)env.open(d);return d.want}});after(c,d)}},
+  both:{n:()=>9,make(c){const d=wish(c,'both');c.spikes(c.a+2.4,1,3);c.spikes(c.a+2.4,-1,3);c.leg(c.a+2.4,0,{ok:()=>{if(auto&&!d.want)env.open(d);return d.want}});after(c,d)}},
+  /* the looking glass. Two rooms of the same size, one tile of glass between them; everything over there is where it is here, only the other way up. What can be seen over there alone is here as well */
+  glass:{h:[2],axis:'x',cp:1,n:()=>12,deep:5,gap:1,w:9,make(c){const q=c.side,d=wish(c,'glass'),A=c.pos(c.a,-c.H),Z=c.pos(c.a+9,c.H),ax=c.pos(0,q*3).y,W=(k,u,v,o)=>c.add(k,u,v,{veil:1,...o}),V=(u,v0,v1,side=-1)=>c.block('veil',u,(v0+v1)/2,.55,v1-v0,{side,seen:0}),z=c.r()<.5?1:-1,H=c.H,span=(u,s)=>V(u,s>0?-.5:-H,s>0?H:.5);
+    let p;if(c.k===1)p=[c.a+6.5,-q*1.2];
+    else if(c.k===2){span(c.a+2.7,z);span(c.a+5.9,-z);p=[c.a+8,-z*1.3]}
+    else{span(c.a+2.2,z);for(const v of[-1.45,1.45])W('mine',c.a+4.6,v,{r:T*.32,bob:T*.12,ph:v>0?.3:.7});span(c.a+7,-z);p=[c.a+8.3,-z*1.3]}
+    const r=c.pos(...p),m={g:c.g,x0:Math.min(A.x,Z.x),x1:Math.max(A.x,Z.x),y0:Math.min(A.y,Z.y),y1:Math.max(A.y,Z.y),ax,k:c.k,p:[r.x,r.y],q:[r.x,2*ax-r.y],door:d,done:0};c.M.mirrors.push(m);c.leg(p[0],p[1],{ok:()=>d.want});after(c,d)}},
+  /* ---- down the throat ---- */
+  fang:{h:[3],n:()=>6,make(c){const q=c.r()<.5?1:-1;c.spikes(c.a+1.5,q,3,46+34*c.d,{white:1});c.spikes(c.b-1.5,-q,3,46+34*c.d,{white:1});c.via(c.a+1.5,-q*1.2);c.via(c.b-1.5,q*1.2)}},
+  chomp:{h:[3],n:()=>3,make(c){c.add('bite',c.m,0,{len:T*.95,half:c.H*T,per:3,ph:c.r()})}},
+  lick:{h:[3],n:()=>3,make(c){const q=c.r()<.5?1:-1,p=c.pos(c.m,q*c.H);c.add('lick',c.m,q*c.H,{side:Math.sign(c.pos(0,0).x-c.pos(0,q).x),R:T*4.6,per:3.6,ph:c.r()});c.via(c.m,-q*2)}},
+  pit:{h:[3],n:()=>4,make(c){for(const[u,v]of[[c.a+.8,-1.75],[c.a+.8,1.75],[c.b-.8,0]])c.add('mine',u,v,{r:T*.34,bob:T*.2,ph:h1(u*3+v)});c.via(c.a+.8,0);c.via(c.b-.8,1.6)}}};
+/* the room beside the way is shut by a wall of its own, once it is known how they work */
+const lockNook=c=>c.d>.22&&c.block('two',c.m,c.side*(c.h+1),3,1,{side:rnd2(c)});
 
 /* ================= the twelve ================= */
 /* f/b: seconds of front and back */
 const TURN=[{f:3.9,b:3.6,tr:.8},{f:3.3,b:3.3,tr:.7},{f:3.8,b:3,tr:.7},{f:3.2,b:3.2,tr:.7},{f:3,b:3,tr:.65},{f:3,b:3,tr:.65},{f:1.7,b:6.4,tr:1.1,o:1.7,watch:1},{f:3.4,b:3.4,tr:.7},{f:2.8,b:2.8,tr:.6},null,{f:2.8,b:2.8,tr:.6},null];
-const SPEC=[{n:10,d:.14,g:['one','spikes','one','one'],p:[]},{n:11,d:.26,g:['two','two','spikes','pops'],p:[]},{n:11,d:.3,g:['cam','spikes','two','saw'],p:['photo','photo']},{n:12,d:.36,g:['camtwo','two','cam','pops'],p:['photo','door']},{n:12,d:.4,g:['masks','two','spikes','masks','laser'],p:['smile','bare','smile']},{n:13,d:.42,g:['horn','spikes','two','mines'],p:['laugh','laugh']},{n:13,d:.44,g:['flat','saw','flat','laser'],p:['door']},null,{n:14,d:.4,g:['bite','two','spikes','bite'],p:[],maw:1},null,{n:14,d:.5,g:['bite','two','horn','cam'],p:['fear','anger','both']},null];
-let SEEDS=[12,8,9,8,17,9,9,1,4,1,8,1]; // every one finished by the pilot without a death
-function level(i){let M;if(HAND[i])M=HAND[i]();else{const c=SPEC[i];M=growLevel({ch:8+(i/6|0),i,seed:SEEDS[i],...c,tw:i+1,water:false,chase:0})}
-  M.tw=i+1;M.turn=TURN[i];M.side=i===9?1:0;const of=k=>M.ents.filter(e=>e.k===k);M.two=of('two');M.cams=of('cam');M.mks=of('mk');M.horns=of('horn');M.flats=of('flat');M.pf=of('pface');M.mirrors=M.mirrors||[];
-  if(SPEC[i]&&SPEC[i].maw){const s=M.segs,a=s[0],P=[[a.x*T-a.dx*1500,a.y*T-a.dy*1500],...s.map(q=>[q.x*T,q.y*T]),[(s.at(-1).x+s.at(-1).dx*s.at(-1).L)*T,(s.at(-1).y+s.at(-1).dy*s.at(-1).L)*T]],D=[0];for(let j=1;j<P.length;j++)D.push(D[j-1]+hyp(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]));M.maw={k:'maw',P,D,s:500,v:0,go:0,r:86,x:P[0][0],y:P[0][1],q:Q.id,per:1,ph:0};M.ents.push(M.maw)}
-  M.decor=town(M);return M}
+/* what happens, straight by straight. The first is always level, the second always upright, and so on: a looking glass wants a level one */
+const SPEC=[
+ {d:.14,way:'stairs',s:['gate','gate','comb','gates:2','slab','comb gate','gates:2','lane','jaws','gates:2']},
+ {d:.28,way:'snake',s:['gates:2','comb','weave:2','slab','comb','weave','fork','pops','baffle','gate gate:2','weave']},
+ {d:.32,way:'hook',s:['gate','cam','jaws','photo','weave:2','saws:2','cam','fork','photo','comb','cam gates:2']},
+ {d:.38,way:'hook',s:['cam','weave','camgate','pops','photo','baffle','comb','camgate','door','lane cam','weave']},
+ {d:.42,way:'hook',lock:1,s:['masks:2','comb','smile','gates','laser','bare','dance','baffle','smile','jaws masks:2','bare','fork']},
+ {d:.44,way:'snake',s:['horn','jaws','laugh','mines','baffle','horn','pops','laugh','fork','horn','saws','laugh']},
+ {d:.46,way:'stairs',s:['flat','saws:2','flat laser:2','jaws','flat press:1','door','flat orbit','mines','flat saws:2','flat pops:2','laser','flat']},
+ {d:.42,way:'stairs',every:2,s:['gate','comb','glass:1','weave','jaws','gates','glass:2','lane','cam','fork','glass:3','pops','gates:2']},
+ {d:.42,way:'hook',maw:1,every:3,s:['jaws','bites:2','gate','comb','bites','weave:2','bites:2','fork','comb','bites','baffle:2','jaws','bites']},
+ {d:.5,way:'stairs',axes:['y','x'],first:[0,1],down:1,fall:640,every:2,gems:0,s:['fang chomp','','chomp nook lick','','pit fang','','lick nook pit','','chomp pit','','fang nook lick','','pit chomp']},
+ {d:.52,way:'hook',s:['bites:2','weave','fear','horn','camgate','anger','baffle','bites:2 gate','cam','pops','both','gates']},
+ null];
+let SEEDS=[11,9,4,11,1,3,13,10,11,13,1,1]; // every one finished by the pilot without a death
+function level(i){const c=SPEC[i],M=c?Plan.grow({ch:8+(i/6|0),seed:SEEDS[i],set:PIECES,...c,lock:i>1&&i!==9&&!c.maw?lockNook:0}):square();
+  M.tw=i+1;M.turn=TURN[i];M.side=i===9?1:0;const of=k=>M.ents.filter(e=>e.k===k);M.two=of('two');M.cams=of('cam');M.mks=of('mk');M.horns=of('horn');M.flats=of('flat');M.pf=of('pface');M.veils=of('veil');M.mirrors=M.mirrors||[];if(c&&c.fall){M.fall=c.fall;M.licks=of('lick')}
+  if(c&&c.maw){const s=M.segs,a=s[0],P=[[a.x*T-a.dx*1500,a.y*T-a.dy*1500],...s.map(q=>[q.x*T,q.y*T]),[(s.at(-1).x+s.at(-1).dx*s.at(-1).L)*T,(s.at(-1).y+s.at(-1).dy*s.at(-1).L)*T]],D=[0];for(let j=1;j<P.length;j++)D.push(D[j-1]+hyp(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]));M.maw={k:'maw',P,D,s:500,v:0,go:0,r:86,x:P[0][0],y:P[0][1],q:Q.id,per:1,ph:0};M.ents.push(M.maw)}
+  /* houses in rows, as it likes them */M.decor=M.fall?[]:Plan.street(M,{seed:i+1}).map(q=>({...q,s:.8,y:q.y+9}));return M}
 const along=(e,s)=>{const{P,D}=e;s=cl(s,0,D.at(-1));let j=1;while(j<P.length-1&&s>D[j])j++;const u=(s-D[j-1])/(D[j]-D[j-1]||1);return[mix(P[j-1][0],P[j][0],u),mix(P[j-1][1],P[j][1],u)]};
 /* ---- dug by hand ---- */
 function dug(rects,exit,gems,coins,make){const open=new Set();for(const[x0,y0,x1,y1]of rects)for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)open.add(key(x+2048,y+2048));const M={sp:{},open,isOpen:(x,y)=>open.has(key(x+2048,y+2048)),segs:[],ents:[],doors:[],route:[],cps:[],coins:[],water:false,chase:0,gems:gems.map(([x,y])=>({x:x*T,y:y*T,got:0})),exit:{x:exit[0]*T,y:exit[1]*T},start:{x:0,y:0}};
   const add=(k,x,y,p={})=>{const e={k,x:x*T,y:y*T,dx:1,dy:0,nx:0,ny:1,...p};M.ents.push(e);return e},go=(...W)=>{for(const w of W)M.route.push(Array.isArray(w)?{x:w[0]*T,y:w[1]*T}:w)},door=(x,y,hw,hh,p)=>{const d={x:x*T,y:y*T,dir:1,hw:hw*T,hh:hh*T,open:0,want:0,t:0,shake:0,...p};M.doors.push(d);return d};
   make({M,add,go,door,cp:(x,y)=>M.cps.push({x:x*T,y:y*T,on:0}),two:(x0,y0,x1,y1,side)=>add('two',(x0+x1)/2,(y0+y1)/2,{side,hw:(x1-x0+1)*T/2,hh:(y1-y0+1)*T/2}),sp:(x,y,sx,sy,n=2,o={})=>add('sp',x,y,{dx:-sy,dy:sx,nx:0,ny:0,sx,sy,len:n*T,h:31,...o})});
   M.route.push({x:M.exit.x,y:M.exit.y,exit:1});outline(M);distances(M);for(const[x0,y0,x1,y1,n]of coins)for(let i=0;i<n;i++){const u=n>1?i/(n-1):0,x=(x0+(x1-x0)*u)*T,y=(y0+(y1-y0)*u)*T;M.coins.push({x,y,x0:x,y0:y,got:0,i:M.coins.length})}return M}
-const HAND={
-/* three rooms with a looking glass down the middle. The one behind it does everything the other way round and does not bounce: what stops it and not you is how you get out of step */
-7:()=>dug([[-3,-3,3,3],[7,-3,13,3],[-1,4,1,6],[-4,7,3,13],[7,7,14,8],[11,9,14,13],[-1,14,1,16],[-4,17,3,25],[7,17,11,25],[-1,26,1,29],[-3,30,12,34],[13,31,20,33],[21,29,27,35]],[24,32],[[-3,3],[-4,13],[10,30]],[[0,4,0,6,3],[0,14,0,16,3],[0,26,0,29,4],[2,32,18,32,11]],({M,add,go,door,cp,two,sp})=>{
-  const mir=(z,ax,p,q,d)=>{M.mirrors=M.mirrors||[];M.mirrors.push({x0:(z[0]-.5)*T,y0:(z[1]-.5)*T,x1:(z[2]+.5)*T,y1:(z[3]+.5)*T,ax:ax*T,p:[p[0]*T,p[1]*T],q:[q[0]*T,q[1]*T],door:d,done:0});return{ok:()=>d.want}};
-  const a=mir([-3,-3,3,3],5,[-2,-2],[12,-2],door(0,5,1.5,.22,{tag:'glass'})),b=mir([-4,7,3,13],5,[2,12],[8,8],door(0,15,1.5,.22,{tag:'glass'})),c=mir([-4,17,3,25],5,[1,24],[7.2,24],door(0,27.5,1.5,.22,{tag:'glass'}));
-  go([-2,-2],{x:-2*T,y:-2*T,...a},[0,3],[0,8],[0,12],[2,12],{x:2*T,y:12*T,...b},[0,13],[0,18],[-3,18],[-3,24],[1,24],{x:T,y:24*T,...c},[0,25],[0,31],[12,32],[21,32]);cp(0,8);cp(0,18);cp(0,31);
-  two(5,30,5,34,0);two(9,30,9,34,1);add('cam',15.5,31,{zx:16.5*T,zy:32*T,zw:3.4*T,zh:1.5*T,per:5.6,ph:.2});two(20,31,20,33,0)}),
-/* down its throat. There is a pull in here; a brake holds on for a second and then begins to slip */
-9:()=>{const R=[[-2,-2,2,2]],E=[],W=[[0,0]],C=[],G=[],K=[];let x=0,y=3,s=5;const rn=rngOf(5817),D=[0,5,-4,3,-6,2,0];
-  D.forEach((dx,i)=>{const nx=dx,len=i===D.length-1?9:13;if(nx!==x){R.push([Math.min(x,nx)-3,y,Math.max(x,nx)+3,y+4]);W.push([x,y+2],[nx,y+2]);C.push([x,y+2,nx,y+2,Math.abs(nx-x)+1]);if(i%2===1)K.push([nx,y+2]);else K.push([nx,y+2]);x=nx;y+=5}else if(!i){y=3}
-    R.push([x-3,y,x+3,y+len]);W.push([x,y+len-1]);C.push([x,y+1,x,y+len-2,6]);
-    const y1=y+3.2,y2=y+len-3.4;if(i===0){E.push(['tooth',x-3.5,y1+2,1],['tooth',x+3.5,y2,-1])}else{const k=i%3;if(k===1)E.push(['bite',x,y1+.4,0],['lick',x+3.5,y2,-1]);else if(k===2)E.push(['lick',x-3.5,y1,1],['mine',x-1.6,y2-1.6],['mine',x+1.6,y2],['tooth',x+3.5,y1+1,-1]);else E.push(['bite',x,y1,0],['bite',x,y2,.5])}
-    if(i===1||i===3||i===5){const q=i===3?-1:1;R.push([q>0?x+4:x-6,y+6,q>0?x+6:x-4,y+8]);G.push([x+q*5.2,y+7])}y+=len+1});
-  R.push([x-4,y,x+4,y+6]);W.push([x,y+3]);
-  return dug(R,[x,y+3.4],G,C,({M,add,go,cp})=>{M.fall=640;for(const[k,a,b,c]of E){if(k==='bite')add('bite',a,b,{dx:0,dy:1,nx:1,ny:0,len:T*.95,half:3.5*T,per:3,ph:c});else if(k==='tooth')add('sp',a,b,{dx:0,dy:1,nx:0,ny:0,sx:c,sy:0,len:T*3,h:46,white:1});else if(k==='mine')add('mine',a,b,{r:T*.36,bob:T*.3,ph:h1(a+b)});else add('lick',a,b,{side:c,R:T*4.6,per:3.6,ph:h1(b)})}M.licks=M.ents.filter(e=>e.k==='lick');go(...W);K.forEach(q=>cp(...q));M.segs=W.slice(1).map((p,i)=>{const a=W[i],l=hyp(p[0]-a[0],p[1]-a[1])||1;return{x:a[0],y:a[1],dx:(p[0]-a[0])/l,dy:(p[1]-a[1])/l,L:l,h:3,ph:3,i}})})},
 /* the square of the town */
-11:()=>dug([[-2,-2,2,2],[3,-1,8,1],[9,-9,33,9],[34,-1,36,1],[-1,3,1,5]],[21,0],[[0,4.6],[35.6,0],[10,-8]],[[3,0,7,0,5]],({M,go,door,cp,two})=>{M.gate=door(8,0,.22,1.5,{tag:'boss'});cp(11,0);two(14,-6,14,-3,0);two(14,3,14,6,1);two(28,-6,28,-3,1);two(28,3,28,6,0);two(19,-6,22,-6,1);two(19,6,22,6,0);go([7,0],[11,0],[11,6],[31,6],[31,-6],[11,-6]);M.segs=[{x:0,y:0,dx:1,dy:0,L:11,h:1,ph:2,i:0}];M.boss=newBoss()})};
+const square=()=>dug([[-2,-2,2,2],[3,-1,8,1],[9,-9,33,9],[34,-1,36,1],[-1,3,1,5]],[21,0],[[0,4.6],[35.6,0],[10,-8]],[[3,0,7,0,5]],({M,go,door,cp,two})=>{M.gate=door(8,0,.22,1.5,{tag:'boss'});cp(11,0);two(14,-6,14,-3,0);two(14,3,14,6,1);two(28,-6,28,-3,1);two(28,3,28,6,0);two(19,-6,22,-6,1);two(19,6,22,6,0);go([7,0],[11,0],[11,6],[31,6],[31,-6],[11,-6]);M.segs=[{x:0,y:0,dx:1,dy:0,L:11,h:1,ph:2,i:0}];M.boss=newBoss()});
 
 /* ================= the state of a run ================= */
 function begin(M,o_){L=M;live=o_.live;auto=o_.auto;mask=0;fly=null;got={};cards=[];fl=[];pop=[];cool=0;fd=0;gp=0;hide=0;shot=-1;tw=null;ct=NaN;lastSide=turnAt(M,0).side;
-  for(const w of M.two)w.gone=0;for(const e of M.pf)e.off=0;for(const e of M.flats)e.f=0;for(const m of M.mirrors)m.done=0;for(const e of M.mks)e.off=0;if(M.maw){M.maw.s=500;M.maw.go=0;M.maw.v=0;[M.maw.x,M.maw.y]=along(M.maw,500);M.maw.q=Q.id}
+  for(const w of M.two)w.gone=0;for(const w of M.veils)w.gone=w.seen=0;for(const e of M.ents)if(e.veil)e.off=e.seen=0;for(const e of M.pf)e.off=0;for(const e of M.flats)e.f=0;for(const m of M.mirrors)m.done=0;for(const e of M.mks)e.off=0;for(const e of M.horns)e.hit=-1;if(M.maw){M.maw.s=500;M.maw.go=0;M.maw.v=0;[M.maw.x,M.maw.y]=along(M.maw,500);M.maw.q=Q.id}
   B=M.boss||null;if(B){Object.assign(B,newBoss());M.gate.open=M.gate.want=1;M.exit.x=21*T;M.exit.y=live||auto?-9e3:0;if(live||auto)M.exit.s=0;else delete M.exit.s}if(live)paint(true)}
 /* died: back at the last light */
 function again(cp){mask=0;fly=null;hide=0;fd=0;gp=0;tw=null;if(L.maw){const d=(distAt(L,cp.x,cp.y)||0)*T;L.maw.s=Math.max(500,1500+d-780);L.maw.go=0}if(B&&B.on)rest()}
@@ -134,16 +156,16 @@ function step(dt,b){dt_=dt;const t=env.time(),S=cur(L,t);cool=Math.max(0,cool-dt
 const sim_=()=>env.sim();
 /* a ring that has reached the ball pushes it away from its middle */
 function wave(e,t,dt,b,P){const k=Math.floor(t/e.per+e.ph),q=(t/e.per+e.ph-k)*e.per,R=q*600,d=hyp(b.x-e.x,b.y-e.y);if(live&&q<dt&&d<800)ha(e.x,e.y,cl(1-d/900));if(R>e.R||e.hit===k||d>R+8||d<R-600*dt-26||d<14)return;if(!env.clear(e.x,e.y,b.x,b.y))return;e.hit=k;const v=P*(1-.45*d/e.R),ux=(b.x-e.x)/d,uy=(b.y-e.y)/d;b.vx+=ux*v;b.vy+=uy*v;const s=hyp(b.vx,b.vy);if(s>1950){b.vx*=1950/s;b.vy*=1950/s}b.still=0;b.hold=0;b.rx=ux;b.ry=uy;b.rode=env.clock();if(!quiet()){env.play('dash',.4,1.1);env.wave(b.x,b.y,6,70)}}
-/* a throw that leaves together with the wave, and the same way, takes some of it along. For the better part of a second, as the hand feels it */const ride=(b,dx,dy)=>{const u=b.rode===undefined?1:(env.clock()-b.rode)/.85;if(u>=1||dx!==undefined&&dx*b.rx+dy*b.ry<.6)return 0;return 1-u};
+/* a throw that leaves together with the wave, and the same way, takes some of it along. For the better part of a second, as the hand feels it */const ride=(b,dx,dy)=>{const u=b.rode===undefined?1:(env.clock()-b.rode)/.85;if(u>=1||u<0||dx!==undefined&&dx*b.rx+dy*b.ry<.6)return 0;return 1-u};
 const ha=(x,y,v)=>{if(quiet()||v<.05)return;pop.push({x,y,t:0});snd((k,t)=>{for(let i=0;i<3;i++){const f=[330,290,250][i];k.slide(f*1.15,f*.8,t+i*.13,.11,.12*v,'square');k.air(t+i*.13,.08,.1*v,1400,700,.01)}})};
 /* the flash. Still, or on its way to being still because a finger is down */
 function caught(b,e,d){const mv=hyp(b.vx,b.vy)>45&&!env.aiming();if(!mv||mask&&!d){if(!mv){if(d&&!d.want)env.open(d);if(!quiet()&&!e.paid){e.paid=1;env.earn(3,b.x,b.y-40)}if(!quiet()){cards.push({t:0});snd((k,t)=>{k.bell(12,t,.07,0);k.bell(19,t+.08,.06,0)})}}}else{wear(e.x,e.y);if(d)nope(d)}if(!quiet()){env.play('tick',.9,1.9);snd((k,t)=>k.air(t,.18,.2,6000,2500,.002))}}
 const LOST=()=>{/* which faces it has swallowed by now */const i=L&&L.tw;return i?{fear:i>4&&!got.fear&&i<12,anger:i>8&&!got.anger&&i<12,sad:i>9&&!got.sad}:null};
 
-/* ---------- the looking glass ---------- */
-function glass(dt,b){if(!L.mirrors.length)return;const m=L.mirrors.find(m=>!m.done&&b.x>m.x0&&b.x<m.x1&&b.y>m.y0&&b.y<m.y1);if(!m){tw=null;return}if(!tw||tw.m!==m){const x=2*m.ax-b.x;tw={m,x,y:b.y,r:b.r,k:0,on:0};for(let i=0;i<9;i++){const h=solid(L,tw.x,tw.y,tw.r);if(!h)break;tw.x=h.x;tw.y=h.y}}
-  tw.k=Math.min(1,tw.k+dt*4);tw.x-=b.vx*dt;tw.y+=b.vy*dt;tw.stop=0;for(let i=0;i<3;i++){const h=solid(L,tw.x,tw.y,tw.r);if(!h)break;tw.x=h.x;tw.y=h.y;tw.stop=1}
-  const A=hyp(b.x-m.p[0],b.y-m.p[1])<34,Z=hyp(tw.x-m.q[0],tw.y-m.q[1])<34;m.a=A;m.b=Z;if(A&&Z){tw.on+=dt;if(tw.on>.35){m.done=1;env.open(m.door);if(!quiet()){env.burst(tw.x,tw.y,34,2,1.3);env.wave(tw.x,tw.y,8,200);env.wave(b.x,b.y,8,200);snd((k,t)=>{[0,4,7,12,16].forEach((n,i)=>k.bell(n+7,t+i*.06,.1,(i-2)*.25))});fl.push({k:'glass',t:0,m})}tw=null}}else tw.on=0}
+/* ---------- the looking glass: a true one. Who stands there is always exactly where you are, only the other way up ---------- */
+function glass(dt,b){if(!L.mirrors.length)return;const m=L.mirrors.find(m=>!m.done&&b.x>m.x0-6&&b.x<m.x1+6&&b.y>m.y0&&b.y<m.y1);if(!m){tw=null;return}if(!tw||tw.m!==m)tw={m,k:0,on:0};
+  tw.k=Math.min(1,tw.k+dt*4);tw.x=b.x;tw.y=2*m.ax-b.y;tw.r=b.r;const A=hyp(b.x-m.p[0],b.y-m.p[1])<36;m.a=A;if(!A){tw.on=Math.max(0,tw.on-dt*2);return}
+  tw.on+=dt;if(tw.on>.35){m.done=1;env.open(m.door);for(const e of L.ents)if(e.veil&&e.g===m.g)e.off=1;for(const e of L.veils)if(e.g===m.g)e.gone=1;L.safe=null;if(!quiet()){env.burst(tw.x,tw.y,34,2,1.3);env.wave(tw.x,tw.y,8,200);env.wave(b.x,b.y,8,200);snd((k,t)=>{[0,4,7,12,16].forEach((n,i)=>k.bell(n+7,t+i*.06,.1,(i-2)*.25))});fl.push({k:'glass',t:0,m})}tw=null}}
 /* ---------- down the throat ---------- */
 function fall(dt,b){const G=L.fall;if(!G)return;if(shot!==env.dash()){shot=env.dash();fd=.34;gp=0}if(b.still||env.aiming()){gp+=dt*(env.aiming()?.4:1);if(gp>1&&!sim_()){const v=Math.min(210,(gp-1)*240);b.y+=v*dt;if(live&&Math.random()<dt*20)env.burst(b.x,b.y-10,1,1,.2)}return}
   fd-=dt;if(fd<0&&!sim_())b.vy+=G*dt*Math.min(1,-fd*4);if(b.vy>760)b.vy=760;
@@ -199,10 +221,8 @@ function bossStep(dt,b){const t=env.time(),C=B.cur;
 const reachTo=(x,y,ux,uy,m)=>{let d=0;while(d<m&&!wallFor(x+ux*(d+8),y+uy*(d+8),1))d+=8;return[x+ux*d,y+uy*d]};
 function wallFor(x,y,rock){const R=B.R*.86;if(!rock)for(const w of L.two){if(w.gone>0||upOf(B.cur,w.side)<.6)continue;const q=box(x,y,w.x,w.y,w.hw,w.hh);if(q.d<R)return{o:w}}for(let i=0;i<16;i++){const a=i/16*T2;if(!openAt(L,x+Math.cos(a)*R,y+Math.sin(a)*R))return{o:null}}return null}
 /* the ball has struck something of ours */
-function hit(z,b,v,n,vx,vy,no){if(z!==B||!B.on)return;if(B.last===no)return;B.last=no;if(B.ph===1&&B.s==='back'&&B.t>.35&&v>330){B.hits++;B.hurt=1;set('ouch');env.shake(.7);env.burst(b.x,b.y,22,2,1.2);env.play('bass',.6,1.1);snd((k,t)=>{k.slide(700,200,t,.4,.16,'square');k.bell(5+B.hits*4,t,.12,0)});env.say(B.hits+'/3',B.x,B.y-B.R-30)}else if(B.ph===1&&B.s==='front'&&v>330){wear(B.x,B.y);say_('b0',{w:'smiley',s:'ตีคนที่ยิ้มให้นายเหรอ ใจร้ายจัง'})}else if(B.ph===4&&v>240&&B.s==='back'){B.beat=0;B.hurt=.6}}
+function hit(z,b,v,n,vx,vy,no){if(z&&z.k==='veil'){/* so there is something, after all */if(!z.seen&&!quiet()){env.play('tick',.8,.7);snd((k,t)=>{k.bell(19,t,.07,.2);k.bell(24,t+.05,.05,-.2)})}z.seen=1;say_('veil',{w:'blue',p:'point2',s:'ชนอะไรก็ไม่รู้ที่มองไม่เห็น… แต่ในกระจกมันมีอยู่นะ!'});return}if(z!==B||!B.on)return;if(B.last===no)return;B.last=no;if(B.ph===1&&B.s==='back'&&B.t>.35&&v>330){B.hits++;B.hurt=1;set('ouch');env.shake(.7);env.burst(b.x,b.y,22,2,1.2);env.play('bass',.6,1.1);snd((k,t)=>{k.slide(700,200,t,.4,.16,'square');k.bell(5+B.hits*4,t,.12,0)});env.say(B.hits+'/3',B.x,B.y-B.R-30)}else if(B.ph===1&&B.s==='front'&&v>330){wear(B.x,B.y);say_('b0',{w:'smiley',s:'ตีคนที่ยิ้มให้นายเหรอ ใจร้ายจัง'})}else if(B.ph===4&&v>240&&B.s==='back'){B.beat=0;B.hurt=.6}}
 const share=()=>B&&B.on&&B.ph?((B.ph-1)+(B.ph===1?B.hits/3:B.ph===3?(3-B.tooth)/3:B.ph===4?cl(B.beat/3):.3))/4:0;
-return{setup(e){env=e},gadgets,level,begin,again,step,touch,hit,dread,risk:(x,y,t)=>risk(L,x,y,t),never:(x,y)=>never(L,x,y),along,knock,ram,ride,wear,unmask,snd,turnAt,cur:()=>cur(L,env.time()),share,lost:LOST,biteAt,lickAt,upOf,
-  seeds(a){SEEDS=a},SPEC,HAND,get ghost(){return ghost},set ghost(v){ghost=v},get mask(){return mask},set mask(v){mask=v},get maskT(){return maskT},get fly(){return fly},get got(){return got},get L(){return L},get B(){return B},get tw(){return tw},get hidden(){return hide>0},get cards(){return cards},get fl(){return fl},get pop(){return pop},get back(){return!!(live&&L&&cur(L,env.time()).side&&!L.fall)},get dbg(){return{auto,live,told}},
+return{setup(e){env=e},PIECES,level,begin,again,step,touch,hit,dread,risk:(x,y,t)=>risk(L,x,y,t),never:(x,y)=>never(L,x,y),along,knock,ram,ride,wear,unmask,snd,turnAt,cur:()=>cur(L,env.time()),share,lost:LOST,biteAt,lickAt,upOf,
+  seeds(a){SEEDS=a},SPEC,get ghost(){return ghost},set ghost(v){ghost=v},get mask(){return mask},set mask(v){mask=v},get maskT(){return maskT},get fly(){return fly},get got(){return got},get L(){return L},get B(){return B},get tw(){return tw},get hidden(){return hide>0},get cards(){return cards},get fl(){return fl},get pop(){return pop},get back(){return!!(live&&L&&cur(L,env.time()).side&&!L.fall)},get dbg(){return{auto,live,told}},
   off(){live=false},C:{YEL,PUR,INK,TOOTH,GUM},U:{cl,mix,sg,io,out,back,mod,h1,hyp,PI,T2,F,Q,calm}}})();
-/* ---------- what stands about in the rock: houses, and somebody at every window ---------- */
-function town(M){const[x0,y0,x1,y1]=M.box,D=[],h=i=>{const s=Math.sin(i*91.7+M.tw*13.3)*43758.5453;return s-Math.floor(s)};let n=0;for(let X=Math.floor(x0/T)-6;X<x1/T+6;X+=3)for(let Y=Math.floor(y0/T)-6;Y<y1/T+6;Y+=4){n++;const x=X+Math.floor(h(n)*2),y=Y+Math.floor(h(n+.5)*2);let ok=true;for(let a=-2;a<=2&&ok;a++)for(let b=-2;b<=2;b++)if(M.isOpen(x+a,y+b)){ok=false;break}if(!ok||h(n+.2)>.62||D.some(q=>Math.abs(q.x-x*T)<T*4&&Math.abs(q.y-y*T)<T*4))continue;D.push({x:x*T,y:y*T,k:h(n+.7)<.62?0:h(n+.7)<.84?1:2,c:h(n+.3)*4|0,s:.85+.3*h(n+.9),i:n})}return D}
