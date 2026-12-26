@@ -32,7 +32,7 @@ function body3(f,put){
   (f.l||[[-4,0,0],[4,0,0]]).forEach((q,i)=>{const s=i?1:-1,hip=[s*4,-5,0],ft=[q[0],f.air?q[1]:q[1]-C0,q[2]],d=[0,1,2].map(j=>ft[j]-hip[j]),l=Math.hypot(...d)||1,bend=Math.sqrt(Math.max(0,3.76*3.76-l*l/4))*(f.air?.8:1);
     /* the knee gives forwards, and a little outwards when he faces us */let k=[s*Math.abs(cb)*.9,0,.3+Math.abs(sb)];const t=(k[0]*d[0]+k[1]*d[1]+k[2]*d[2])/(l*l);k=k.map((v,j)=>v-d[j]*t);const m=Math.hypot(...k)||1,kn=turn([0,1,2].map(j=>hip[j]+d[j]/2+k[j]/m*bend)),e=turn(ft);line(turn(hip),kn);line(kn,e);
     if(Math.abs(sb)>.35){const u=[sb*cs,sb*ss];for(let j=1;j<=2;j++){const a=R(e[0]+u[0]*j*1.2)+ln,c=Math.max(low,R(C0+e[1]+u[1]*j*1.2));put(sb>0?a:a-1,c,'b')}}});
-  const H=(f.h||[[-12.5,-6.5,0],[12.5,-6.5,0]]).map(q=>q&&turn(q)),fist=q=>{const x=R(q[0]-2.5)+(q[1]>-5.6?ln:0),Y=R(C0+q[1])-2-(sq>0?1:0);FIST.forEach((w,j)=>[...w].forEach((c,i)=>{if(c==='b')put(x+i,Y+4-j,c)}))};
+  const H=(f.h||[[-12.5,-6.5,0],[12.5,-6.5,0]]).map(q=>q&&turn(q)),fist=q=>{const x=R(q[0]-2.5)+(q[1]>-5.6?ln:0),Y=Math.max(low,R(C0+q[1])-2-(sq>0?1:0));FIST.forEach((w,j)=>[...w].forEach((c,i)=>{if(c==='b')put(x+i,Y+4-j,c)}))};
   for(const q of H)if(q&&q[2]<0)fist(q);
   const E1=EYE[f.eye||'o'],E2=EYE[f.eye==='x'?'X':f.eye||'o'];
   for(let j=-11;j<=11;j++)for(let x=-10;x<=9;x++){const Y=cy+j+(cy%1?.5:0),nx=(x+.5)/rx,ny=(Y-cy)/ry,q=nx*nx+ny*ny;if(q>1.01)continue;const z=Math.sqrt(Math.max(0,1-q));
@@ -58,6 +58,9 @@ const JOB={0:'hi',3:'dig',7:'door',9:'dance',12:'hi',15:'sleep',19:'dig',22:'doo
 const KINDS=['hi','sleep','dance','dig'];
 let L=null,on=false,A=null,cur=null,Q=[],script=null,F={...POSE},fx=[],acc=0,spot=null,env=null,beat=0,tools=[],bonk=0,gift=0,seenBall=null,job='',live=false;
 
+/* a hand is thrown to where it is wanted: most of the way at once, a little too far, and back. st remembers it from one pose to the next */
+function flow(f,st){if(f.v3)return f;const o={...f};for(const k of['L','R']){let w=f[k];if(!w||w==='gone'){st[k]=null;continue}const s=k==='L'?-1:1,free=Array.isArray(w),[X,Y]=free?w:[HAND[w][0]*s,HAND[w][1]],q=st[k];if(!q){st[k]={x:X,y:Y,a:0,b:0};o[k]=[Math.round(X),Math.round(Y)];continue}q.a=q.a*.3+(X-q.x)*.62;q.b=q.b*.3+(Y-q.y)*.62;q.x+=q.a;q.y+=q.b;o[k]=[Math.round(q.x)||s,Math.round(q.y)]}return o}
+const own_={};
 const near=r=>spot&&env.ball&&Math.hypot(env.ball.x-spot.x,env.ball.y-spot.y)<r;
 const loc=(X,Y)=>{const a=X-spot.x,b=Y-spot.y;return[(-a*spot.ny+b*spot.nx)/PX,(a*spot.nx+b*spot.ny)/PX]}; // world -> his own pixels (right, up)
 const out=(u,v)=>[spot.x+(-spot.ny*u+spot.nx*v)*PX,spot.y+(spot.nx*u+spot.ny*v)*PX];
@@ -121,7 +124,7 @@ function help(e){const[x,y]=trapAt(e);let s;if(e.k==='sp')s={x:e.x,y:e.y,nx:e.sx
   if(!s){for(const o of twins(e))o.off=1;env.boom(x,y);return}show(s,helping(e));cur=e}
 
 function pump(){ // one pose, twelve times a second
-  if(script){const r=script.next();if(r.done){script=null;spot=null;cur=null}else F=r.value}
+  if(script){const r=script.next();if(r.done){script=null;spot=null;cur=null}else F=flow(r.value,own_)}
   for(const p of fx){p.t--;if(p.o!==undefined){const a=(p.o+(16-p.t)/9)*Math.PI*2;p.x=Math.cos(a)*9-1;p.y=24+Math.sin(a)*2}else{p.x+=p.vx;p.y+=p.vy;p.vy-=p.g}}fx=fx.filter(p=>p.t>0&&p.y>-1);
   for(const q of tools)if(++q.i===q.n){q.b=trapAt(q.e);for(const o of twins(q.e))o.off=1;env.boom(...q.b)}tools=tools.filter(q=>q.i<q.n*2);
   if(spot)render(F,fx)}
@@ -134,5 +137,5 @@ function draw(x){
   if(spot&&script){x.save();x.imageSmoothingEnabled=false;x.translate(spot.x,spot.y);x.rotate(Math.atan2(spot.nx,-spot.ny));
     x.drawImage(cv,(F.u-CX)*PX,-BY*PX,GW*PX,GH*PX);x.restore()}
   for(const q of tools){const[X,Y]=q.b||trapAt(q.e),k=q.i<=q.n?q.i/q.n:2-q.i/q.n,px=q.a[0]+(X-q.a[0])*k,py=q.a[1]+(Y-q.a[1])*k-Math.sin(k*Math.PI)*34,z=PX*1.25;x.save();x.translate(px-2.5*z,py-2.5*z);x.fillStyle=C.b;x.fillRect(z,0,3*z,5*z);x.fillRect(0,z,5*z,3*z);x.restore()}}
-return{figure,C,HAND,EYE,best,begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
+return{flow,figure,C,HAND,EYE,best,begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
 })();

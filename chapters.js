@@ -17,7 +17,7 @@ function hero(x,y,r,dt,cons,col){
   filmBall(ball,x,y,U,dt,A.F);
   const s=ball.dr/ball.r,R=r*s,[sx,sy]=seat(ball);B=[x,y];tracePts(o,contour(sx-ball.nx*ball.sz*R,sy-ball.ny*ball.sz*R,R,ball.ea,ball.eb,cons||[],72));fill(col);
   /* a ball that has a face keeps it in the films too: it cheers on the way up, gasps on the way down, winces when it lands */
-  if(A.face&&R>9){const vx=ball.vx||0,vy=ball.vy||0,l=Math.hypot(vx,vy)||1,q=1-Math.exp(-dt*12),f=hero.f||(hero.f={x:0,y:0,up:0,fly:0}),m=Math.min(1,l/900);f.x+=(vx/l*m-f.x)*q;f.y+=(vy/l*m-f.y)*q;f.up+=(Math.max(0,-vy)/900-f.up)*q;f.fly+=(Math.max(0,vy)/900-f.fly)*q;f.hit=ball.hold>0?ball.hf:0;const X1=sx-ball.nx*ball.sz*R,Y1=sy-ball.ny*ball.sz*R,P=contour(X1,Y1,R,ball.ea,ball.eb,cons||[],72);A.face(o,X1,Y1,R,()=>tracePts(o,P),ball.ea,ball.eb,f)}}
+  if(A.face&&R>9){const vx=ball.vx||0,vy=ball.vy||0,l=Math.hypot(vx,vy)||1,q=1-Math.exp(-dt*12),f=hero.f||(hero.f={x:0,y:0,up:0,fly:0}),m=Math.min(1,l/900);f.x+=(vx/l*m-f.x)*q;f.y+=(vy/l*m-f.y)*q;f.up+=(Math.max(0,-vy)/900-f.up)*q;f.fly+=(Math.max(0,vy)/900-f.fly)*q;f.hit=ball.hold>0?ball.hf:0;f.m=hero.m;f.lk=hero.lk;hero.m=hero.lk=null;const X1=sx-ball.nx*ball.sz*R,Y1=sy-ball.ny*ball.sz*R,P=contour(X1,Y1,R,ball.ea,ball.eb,cons||[],72);A.face(o,X1,Y1,R,()=>tracePts(o,P),ball.ea,ball.eb,f)}}
 const jump=()=>{ball.x=null;past=[]},floorAt=(y,r)=>[wallCon({ax:0,ay:y,ux:1,uy:0,nx:0,ny:-1,l:W},0,r)];
 function trail(x,y,r,col,a=.32){past.push([t,x,y]);while(past.length&&t-past[0][0]>.17)past.shift();const n=past.length;if(n<3)return;const L=[],R=[];for(let i=0;i<n-1;i++){const a=past[i],b=past[i+1],dx=b[1]-a[1],dy=b[2]-a[2],l=Math.hypot(dx,dy);if(l<.01)continue;const w=r*.85*(i/n);L.push([a[1]-dy/l*w,a[2]+dx/l*w]);R.unshift([a[1]+dy/l*w,a[2]-dx/l*w])}if(L.length<2)return;o.beginPath();for(const q of L.concat(R))o.lineTo(...q);o.closePath();fill(rgba(col,a))}
 /* colour runs out of a point as a polygon, a bright rim first */
@@ -36,7 +36,10 @@ function small(y0,T,col){
   o.globalAlpha=a;o.font=`600 ${Math.max(17,k*.28)}px ${F}`;Txt(o,chap(ch),X,y0-k*.95+(1-a)*18);
   o.globalAlpha=b;let fs=Math.max(17,k*.26);o.font=`600 ${fs}px ${F}`;const sub=say(S.sub),w=o.measureText(sub).width;if(w>W*.88)o.font=`600 ${fs*W*.88/w}px ${F}`;Txt(o,sub,X,y0+k*.98-(1-b)*18);o.globalAlpha=1}
 const perch=(T,y,h1=.16)=>{ // the ball lands, hops twice more, then rests: returns its height above y
-  const k=[T,T+.38,T+.62];for(const q of k)land(q,0,-1,q===T?1100:600);if(t<T)return 0;if(t<k[1]){const u=sg(t,k[0],k[1]);return U*h1*4*u*(1-u)}if(t<k[2]){const u=sg(t,k[1],k[2]);return U*h1*.4*4*u*(1-u)}return 0};
+  const k=[T,T+.38,T+.62];for(const q of k)land(q,0,-1,q===T?1100:600);if(t<T)return 0;if(t<k[1]){const u=sg(t,k[0],k[1]);return U*h1*4*u*(1-u)}if(t<k[2]){const u=sg(t,k[1],k[2]);return U*h1*.4*4*u*(1-u)}
+  /* then it sees what it is standing on, and is pleased: it goes down in its knees and hops, twice, the second one smaller; after that it only breathes */
+  const c=T+1.02,H2=[[c,.26,.055],[c+.36,.22,.036]];hero.m=t<c-.3?'curious':t<c+.62?'joy':'hope';hero.lk=t<c-.3?[.1,.95]:t<c+.62?null:[0,.15];for(const[a,d,h]of H2){land(a+d,0,-1,420);if(t>=a-.15&&t<a)return-U*.014*Math.sin(sg(t,a-.15,a)*Math.PI*.62);if(t>=a&&t<a+d){const u=(t-a)/d;return U*h*4*u*(1-u)}}
+  return-U*.0022*(1+Math.sin((t-T)*3.4))};
 
 /* ===== 1. First steps: a staircase of shapes climbs out of the night, every step gains a side, the ball leaps into the rising sun ===== */
 const A1={hit:[.55,.99,1.39,1.75,2.07,2.35,2.6,2.82],sun:3.4,tt:3.58,land:4.35};
@@ -210,7 +213,7 @@ function walls(dt){
     for(let i=0;i<n;i++)smash(hit[i],WC[i],WF[i],mixAlt(WC[i]));hit.forEach((h,i)=>{echo(X,Y,h,[4,6,8,12,24][i],3,U*.08,U*(.7+.12*i),'#ffffff',.012);shards(X,Y,h,16,i+30,2.2,[WF[i],'#ffcb3d'],0,TAU,.6)});
     if(t>hit[4]){const g=out(sg(t,hit[4],hit[4]+.16))*.42+.58*inn(sg(t,hit[4]+.25,blow)),gl=sg(t,hit[4]+.2,blow);for(let i=0;i<13;i++){let a=i*TAU/13+hash(i)*.3,r=U*.04,x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r;o.beginPath();o.moveTo(x,y);const L=DG*(.45+.8*hash(i+5))*g;for(let j=1;j<=6;j++){a+=(hash(i*9+j)-.5)*.5;x+=Math.cos(a)*L/6;y+=Math.sin(a)*L/6;o.lineTo(x,y);if(j===3&&i%2){o.lineTo(x+Math.cos(a+.8)*L*.16,y+Math.sin(a+.8)*L*.16);o.moveTo(x,y)}}line(mixc('#ffe9e2','#ffcb3d',gl),U*(.004+.008*gl)*(.6+hash(i)*.8))}disc(X,Y,U*(.1+.16*gl));fill(rgba('#ffcb3d',.1+.22*gl))}
     let r,x=X,y=Y;if(t<hit[0]){const u=sg(t,0,.86);r=U*(t<.86?mix(.06,.15,io(u)):mix(.15,.055,inn(sg(t,.86,hit[0]))));x+=Math.sin(t*70)*U*.005*u*(t<.86);y+=Math.cos(t*61)*U*.005*u*(t<.86)}else if(t<hit[4]){const u=sg(t,hit[n-1],hit[n]);r=U*(.055+(.13+.02*n)*Math.sin(Math.PI*Math.pow(u,.8)));y=Y-Math.sin(u*Math.PI)*U*.05}else{const u=sg(t,hit[4],blow);r=U*(.055+.02*inn(u));x+=Math.sin(t*97)*U*.007*u*u;y+=Math.cos(t*89)*U*.007*u*u}
-    hit.forEach(h=>land(h,0,-1,900));const c=n===1||n===3?'#ffffff':'#ff4a26';disc(x+U*.012,y+r*.35+U*.012,r);fill('rgba(0,0,0,.22)');hero(x,y,r,dt,[],n===4||n===0?'#ffcb3d':c);o.restore();return;
+    hit.forEach(h=>land(h,0,-1,900));/* it is shut in: it gathers itself, looks at every wall that holds, and at the last one it stops being afraid */hero.m=t<.5?'worry':t<hit[0]?'firm':t<hit[4]?(t-hit[n-1]<.16?'shock':n<3?'worry':'firm'):t<hit[4]+.3?'shock':'power';hero.lk=t<hit[4]?[Math.sin(n*2.4+(t*5|0)*1.9)*.8,Math.cos(n*3.1+(t*5|0)*2.3)*.6]:[0,-.1];const c=n===1||n===3?'#ffffff':'#ff4a26';disc(x+U*.012,y+r*.35+U*.012,r);fill('rgba(0,0,0,.22)');hero(x,y,r,dt,[],n===4||n===0?'#ffcb3d':c);o.restore();return;
   }
   bgr(DEEP);capCol='#ffe8ef';measure();const fs=fit.fs,rb=U*.05,L=A6.land,e=t-blow,st=i=>blow+.22+i*.11;
   for(let i=0;i<16;i++){const a=i*TAU/16+t*.06,k=out(sg(e,0,.7));o.beginPath();o.moveTo(X,Y);o.lineTo(X+Math.cos(a)*DG*1.4*k,Y+Math.sin(a)*DG*1.4*k);o.lineTo(X+Math.cos(a+TAU/32)*DG*1.4*k,Y+Math.sin(a+TAU/32)*DG*1.4*k);o.closePath();fill('rgba(255,74,38,.13)')}

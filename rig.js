@@ -17,6 +17,9 @@
         the eyes are gone. He is one blue, so whatever a hand or foot does must happen outside the ball of his body. A blow: three poses back, one through, two held, four to recover
      7  he squashes before a jump, stretches in it, and is pressed for one or two poses when he lands. Standing still he breathes every 8 poses and blinks every 31
 
+     9  nothing on him stops at once (Act.follow, Act.linger in act.js): a hand comes a pose late, goes a little too far and settles; he leans back when he starts and forward when he stops;
+        whoever is only standing there shifts his weight, looks about and blinks when he feels like it. Never stand him still for longer than a breath
+
    pose   lift · sq · lean · turn -1..1 and lx ly where he looks · eye dot shut happy pain wide · L R hands [x,y] from the middle of the body, in body radii (null: none) · lf rf feet [x,lift] · dir 1 or -1
    look   flash 0..1 · tint [colour,k] · gone 0..1 falls to single pixels · slip 0..1 rows out of place · wipe -1..1 cut from above or below · alpha · line colour of an outline (copies only) · pal {body,ink} */
 const Rig=(()=>{
@@ -64,7 +67,7 @@ const side=(o,y=1)=>({y,by:SD,...o}),Q={stand:{},
   wind:side({p:.1,air:1,spin:-.25,h:[[-7,5,10],[7,2,-13]],l:[[-4,-12,-8],[4,-7,-2]]}),kick:side({air:1,spin:.3,lean:-1,h:[[-7,4,-14],[7,9,-7]],l:[[-4,-9,-4],[4,-2,24]]},1.1),kick2:side({air:1,spin:1,h:[[-7,8,-11],[7,11,3]],l:[[-4,-8,3],[4,-7,23]]},1),
   axe:side({p:-.3,air:1,spin:.2,h:[[-8,5,-13],[8,9,-9]],l:[[-4,-10,2],[4,12,17]]}),heel:side({p:-.45,air:1,spin:-.15,h:[[-8,11,-10],[8,12,-3]],l:[[-4,-7,8],[4,-17,15]]}),
   land:side({p:-.35,dy:-6,sq:1,lean:1,h:[[-8,4,-13],[7,-7,12]],l:[[-4,0,-10],[4,0,7]]}),kneel:side({dy:-4,h:[[-6,-6,-11],[6,-5,12]],l:[[-4,0,-9],[4,0,8]]},.95),
-  slide:side({p:.55,dy:-5,spin:.35,lean:-2,h:[[-7,3,-15],[7,-6,-12]],l:[[-4,0,7],[4,0,17]]},.95),duck:side({p:-.25,dy:-7,sq:1,h:[[-8,8,4],[8,7,9]],l:[[-5,0,-9],[5,0,8]]},.95),
+  slide:side({p:.5,dy:-5,sq:1,lean:-3,h:[[-7,4,-15],[7,-8,-13]],l:[[-4,0,4],[4,1,16]]},.95),brake:side({p:.2,dy:-3,lean:-3,h:[[-7,6,9],[7,3,-12]],l:[[-4,0,9],[4,0,-4]]}),shove:side({p:-.1,dy:-4,sq:1,lean:3,h:[[-7,-6,-11],[7,-8,7]],l:[[-4,0,-12],[4,0,4]]}),duck:side({p:-.25,dy:-7,sq:1,h:[[-8,8,4],[8,7,9]],l:[[-5,0,-9],[5,0,8]]},.95),
   flop:{y:1.5,by:1.5,spin:-1.571,dy:-4,air:1,h:[[-9,9,2],[9,14,2]],l:[[-4,-14,-1],[4,-13,2]]},hurt:side({eye:'x',air:1,h:[[-12,6,-5],[12,9,5]],l:[[-4,-9,9],[4,-8,13]]},.8),
   back:{y:Math.PI,by:Math.PI},backkneel:{y:Math.PI,by:Math.PI,dy:-4,h:[[-13,-6,0],[13,-6,0]],l:[[-5,0,2],[5,0,-4]]},
   hold0:{h:[[-12.5,10,0],[12.5,10,0]]},hold1:{dy:-2,h:[[-12.5,10,0],[12.5,10,0]],l:[[-5.5,0,0],[5.5,0,0]]},hold2:{dy:-4,sq:1,h:[[-12,10,0],[12,10,0]],l:[[-7,0,0],[7,0,0]]},hold3:{dy:-5,sq:1,h:[[-11,9,0],[11,9,0]],l:[[-8,0,0],[7,0,-7]]},
@@ -73,10 +76,15 @@ const mirror=p=>({...p,y:-p.y,by:-p.by,r:-p.r,spin:-p.spin,lean:-p.lean,u:-p.u,h
 const lerp=(a,b,k)=>typeof a==='number'&&typeof b==='number'?a+(b-a)*k:Array.isArray(a)&&Array.isArray(b)?a.map((v,i)=>lerp(v,b[i],k)):k<.5?a:b,blend=(a,b,k)=>{if(k<=0)return a;if(k>=1)return b;const o={};for(const n in b)o[n]=n==='eye'||n==='air'||n==='sq'?(k<.5?a[n]:b[n]):lerp(a[n],b[n],k);return o};
 /* K: [[0,'coil'],[3,'rise','b'],…]  k: twelfths since it began */
 function seq(K,k){k=Math.max(0,Math.floor(k+.001));let i=0;while(i<K.length-1&&k>=K[i+1][0])i++;const a=K[i],b=K[i+1],P0=q=>V(...(Array.isArray(q)?q:[q]));if(!b)return P0(a[1]);return blend(P0(a[1]),P0(b[1]),E[b[2]||'e']((k-a[0])/(b[0]-a[0])))}
-/* six poses to a stride; the foot on the ground goes back exactly as fast as he goes on: 65 units of the maze every three poses */
-function run(k,o={}){k=Math.floor(k+.001);const a=k*Math.PI/3+.3,A=o.a||13,leg=(s,f)=>{const c=Math.cos(f),n=Math.sin(f);return[s*4,Math.max(0,-n)*(o.h??8)+(Math.abs(c)>.85?(o.f??2):0),A*c]};
-  return V(side({p:-.05,dy:R(3*Math.abs(Math.cos(a)))-1,lean:3,h:[[-6,-1+3*Math.abs(Math.sin(a)),12*Math.cos(a+Math.PI)*-1],[6,-1+3*Math.abs(Math.cos(a)),-12*Math.cos(a)]],l:[leg(-1,a),leg(1,a+Math.PI)]}),o.p||{})}
-const walk=(k,o={})=>{const a=Math.floor(k+.001)*Math.PI/4,leg=(s,f)=>[s*4,Math.max(0,-Math.sin(f))*3.4,6*Math.cos(f)];return V(side({dy:R(Math.abs(Math.sin(a)))-1,h:[[-7,-6,7*Math.cos(a)],[7,-6,-7*Math.cos(a)]],l:[leg(-1,a),leg(1,a+Math.PI)]}),o.p||{})};
+/* six poses to a stride: he lands on a foot, sinks over it while the other knee comes through, and is off the ground again. st: how many of his pixels he gets on per pose; the foot that carries him goes back exactly as fast */
+const RUN=[[[1.05,.35],[-1.15,.7],0,0],[[.05,0],[-.75,1.05],-2,0],[[-1,0],[.85,.75],2,-1]],WALK=[[[1,0],[-1,.2],0],[[.5,0],[-.8,.9],-1],[[0,0],[.1,1],0],[[-.5,0],[.95,.5],1]];
+/* how far in front of him a hand has to be to be seen X beside him */
+const ahead=(X,a)=>(X-a*Math.cos(SD))/Math.sin(SD);
+function run(k,o={}){k=((Math.floor(k+.001)%6)+6)%6;const m=k>2,st=o.st||8.7,z=Math.min(1,.45+st/14),[A,B_,dy,sq]=RUN[k%3],leg=(s,q)=>[s*4,Math.round(q[1]*8*z),q[0]*st*1.12],a=k%3,f=[13.5,3,-13.5][a],u=[1,-7.5,-1][a],F=.35+.65*z*(o.arms??1);
+  /* the hands swing against the legs, low when they pass him and high when they turn back */const near=[-6,u,ahead(-f*F,-6)],far=[6,[-1,-7,2.5][a],ahead(f*F,6)];
+  return V(side({p:-.05,dy:Math.round(dy*z),sq:st>5?sq:0,lean:st>7?3:st>4?2:1,h:m?[[-6,far[1],ahead(f*F,-6)],[6,near[1],ahead(-f*F,6)]]:[near,far],l:m?[leg(-1,B_),leg(1,A)]:[leg(-1,A),leg(1,B_)]}),o.p||{})}
+/* eight to a stride */
+const walk=(k,o={})=>{k=((Math.floor(k+.001)%8)+8)%8;const m=k>3,st=o.st||2.8,[A,B_,dy]=WALK[k%4],leg=(s,q)=>[s*4,Math.round(q[1]*4),q[0]*st*2.1],a=k%4,f=[11.5,8,-1,-9][a],u=[-5,-6.5,-7,-6][a],near=[-7,u,ahead(-f,-7)],far=[7,u,ahead(f,7)];return V(side({dy,h:m?[[-7,u,ahead(f,-7)],[7,u,ahead(-f,7)]]:[near,far],l:m?[leg(-1,B_),leg(1,A)]:[leg(-1,A),leg(1,B_)]}),o.p||{})};
 const breathe=(k,...p)=>V({eye:Math.floor(k)%31<2?'-':'o',sq:(Math.floor(k)>>3)%4===3?1:0},...p);
 const h2=(x,y,z)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296},rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),u=new Uint32Array(im.data.buffer),A=new Uint8Array(W*H),B=new Uint8Array(W*H);let tick=0;

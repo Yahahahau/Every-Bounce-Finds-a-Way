@@ -35,13 +35,24 @@ const CORE=(known,eye)=>[
   {p:'scared',m:'worry',s:'จำไว้นะ ตัวที่มันซ่า ๆ อย่าไปแตะเด็ดขาด'},
   {p:'cheer',m:'brave',s:'มีเวลาแค่สิบวิ ไปพังมันให้เกลี้ยงเลย!'}];
 const QUICK=['ลูกน้องมันรออยู่ข้างหน้า พุ่งใส่เลย!','ช้าคือตาย เร็วคือลบ','ติดกัน 3 ตัวนะ อย่าลืม!','มันโกรธกว่าเดิมอีก ดีมาก!','ฉันดูต้นทางให้ ลุย!'];
+/* k: twelfths since the line began. Hands: [across, up]. He thinks with them */
+const sn=(k,p)=>Math.sin(k/p*Math.PI*2),R_=Math.round,glance=(k,s)=>{const q=Math.floor(k/13),v=Act.h1(q,s);return v<.34?-1:v<.68?1:0},lids_=(k,s)=>Act.h1(Math.floor(k/2),s)<.055?'-':'o',beat_=k=>{const a=k%19;return a<2?a/2:a<8?1-.3*((a>>1)&1):a<12?1-(a-8)/4:0};
+const hand=(k,s=1,lo=6,hi=15)=>[s*R_(12+2*beat_(k)),R_(lo+(hi-lo)*beat_(k))],br=k=>(k>>3)%4===3?1:0;
 const POSES={
-  pop:k=>k<3?{dy:-15+k*7,sq:-1}:k<6?{dy:4-(k-3)*2,L:'hi',R:'hi',eye:'O'}:{R:k%6<3?'hi':'up',eye:'o',lean:k%6<3?1:0},
-  look:k=>({lx:(k>>3)%3-1,eye:k%29<2?'-':'o',sq:(k>>3)%4===3?1:0}),point2:k=>({R:k%8<4?'hi':'up',L:'out',eye:k%23<2?'-':'o',lean:(k>>2)%2}),cheer:k=>({L:k%4<2?'hi':'up',R:k%4<2?'up':'hi',eye:'^',dy:k%4===1?3:0,sq:k%4===3?1:0}),point:k=>({R:'out',lx:1,eye:k%23<2?'-':'o',lean:(k>>2)%2}),
-  scared:k=>({eye:'O',L:'face',R:'face',lean:k%2,sq:1}),give:k=>k<5?{R:'hi',sq:1,eye:'x',lean:-1}:{R:'gone',L:'push',eye:'o',lean:1},
-  fight:k=>({R:'gone',eye:'o',L:k%8<4?'hi':'up',dy:k%8===1?2:0}),wave:k=>({R:'gone',L:k%4<2?'hi':'up',eye:'^',lean:k%4<2?-1:0}),idle:k=>({sq:(k>>3)%4===3?1:0})};
+  /* out of the ground like a cork, hangs for a moment, comes down on both feet, and has to steady himself before he can wave */
+  pop:k=>k<8?[{dy:-14,sq:-1,L:'rest',R:'rest'},{dy:-5,sq:-1,L:[-12,3],R:[12,3]},{dy:4,sq:-1,L:[-13,4],R:[13,4],eye:'O'},{dy:7,sq:-1,L:'hi',R:'hi',eye:'O'},{dy:6,L:[-12,25],R:[12,25],eye:'O'},{dy:1,L:[-13,24],R:[13,24]},{sq:1,L:[-14,3],R:[14,3]},{sq:1,L:[-13,5],R:[13,5]}][k]:k<11?{R:'up',lean:k===8?-1:0}:{R:[R_(12+3*sn(k,5)),R_(21+1.5*Math.abs(sn(k,5)))],eye:k%27<2?'-':'o',lean:sn(k,10)>.3?1:0,sq:k%10<2?1:0},
+  look:k=>({lx:k<4?0:glance(k,3),lean:k%40>24&&k%40<36?1:0,eye:lids_(k,5),sq:br(k),R:hand(k),L:k%38>19?hand(k-19,-1,6,12):'rest'}),
+  point2:k=>({R:k<3?[9,8+3*k]:[R_(12+sn(k,9)),22+(k%18<2?-3:k%18<4?2:0)],L:hand(k+7,-1,8,13),lx:k%30<16?1:0,ly:k%30<16?1:0,eye:lids_(k,8),lean:k<2?-1:k%18<6?1:0,sq:k%18<2?1:0}),
+  cheer:k=>{const i=k%10;return i<2?{sq:1,eye:'^',L:[-13,4],R:[13,4]}:i<7?{sq:-1,dy:[2,5,6,4,1][i-2],eye:'^',L:[-12,23+(i&1)],R:[12,24-(i&1)]}:{sq:i<9?1:0,eye:'^',L:[-14,12],R:[14,12]}},
+  point:k=>({R:k<2?[8,9]:[k%16<2?12:16+(k%16===2?1:0),k%16<2?10:12],L:'rest',lx:k%34<22?1:-1,eye:lids_(k,11),lean:k<2?-1:k%16<8?1:0,sq:k%16<2?1:br(k)}),
+  /* not a tremble that runs like a clock: it comes in shivers, and between them he looks over his shoulder */
+  scared:k=>{const s=k%17<9;return{eye:k%41<2?'-':'O',L:[-11,15+(s&&k&1?1:0)],R:[11,15+(s&&!(k&1)?1:0)],lean:s?k%2:k%34>17?-1:1,lx:s?0:k%34>17?-1:1,ly:k%34>25?1:0,sq:1}},
+  give:k=>k<3?{R:[14-k,6+k*3],sq:1,lean:-1,eye:'o'}:k<5?{R:[8,12],L:[-3,13],sq:1,eye:'-',lean:-1}:k<7?{R:'gone',L:[-4,16],sq:-1,dy:2,eye:'x',lean:1}:k<11?{R:'gone',L:[-9,27],eye:'O',lean:1,sq:k===7?1:0}:/* and it is given: his one hand stays out after it, he nods it on its way */{R:'gone',L:k%26<14?[-9,R_(25+sn(k,9))]:[-12,R_(10+sn(k,9))],eye:lids_(k,4),lean:k%26<14?1:0,sq:k%26===14||k%26===15?1:br(k),lx:k%26<14?1:glance(k,6),ly:k%26<14?1:0},
+  fight:k=>{const i=k%14;return{R:'gone',eye:'o',L:i<3?[-9,9]:i<5?[-15,20]:i<8?[-13,16]:[-12,R_(12+2*sn(k,7))],dy:i===3?2:0,sq:i<2||i===5?1:i===3?-1:0,lean:i<2?1:i<6?-1:0}},
+  wave:k=>({R:'gone',L:[-R_(12+3*sn(k,6)),R_(21+1.5*Math.abs(sn(k,6)))],eye:k%25<18?'^':'o',lean:sn(k,12)>0?-1:0,sq:k%12<2?1:0}),idle:k=>({sq:br(k),eye:lids_(k,2),lx:glance(k,9)})};
+const arms_={};
 let pk=0;const setPose=p=>{if(p!==pose){pose=p;pk=0}};
-function paint(){const o=POSES[pose](pk);if(i>=0&&S[i]&&S[i].w!=='eye'&&shown<words.length&&tick%4<2&&o.sq===undefined)o.sq=1;Blue.render({...Blue.POSE,...o},[]);if(!fc){fc=document.createElement('canvas');fc.width=Blue.cv.width;fc.height=Blue.cv.height}const g=fc.getContext('2d');g.clearRect(0,0,fc.width,fc.height);g.drawImage(Blue.cv,0,0);face.width=48;face.height=46;fg.imageSmoothingEnabled=false;
+function paint(){const o=Blue.flow({...Blue.POSE,...POSES[pose](pk)},arms_);Blue.render(o,[]);if(!fc){fc=document.createElement('canvas');fc.width=Blue.cv.width;fc.height=Blue.cv.height}const g=fc.getContext('2d');g.clearRect(0,0,fc.width,fc.height);g.drawImage(Blue.cv,0,0);face.width=48;face.height=46;fg.imageSmoothingEnabled=false;
   fg.drawImage(Blue.cv,8,12,32,31,0,0,48,46)}
 let own=true;
 let cast=null; // {at:()=>[x,y]}: somebody else draws the speaker and says where he is
@@ -77,5 +88,5 @@ function world(x,b,dark){
   x.restore()}
 function over(x,W,H){if(!on||!cards)return;const c=Math.abs(cards),z=Math.min(3.4,W/150),w=30*z+16,g=Math.min(18,W*.03),X0=(W-(w*(deck?2:3)+g*(deck?1:2)))/2,Y=H*.13;x.save();x.imageSmoothingEnabled=false;(deck?['leak','lag']:['blink','static','spit']).forEach((k,i)=>{const u=cards>0?Math.max(0,Math.min(1,c*1.6-i*.55)):Math.min(1,c);if(u<=0)return;const e=Imps.make({k,x:0,y:0,nx:0,ny:-1},i);e.open=1;e.lx=Math.sin(tick*.2+i)*.8;e.ly=.3;if(k==='leak'){e.s=tick%40<30?'fill':'full';e.n=Math.min(9,(tick%40)/3|0)}else if(k==='lag'){e.s='run';e.hot=tick%36>26}else e.s='wake';e.t=.2;const G=Imps.sprite(e),X=X0+i*(w+g),q=u<1?Math.round((1-u)*8)*6:0,y=Y-q;x.globalAlpha=u;x.fillStyle='#000';x.fillRect(X-3,y-3,w+6,w+58);x.fillStyle='#fff';x.fillRect(X,y,w,w);for(let a=0;a<30;a++)for(let b=0;b<30;b++){const v=G[a*30+b];if(v){x.fillStyle=['','#000','#fff','#ff2850'][v];x.fillRect(X+8+b*z,y+8+a*z,z+.4,z+.4)}}x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${Math.min(17,w*.15)}px ui-monospace,Menlo,monospace`;x.fillText(Imps.NAME[k],X+w/2,y+w+17);x.font=`600 ${Math.min(16,w*.145)}px Fredoka,Mitr,sans-serif`;x.fillText(say((deck?['บวมจนเต็มทาง','เดินตามรอยนาย']:['พุ่งใส่','วาร์ปตาม','ยิงจากกำแพง'])[i]),X+w/2,y+w+39)});x.restore()}
 const cam=b=>on&&spot&&!cast?[b.x+spot.x*.5,b.y+spot.y*.62-10+lift,S[i]&&(S[i].fx==='cards'||S[i].fx==='cards2')?1:1.45,4]:null;
-return{setup(e){env=e},CORE,NEWS,mood,get cv(){return fc},get spot(){return spot},get bad(){return !!(S[i]&&S[i].w==='eye')},start,quick,hide,step,world,over,cam,tap,get on(){return on},get lift(){return lift},get line(){return on&&!closing?S[i]:null},get dbg(){return{i,gift,cards,shown,full,pose}}};
+return{get speaking(){return on&&!closing&&shown<words.length},setup(e){env=e},CORE,NEWS,mood,get cv(){return fc},get spot(){return spot},get bad(){return !!(S[i]&&S[i].w==='eye')},start,quick,hide,step,world,over,cam,tap,get on(){return on},get lift(){return lift},get line(){return on&&!closing?S[i]:null},get dbg(){return{i,gift,cards,shown,full,pose}}};
 })();

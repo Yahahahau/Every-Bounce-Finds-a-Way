@@ -47,8 +47,8 @@ function springBall(b,h,F,pull){
   const st=on?Math.min(.72,(.14+.5*b.hf)*soft(b)*F.soft):0;const sw=on?82:34;b.szv=(b.szv||0)+(sw*sw*(st-b.sz)-2*sw*(b.szv||0))*h;b.sz=Math.max(0,b.sz+b.szv*h); // eases in and out, no snap
   let k,a;if(on){k=-(.05+.2*b.hf)*soft(b)*F.soft;a=Math.atan2(b.ny,b.nx)}else{k=.4*Math.min(1,Math.hypot(b.vx,b.vy)/1700)**1.35*soft(b)*F.stretch;a=Math.atan2(b.vy,b.vx)}
   if(pull){k=.34*pull.p*soft(b)*F.stretch;a=Math.atan2(pull.dy,pull.dx)}
-  const w=pull?150:on?95:46-8*F.wob,z=pull?1:on?.8:Math.max(.08,.62-.32*F.wob),ta=k*Math.cos(2*a),tb=k*Math.sin(2*a);
-  b.va+=(w*w*(ta-b.ea)-2*z*w*b.va)*h;b.vb+=(w*w*(tb-b.eb)-2*z*w*b.vb)*h;b.ea+=b.va*h;b.eb+=b.vb*h;strain(b,0,0);
+  const w=pull?150:on?95:46-8*F.wob,z=pull?1:on?.8:Math.max(.08,.62-.32*F.wob),ta=k*Math.cos(2*a),tb=k*Math.sin(2*a),pe=b.pe||0; // pe: how tall it holds itself, in a film
+  b.va+=(w*w*(ta-pe-b.ea)-2*z*w*b.va)*h;b.vb+=(w*w*(tb-b.eb)-2*z*w*b.vb)*h;b.ea+=b.va*h;b.eb+=b.vb*h;strain(b,0,0);
 }
 /* Films move the ball by hand. There the stretch belongs to a burst of speed, never to speed itself: `sl` catches up with how fast
    the ball already goes, and only what is faster than that pulls on it. So every flight starts long and is round again before

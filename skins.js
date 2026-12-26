@@ -9,10 +9,10 @@ const F0={x:0,y:0,smile:.8,open:0,wide:0,happy:0,worry:0,firm:0,blush:0,sleep:0,
 const mx_=(a,b,k)=>a+(b-a)*k,S_=(v,a,b)=>{v=Math.max(0,Math.min(1,((v||0)-a)/(b-a)));return v*v*(3-2*v)};
 const hap=F=>S_(F.happy,.12,.8),ouch=F=>S_(F.hit,.08,.42),diz=F=>S_(F.dizzy,.12,.6),aimK=(q,F)=>F.aimk===undefined?q.aim?1:0:F.aimk;
 /* brows (-1 afraid, 1 determined), a drop of sweat, stars in the eyes */
-function feelings(g,F,X,Y,w,ey,col){const x=X,y=Y,b=F.brow||0,A=S_(Math.abs(b),.04,.4)*(1-hap(F))*(1-ouch(F));if(A>.01){g.globalAlpha=A;for(const k of[-1,1]){const i=ey-.36+(b>0?.13*b:.1*b),o=ey-.36+(b>0?-.07*b:-.1*b);g.beginPath();g.moveTo(x+k*(w-.17),y+i);g.lineTo(x+k*(w+.19),y+o);s(g,col,.1)}g.globalAlpha=1}
+function feelings(g,F,X,Y,w,ey,col){const x=X,y=Y,b=F.brow||0,A=S_(Math.max(Math.abs(b),Math.abs(F.quirk||0)),.04,.4)*(1-hap(F))*(1-ouch(F));if(A>.01){g.globalAlpha=A;for(const k of[-1,1]){const u=(F.quirk||0)*(k>0?-.13:.05),i=ey-.36+(b>0?.13*b:.1*b)+u,o=ey-.36+(b>0?-.07*b:-.1*b)+u*1.3;g.beginPath();g.moveTo(x+k*(w-.17),y+i);g.lineTo(x+k*(w+.19),y+o);s(g,col,.1)}g.globalAlpha=1}
   if(F.tear>.02){const u=(F.tt||0)%1;g.globalAlpha=Math.min(1,F.tear*1.4)*Math.min(1,u*8)*(u>.8?(1-u)*5:1);const X0=.7+x*.3,Y0=-.42+u*.62;g.beginPath();g.moveTo(X0,Y0-.24);g.quadraticCurveTo(X0+.17,Y0+.02,X0,Y0+.1);g.quadraticCurveTo(X0-.17,Y0+.02,X0,Y0-.24);f(g,'#6fd0ff');s(g,'#ffffff',.035);g.globalAlpha=1}}
 const twinkle=(g,F,X,Y,k)=>{const z=.085*(F.spark||0)*(1-hap(F))*(1-ouch(F))*(1+.2*Math.sin((F.tt||0)*12+k));if(z<.006)return;g.beginPath();for(let i=0;i<8;i++){const a=i*Z/8,r=i%2?z*.38:z;g.lineTo(X-.02+Math.cos(a)*r,Y-.06+Math.sin(a)*r)}g.closePath();f(g,'#ffffff');c(g,X+.045,Y+.08,z*.35);f(g,'#ffffff')};
-const wink=(t,n=3.4)=>{const p=t%n;return p<.22?.08+.92*Math.abs(Math.cos(Math.PI*p/.22)):1},lid=(q,F)=>mx_(wink(q.t),1,diz(F))*(1-.86*(F.sleep||0))*(1+.3*(F.wide||0)-.28*(F.firm||0));
+const wink=(t,n=3.4)=>{const p=t%n;return p<.22?.08+.92*Math.abs(Math.cos(Math.PI*p/.22)):1},lid=(q,F)=>mx_(F.bk!==undefined?1-.94*F.bk:wink(q.t),1,diz(F))*(1-.86*(F.sleep||0))*(1+.3*(F.wide||0)-.28*(F.firm||0));
 /* one eye: it closes to a line, and the line bends into laughing ^ or squeezed > <; dizziness winds it up from a dot.
    Gives back how far the ordinary eye is open: 0 means the line or the spiral has been drawn instead */
 function eyeOf(g,k,X,Y,w,h,q,F,col,lw){g.lineJoin=g.lineCap='round';const D=diz(F),O=ouch(F),H=hap(F)*(1-O);
@@ -34,7 +34,7 @@ const S=[
  {id:'ball',n:'ลูกเดิม',e:'Classic',p:0,k:'#ffd23f',dye:1},
  {id:'smile',n:'หน้ายิ้ม',e:'Smiley',p:60,k:'#ffd23f',dye:1,face:1,over:zzz,d(g,q){ // the original plain face: two ovals and one line. Moods only change their shape
    const F=q.face||F0,D=tint&&dark(tint)?'#fff8e6':'#2b1d00',[x,y]=q.look,b=lid(q,{...F,firm:0});all(g,tint||'#ffd23f');
-   for(const k of[-1,1]){const X=k*.34+x*.22,Y=-.14+y*.2,e=eyeOf(g,k,X,Y,.13,.21,q,F,D,.12);if(e){const z=1-2*Math.min(.5,diz(F));g.beginPath();g.ellipse(X,Y,Math.max(.03,.13*(1-.22*(F.gasp||0))*z),Math.max(.045,.21*b*e),0,0,Z);f(g,D);twinkle(g,F,X,Y,k)}}feelings(g,F,x*.22,y*.2,.34,-.14,D);
+   for(const k of[-1,1]){/* the eyes run ahead of the head */const X=k*.34+x*.22+(F.ex||0)*.1,Y=-.14+y*.2+(F.ey||0)*.09,e=eyeOf(g,k,X,Y,.13,.21,q,F,D,.12);if(e){const z=1-2*Math.min(.5,diz(F));g.beginPath();g.ellipse(X,Y,Math.max(.03,.13*(1-.22*(F.gasp||0))*z),Math.max(.045,.21*b*e),0,0,Z);f(g,D);twinkle(g,F,X,Y,k)}}feelings(g,F,x*.22,y*.2,.34,-.14,D);
    mouth(g,F,q,x*.2,.12+y*.18,D)}},
  {id:'orange',n:'ส้มฝาน',e:'Orange Slice',p:90,k:'#ff9a2e',roll:1,d(g){all(g,'#ff8a1c');c(g,0,0,.86);f(g,'#fff0cf');for(let i=0;i<8;i++){const a=i*Z/8;g.beginPath();g.moveTo(Math.cos(a+.39)*.1,Math.sin(a+.39)*.1);g.arc(0,0,.76,a+.08,a+Z/8-.08);g.closePath();f(g,'#ffa53a')}}},
  {id:'melon',n:'แตงโม',e:'Watermelon',p:120,k:'#ff4d63',roll:1,d(g){all(g,'#1f8a4c');c(g,0,0,.86);f(g,'#d8f7c8');c(g,0,0,.76);f(g,'#ff4d63');for(let i=0;i<9;i++){const a=i*Z/9,r=i%3?.52:.27;g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r);g.rotate(a);g.beginPath();g.ellipse(0,0,.1,.055,0,0,Z);f(g,'#2b0d12');g.restore()}}},
@@ -70,8 +70,8 @@ const of=(L,id)=>L.find(q=>q.id===id)||L[0];
 /* trace(): puts the ball's outline on g as the current path */
 function paint(g,id,X,Y,r,trace,ea,eb,q,rim,units){const lw=units?r*.13:Math.max(1.4,r*.13);
   const k=of(S,id);if(!k.d){if(!tint)return false;trace();f(g,tint);g.strokeStyle=rim;g.lineWidth=lw;g.stroke();return true}const m=Math.hypot(ea,eb),a=Math.atan2(eb,ea)/2;const put=()=>{g.translate(X,Y);g.rotate(a);g.scale(r*Math.exp(m),r*Math.exp(-m));g.rotate(-a)};
-  if(k.out){g.save();put();k.out(g,q);g.restore()}
-  trace();g.save();g.clip();put();if(k.roll)g.rotate(q.spin||0);g.lineCap='round';k.d(g,q);g.restore();trace();g.strokeStyle=rim;g.lineWidth=lw;g.stroke();
+  const turn=k.face?(q.face&&q.face.rot||0)+(q.turn||0):0;if(k.out){g.save();put();if(turn)g.rotate(turn);k.out(g,q);g.restore()}
+  trace();g.save();g.clip();put();if(k.roll)g.rotate(q.spin||0);else if(turn)g.rotate(turn);g.lineCap='round';k.d(g,q);g.restore();trace();g.strokeStyle=rim;g.lineWidth=lw;g.stroke();
   if(k.over){g.save();put();k.over(g,q);g.restore()}return true}
 return{S,T,of,paint,get tint(){return tint},set tint(v){tint=v||null},/* the colour of the tail */tail:(id,plain)=>{const k=of(S,id);return tint||(k.d?k.k:plain)}};
 })();
