@@ -303,7 +303,7 @@ function draw(real){
     const C=[blendc(K1,K2,.12),blendc(K1,ac,.42),blendc(K1,ac,.8)],on=(X,Y)=>X>vx0-20&&X<vx1+20&&Y>vy0-20&&Y<vy1+20,hop=Math.min(real,.05);for(const R of Rim.walls(L)){if(!paused)Rim.step(R,hop,[b.x,b.y],pn,Music,on);Rim.paint(x,R,sv.set.viz,C,on)}}
   const floor_=blendc(bg,ink,.115+.07*Math.max(0,bump)+.02*amp),pit3=!!L.pz&&!jr,low=f=>pit3?Deep.at(x,Deep.F,f):f();
   /* the second part has depth: the way is sunk into the rock (deep.js) */if(pit3)Deep.eye((W/2-ox)/S,(H/2+Math.min(H*.42,360)-oy)/S);
-  x.save();if(pit3)Deep.room(x,P,[.5,.4,.31,.24].map(k=>blendc(bg,ink,k)),floor_);else{x.fillStyle=floor_;x.fill(P);x.clip(P)}
+  x.save();if(pit3)Deep.room(x,P,L.loops,blendc(bg,ink,.5),floor_,(a,b,c,d)=>ox+c*S>-90&&ox+a*S<W+90&&oy+d*S>-90&&oy+b*S<H+90);else{x.fillStyle=floor_;x.fill(P);x.clip(P)}
   /* and round everything round that stands on the floor */
   low(()=>{if(sv.set.viz!=='off'&&pn&&!jr){const C=[css(ink,.1),css(ac,.3),css(ac,.75)],hop=paused?0:Math.min(real,.05),disc=(id,X,Y,R,g)=>{if(!seen(X,Y,R+70))return;const c=Rim.circle(id,X,Y,R);if(hop)Rim.step(c,hop,[b.x,b.y],pn*g,Music);Rim.paint(x,c,sv.set.viz,C)};
     if((L.exit.s??1)>.98)disc('exit',L.exit.x,L.exit.y,108,.62);if(L.pz)for(const z of L.pz)if(z.k==='vault')disc('vault',z.x,z.y,156,.8);for(const e of L.ents)if(e.k==='hole'&&e.off!==1)disc('h'+e.x+e.y,e.x,e.y,e.r+10,.5)}
