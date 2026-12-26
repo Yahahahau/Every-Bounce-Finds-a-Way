@@ -163,7 +163,7 @@ let blue=null,ec=null;const imp={},K={
  mood(g,w,h,k){env.ball(g,w/2,h/2+2,34,k,.05*Math.sin(t*4+k.length),'#ffd23f')},
  map(g,w,h,k){mapDraw(g,w,h)},
  skin(g,w,h,k){env.ball(g,w/2,h/2,21,'joy',.06*Math.sin(t*3+k.length),'#ffd23f',k)},
- blue(g,w,h,k){blue=blue||Rig.make('blue');const z=Math.max(1,Math.min(w*2/31|0,h*2/33|0));blue.draw(g,w/2,h-2,9,Rig.play(k,t),{z})},
+ blue(g,w,h,k){blue=blue||Rig.make('blue');const z=Math.max(1,Math.min(w*2/31|0,h*2/33|0));blue.draw(g,w/2,h-2,9,Rig.play(k,t),{z,slot:'bk'+k+w})},
  eye(g,w,h){if(!ec){ec=$('canvas');ec.width=ec.height=44;ec.g=ec.getContext('2d',{willReadFrequently:true})}ec.g.clearRect(0,0,44,44);const bl=t%3.4<.16?.05:1;EyE.lids(ec.g,22,22,21,bl,Math.sin(t*.9)*.8,Math.cos(t*1.3)*.4,'#000','#fff');EyE.crisp(ec.g,44,44);g.imageSmoothingEnabled=false;g.fillStyle='#fffdf5';g.beginPath();g.arc(w/2,h/2,w/2-1,0,TAU);g.fill();g.drawImage(ec,3,3,w-6,h-6)},
  imp(g,w,h,k){const e=imp[k]||(imp[k]=Object.assign(Imps.make({k,x:0,y:0,nx:0,ny:-1},2),{open:1})),c=t%4;e.lx=Math.sin(t*1.3);e.ly=Math.cos(t*.9)*.6;e.t=.3;e.s=k==='blink'?c<1?'idle':c<2?'wake':'dash':k==='leak'?(e.n=c*2|0,'fill'):k==='lag'?'run':'idle';e.open=1;const G=Imps.sprite(e),M=Imps.N,z=Math.floor(w*2/M)/2,o=(w-M*z)/2;g.fillStyle='#fffdf5';g.beginPath();g.roundRect(0,0,w,h,16);g.fill();for(let y=0;y<M;y++)for(let x=0;x<M;x++){const v=G[y*M+x];if(v){g.fillStyle=v===2?'#fff':v===3?'#ff2850':'#000';g.fillRect(o+x*z,o+y*z,z,z)}}},
  /* one round of a trap, straight from the function that moves it in the game */

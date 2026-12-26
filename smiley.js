@@ -110,7 +110,28 @@ function draw(o,X,Y,R,st={}){
   o.restore();return s}
 /* ---- between two states ---- */
 function mix(a,b,k){const A={...REST,...a},B={...REST,...b},r={};for(const n in B){const u=A[n]??B[n],v=B[n];r[n]=n==='q'||n==='f'?Q.slerp(u,v,k):typeof v==='number'?mx(u,v,k):Array.isArray(v)?v.map((w,i)=>mx(u[i],w,k)):k<.5?u:v}return r}
-/* a puppet: tell it what face to make and it gets there by itself, at a constant pace, and stops dead. That is how smiley moves; nothing on it swings */
+/* ---- the life in it. Whoever draws smiley says where it should be and what face it should make; this decides how it gets there:
+       turning     has a weight: it takes time to get going, goes a little too far and comes back
+       the face    does not move all at once: first the eyes, then the line of the mouth, the jaw last and heaviest
+       the body    long when it is fast, pressed when it lands, stops or gathers itself (pe<0), and it shivers a little until it is quiet. The volume stays the same
+     const a=Smiley.alive(); s=a.step(dt, state, x,y,R, pe)   the state to draw       a.push(v) a knock from above (v<0: up)       a.tip(v) a nod       a.seat(y,floor,R) so that it stands on the floor ---- */
+const FAST={eyeX:1,eyeY:1,eyeW:1,eyeH:1,slant:1,hole:2,glow:2,crack:3,wear:3,teeth:3,pen:1},HEAVY={jaw:[21,.5],lip:[25,.62],tilt:[22,.55],sit:[22,.6],reach:[20,.9]};
+const log=q=>{let[w,x,y,z]=q;if(w<0){w=-w;x=-x;y=-y;z=-z}const s=Math.hypot(x,y,z);if(s<1e-6)return[2*x,2*y,2*z];const a=2*Math.atan2(s,w)/s;return[x*a,y*a,z*a]},turnBy=(q,v,h)=>{const a=Math.hypot(...v)*h;return a<1e-7?q:Q.unit(Q.mul(Q.axis(v[0],v[1],v[2],a),q))};
+function alive(o_={}){let s=null,v={},w=[0,0,0],u=[0,0,0],b=null,kick=0,nod=0,X=0,Y=0;const K=o_.turn||[13,.6],G=o_.jelly??1;
+  const spring=(x,t,vel,[k,z],h)=>{const n=vel+(k*k*(t-x)-2*z*k*vel)*h;return[x+n*h,n]},wheel_=(q,t,m,[k,z],h)=>{const e=log(Q.mul(t,Q.inv(q)));for(let i=0;i<3;i++)m[i]+=(k*k*e[i]-2*z*k*m[i])*h;return turnBy(q,m,h)};
+  return{push(p){kick+=p},tip(p){nod+=p},reset(){s=null},get s(){return s},
+    step(dt,st,x,y,R,pe=0){const T={...REST,...st};if(!s||Math.hypot(x-X,y-Y)>R*5){s={...T,eye:T.eye.slice(),look:T.look.slice()};v={};w=[0,0,0];u=[0,0,0];b=new Act.Body(R*.42);X=x;Y=y}X=x;Y=y;dt=Math.min(dt,.05);if(!(dt>0))return s;
+      const N=Math.ceil(dt*200),h=dt/N,q0=s.q,f0=s.f;w[0]+=nod;nod=0;let q=q0,f=f0;for(let i=0;i<N;i++){q=wheel_(q,T.q,w,K,h);f=wheel_(f,T.f,u,[K[0]*1.45,.72],h)}
+      const O={...T,q,f};for(const n in T){const t=T[n];if(typeof t!=='number'||n==='ea'||n==='eb')continue;const c=FAST[n],k=HEAVY[n]||(c===1?[34,.66]:c===2?[26,1]:null);if(!k||c===3){O[n]=t;continue}let a=s[n],m=v[n]||0;for(let i=0;i<N;i++)[a,m]=spring(a,t,m,k,h);v[n]=m;O[n]=n==='lip'||n==='jaw'||n==='hole'||n==='glow'?Math.max(0,a):n==='reach'?Math.min(PI,a):a}
+      if(O.lip<.012&&T.lip<.012)O.lip=0;if(O.jaw<.012&&T.jaw<.012)O.jaw=0;if(T.reach>PI-.01&&O.reach>PI-.03)O.reach=PI;
+      O.eye=[0,1].map(i=>{let a=s.eye[i],m=v['e'+i]||0;for(let j=0;j<N;j++)[a,m]=spring(a,T.eye[i],m,[58,.85],h);v['e'+i]=m;return Math.max(0,a)});O.look=[0,1].map(i=>{let a=s.look[i],m=v['l'+i]||0;for(let j=0;j<N;j++)[a,m]=spring(a,T.look[i],m,[30,.7],h);v['l'+i]=m;return a});
+      if(kick){b.va+=kick*2;kick=0}b.step(dt,x,y,pe);O.ea=(T.ea||0)+b.ea*G;O.eb=(T.eb||0)+b.eb*G;return s=O},
+    /* where its middle has to be */seat(y,floor,R){if(!s)return y;const m=Math.hypot(s.ea,s.eb),t=Math.atan2(s.eb,s.ea)/2,h=R*Math.sqrt((Math.exp(m)*sin(t))**2+(Math.exp(-m)*cos(t))**2),k=cl(1-(floor-R-y)/(R*.5));return y+(R-h)*k}}}
+/* how the town's clock turns it: v is how far the turn has come, 0..1 (and a little before and after). It leans the other way first, is fastest in the middle, goes too far and settles */
+const swing=v=>{const c=cl(v),s=c*c*(3-2*c),a=v>-.4&&v<.26?sin((v+.4)/.66*PI)**2*-.035:0,o=v>.78?.075*Math.exp(-4.2*(v-.78))*sin((v-.78)*8.4):0;return s+a+o};
+/* a bite: it opens slowly and shuts at once. 0 shut .. 1 open */
+const chomp=t=>{const u=((t%1)+1)%1;return u<.68?sin(u/.68*PI/2)**1.4:u<.8?1-((u-.68)/.12)**2:0};
+/* a puppet: tell it what face to make and it gets there at a constant pace */
 function make(face='kind'){let from={...REST,...FACES[face]},to=from,k=1,v=1,s={...from};const keep=['q','f','look'];
   return{get s(){return s},to(f,pace=4){from={...s};to={...REST,...(typeof f==='string'?FACES[f]:f)};for(const n of keep)if(!(typeof f==='object'&&n in f))to[n]=s[n];k=0;v=pace},step(dt){if(k<1){k=Math.min(1,k+dt*v);const q=s.q,f=s.f,l=s.look;s=mix(from,to,k);s.q=q;s.f=f;s.look=l}return s},get done(){return k>=1},turn(q){s.q=q},face(f){s.f=f},look(x,y){s.look=[x,y]},draw(o,x,y,r,more){return draw(o,x,y,r,more?{...s,...more}:s)}}}
-return{draw,mix,make,lock,Q,FACES,REST,PAL}})();
+return{draw,mix,make,alive,swing,chomp,lock,Q,FACES,REST,PAL}})();

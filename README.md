@@ -52,6 +52,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `grin.js`, `grinview.js` | Part three: the rules, the twelve levels and the boss, and how the town looks from both sides |
 | `says.js`, `reel.js` | Part three: everything that is said, in two languages and for each skin, and its seven films |
 | `rig.js` | Blue as a reusable pixel-perfect puppet: poses, clips, looks. How to use it is written at the top of the file |
+| `silk.js` | Blue without pixels: the same poses drawn as smooth shapes and moved in every frame, with weight, overlap and squash and stretch. Switched on by turning the pixel filter off in the settings |
 | `foley.js` | One-shot noises for the film; built from scratch here when `fight-sound.js` is not there |
 | `vram.js` | The results screen after EyE: garbage in the picture memory, a lost palette, smeared and duplicated interface |
 | `mosh.js` | Broken pictures: datamoshing (the old frame stays and is replaced block by block), stretched polygons, missing textures |

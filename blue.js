@@ -34,7 +34,7 @@ function fist(x,y,id,over){FIST.forEach((w,j)=>[...w].forEach((c,i)=>{if(c!=='.'
      ik   the foot is put somewhere (l) and the knee finds its own place: for a foot on the ground
      fk   the joints are turned, [thigh forwards, thigh outwards, knee, shin outwards, length]: for a leg in the air. fk:[left,right], either may be null, and then that one is ik ---- */
 const BONE=3.76;
-function limb(f,i){const C0=12.5+Math.max(f.air?-99:(f.sq||0)>0?-2:-3,Math.round(f.dy||0)),s=i?1:-1,hip=[s*4,-5,0],J=f.fk&&f.fk[i];
+function limb(f,i){const C0=12.5+(f.raw?f.air?f.dy||0:Math.max(-3+Math.max(0,Math.min(1,f.sq||0)),f.dy||0):Math.max(f.air?-99:(f.sq||0)>0?-2:-3,Math.round(f.dy||0))),s=i?1:-1,hip=[s*4,-5,0],J=f.fk&&f.fk[i];
   if(J){const[a,o,k,t,n=1]=J,L=BONE*n,g=a-k,kn=[hip[0]+Math.sin(o)*L,hip[1]-Math.cos(a)*Math.cos(o)*L,Math.sin(a)*Math.cos(o)*L];return[hip,kn,[kn[0]+Math.sin(t)*L,kn[1]-Math.cos(g)*Math.cos(t)*L,kn[2]+Math.sin(g)*Math.cos(t)*L]]}
   const by=f.by??(f.y||0),q=(f.l||[[-4,0,0],[4,0,0]])[i],ft=[q[0],f.air?q[1]:q[1]-C0,q[2]],d=[0,1,2].map(j=>ft[j]-hip[j]),l=Math.hypot(...d)||1,bend=Math.sqrt(Math.max(0,BONE*BONE-l*l/4))*(f.air?.8:1);
   /* the knee gives forwards, and a little outwards when he faces us */let k=[s*Math.abs(Math.cos(by))*.9,0,.3+Math.abs(Math.sin(by))];const t=(k[0]*d[0]+k[1]*d[1]+k[2]*d[2])/(l*l);k=k.map((v,j)=>v-d[j]*t);const m=Math.hypot(...k)||1;return[hip,[0,1,2].map(j=>hip[j]+d[j]/2+k[j]/m*bend),ft]}
@@ -100,7 +100,7 @@ const KINDS=['hi','sleep','dance','dig'];
 let L=null,on=false,A=null,cur=null,Q=[],script=null,F={...POSE},fx=[],acc=0,spot=null,env=null,beat=0,tools=[],bonk=0,gift=0,seenBall=null,job='',live=false;
 
 /* a hand is thrown to where it is wanted: most of the way at once, a little too far, and back. st remembers it from one pose to the next */
-function flow(f,st){if(f.v3)return f;const o={...f};for(const k of['L','R']){let w=f[k];if(!w||w==='gone'){st[k]=null;continue}const s=k==='L'?-1:1,free=Array.isArray(w),[X,Y]=free?w:[HAND[w][0]*s,HAND[w][1]],q=st[k];if(!q){st[k]={x:X,y:Y,a:0,b:0};o[k]=[Math.round(X),Math.round(Y)];continue}q.a=q.a*.3+(X-q.x)*.62;q.b=q.b*.3+(Y-q.y)*.62;q.x+=q.a;q.y+=q.b;o[k]=[Math.round(q.x)||s,Math.round(q.y)]}return o}
+function flow(f,st){if(f.v3)return f;const o={...f},R=Silk.on?v=>v:Math.round;for(const k of['L','R']){let w=f[k];if(!w||w==='gone'){st[k]=null;continue}const s=k==='L'?-1:1,free=Array.isArray(w),[X,Y]=free?w:[HAND[w][0]*s,HAND[w][1]],q=st[k];if(!q){st[k]={x:X,y:Y,a:0,b:0};o[k]=[R(X),R(Y)];continue}q.a=q.a*.3+(X-q.x)*.62;q.b=q.b*.3+(Y-q.y)*.62;q.x+=q.a;q.y+=q.b;o[k]=[R(q.x)||s,R(q.y)]}return o}
 const own_={};
 const near=r=>spot&&env.ball&&Math.hypot(env.ball.x-spot.x,env.ball.y-spot.y)<r;
 const loc=(X,Y)=>{const a=X-spot.x,b=Y-spot.y;return[(-a*spot.ny+b*spot.nx)/PX,(a*spot.nx+b*spot.ny)/PX]}; // world -> his own pixels (right, up)
@@ -141,7 +141,7 @@ function*smash(e){const m=loc(...trapAt(e))[0]<0?-1:1,h=k=>m>0?{R:k}:{L:k};for(l
 const give=n=>{if(gift||!live)return;gift=1;const[a,b]=out(0,28);env.coin(n,a,b)};
 const twins=e=>L.ents.filter(o=>o===e||o.k===e.k&&e.orb&&o.orb&&Math.hypot(o.x-e.x,o.y-e.y)<3);
 const trapAt=e=>e.k==='saw'?sawAt(e,env.t):e.k==='mine'?mineAt(e,env.t):e.k==='press'?[e.x-e.nx*e.side*30,e.y-e.ny*e.side*30]:[e.x,e.y];
-let was=[0,0],is=[0,0],fresh=true;const up=f=>f.dy<0?Math.round(f.dy*1.4):f.dy;
+let was=[0,0],is=[0,0],fresh=true;const tape=new Silk.Tape();const up=f=>f.dy<0?Math.round(f.dy*1.4):f.dy;
 function show(s,sc){fresh=true;spot=s;script=sc;fx=[];acc=1;cur=null}
 function*life(){yield*rise();if(job==='dig'){yield*joy(1);yield*wait(14);yield*LIFE.hi()}else yield*LIFE[job]()}
 function*ambient(){yield*life()}
@@ -168,7 +168,7 @@ function help(e){const[x,y]=trapAt(e);let s;if(e.k==='sp')s={x:e.x,y:e.y,nx:e.sx
   if(!s){for(const o of twins(e))o.off=1;env.boom(x,y);return}show(s,helping(e));cur=e}
 
 function pump(){ // one pose, twelve times a second
-  if(script){const r=script.next();if(r.done){script=null;spot=null;cur=null}else{F=flow(r.value,own_);was=is;is=[F.u,up(F)];if(fresh){was=is;fresh=false}}}
+  if(script){const r=script.next();if(r.done){script=null;spot=null;cur=null}else{F=flow(r.value,own_);was=is;is=[F.u,up(F)];if(fresh){was=is;fresh=false;tape.clear()}tape.push(F)}}
   for(const p of fx){p.X=p.x;p.Y=p.y;p.t--;if(p.o!==undefined){const a=(p.o+(16-p.t)/9)*Math.PI*2;p.x=Math.cos(a)*9-1;p.y=24+Math.sin(a)*2}else{p.x+=p.vx;p.y+=p.vy;p.vy-=p.g}}fx=fx.filter(p=>p.t>0&&p.y>-1);
   for(const q of tools)if(++q.i===q.n){q.b=trapAt(q.e);for(const o of twins(q.e))o.off=1;env.boom(...q.b)}tools=tools.filter(q=>q.i<q.n*2);
   if(spot)render({...F,dy:0,u:0},[])} // the pose alone; where he is comes in draw()
@@ -177,11 +177,13 @@ function step(real,e){env=e;if(!live||!L)return;if(e.beat)beat=1;
   if(!script&&A&&!e.dead&&!(A.e&&A.e.off&&on)){const d=Math.hypot(A.s.x-e.ball.x,A.s.y-e.ball.y);if(d<(job==='dig'?400:460)){on=true;show(A.s,job==='dig'?(function*(){if(!A.e.off)yield*pull(A.e);else yield*rise();yield*wait(10);yield*LIFE.hi()})():ambient())}}
   bonk-=real;if(spot&&script&&!script0&&!cur&&bonk<=0&&F.dy>-3&&F.prop!=='spike'){const b=e.ball,[u,v]=loc(b.x,b.y);if(Math.abs(u)<13&&v>-2&&v<25&&Math.hypot(b.vx,b.vy)>110&&!e.dead){bonk=2.5;script0=script;script=bonked()}}
   acc+=real*FPS;if(acc>3)acc=3;while(acc>=1){acc--;pump()}}
+/* what flies about him, without corners. left: how many twelfths it still has */
+function speck(x,p,X,Y,left){const k=Math.min(1,left/4),a=p.a;x.save();x.translate(X*PX+PX,-Y*PX);x.scale(PX*k,-PX*k);if(a){const n=a===BANG?'bang':a===HEART?'heart':a===NOTE?'note':a===ZED?'zed':'star';if(n==='star')x.rotate(X*.25);else if(n!=='bang')x.rotate(Math.sin(left*.5)*.16);x.translate(0,n==='bang'?0:1);Silk.ICON[n](x)}else{x.fillStyle=C[p.c];x.beginPath();x.arc(0,.6,.85,0,6.3);x.fill()}x.restore()}
 function draw(x){
   const q_=Math.max(0,Math.min(1,acc)),mid=(a,b)=>a+(b-a)*q_;
   if(spot&&script){x.save();x.translate(spot.x,spot.y);x.rotate(Math.atan2(spot.nx,-spot.ny));const u=mid(was[0],is[0]),h=mid(was[1],is[1]);
-    x.save();if(h<0){x.beginPath();x.rect(-GW*PX,-GH*PX,GW*2*PX,(GH+GH-BY)*PX);x.clip()}put(x,cv,(u-CX)*PX,(-BY-h)*PX,GW*PX,GH*PX);x.restore();
-    for(const p of fx){const X=p.X===undefined?p.x:mid(p.X,p.x),Y=p.Y===undefined?p.y:mid(p.Y,p.y);bits(x,X+u,Y,p.a||[p.c],PX)}x.restore()}
-  for(const q of tools){const[X,Y]=q.b||trapAt(q.e),i_=Math.max(0,q.i-1+q_),k=i_<=q.n?i_/q.n:2-i_/q.n,px=q.a[0]+(X-q.a[0])*k,py=q.a[1]+(Y-q.a[1])*k-Math.sin(k*Math.PI)*34,z=PX*1.25;x.save();x.translate(px-2.5*z,py-2.5*z);x.fillStyle=C.b;x.fillRect(z,0,3*z,5*z);x.fillRect(0,z,5*z,3*z);x.restore()}}
+    x.save();if(h<0){x.beginPath();x.rect(-GW*PX,-GH*PX,GW*2*PX,(GH+GH-BY)*PX);x.clip()}if(Silk.on){const p=tape.at(q_);if(p){Silk.draw(x,0,0,PX,p,{},'maze');if(p.prop==='spike'){x.save();x.translate(u*PX,-(h+24)*PX);x.scale(PX,-PX);Silk.ICON.spike(x);x.restore()}}}else put(x,cv,(u-CX)*PX,(-BY-h)*PX,GW*PX,GH*PX);x.restore();
+    for(const p of fx){const X=p.X===undefined?p.x:mid(p.X,p.x),Y=p.Y===undefined?p.y:mid(p.Y,p.y);if(Silk.on)speck(x,p,X+u,Y,mid(p.t+1,p.t));else bits(x,X+u,Y,p.a||[p.c],PX)}x.restore()}
+  for(const q of tools){const[X,Y]=q.b||trapAt(q.e),i_=Math.max(0,q.i-1+q_),k=i_<=q.n?i_/q.n:2-i_/q.n,px=q.a[0]+(X-q.a[0])*k,py=q.a[1]+(Y-q.a[1])*k-Math.sin(k*Math.PI)*34,z=PX*1.25;if(Silk.on){const e=.04,k2=Math.min(1,k+e),dx=(X-q.a[0])*e*60,dy=(Y-q.a[1])*e*60-(Math.sin(k2*Math.PI)-Math.sin(k*Math.PI))*34*60;Silk.fist(x,px,py,2.7*z,dx*4,dy*4);continue}x.save();x.translate(px-2.5*z,py-2.5*z);x.fillStyle=C.b;x.fillRect(z,0,3*z,5*z);x.fillRect(0,z,5*z,3*z);x.restore()}}
 return{put,flow,figure,joints,limb,C,HAND,EYE,best,begin,step,draw,died,render,cv,POSE,JOB,plan,get dbg(){return{spot,job,A,F,Q,cur,on}}};
 })();

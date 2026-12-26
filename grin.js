@@ -12,9 +12,9 @@ let env=null,L=null,o=null,now=0,live=false,auto=false,ghost=false,mask=0,maskT=
 const quiet=()=>!env||!live||env.quiet();
 
 /* ---------- which side ---------- */
-/* f, b: how long each side lasts; tr: the turn itself, at one speed from beginning to end, stopping dead */
+/* f, b: how long each side lasts; tr: the turn itself. The walls change over exactly half way through it; how it looks on the way is Smiley.swing */
 function turnAt(M,t){const c=M.turn;if(M.boss&&M.boss.on)return M.boss.cur;if(!c)return{yaw:0,side:M.side||0,since:99,next:99};const P=c.f+c.b,u=mod(t+(c.o||0),P),h=c.tr/2,side=u<c.f?0:1;
-  return{side,since:t+(c.o||0)<c.f?99:side?u-c.f:u,next:side?P-u:c.f-u,yaw:Math.abs(u-c.f)<h?PI*(u-c.f+h)/c.tr:u>P-h?PI+PI*(u-P+h)/c.tr:u<h&&t+(c.o||0)>h?PI+PI*(u+h)/c.tr:side?PI:0}}
+  return{side,since:t+(c.o||0)<c.f?99:side?u-c.f:u,next:side?P-u:c.f-u,yaw:(()=>{const w=c.tr,a=(u-c.f+h)/w,z=(u-P+h)/w,y=t+(c.o||0)>c.f?(u+h)/w:9;return a>-.4&&a<2?PI*Smiley.swing(a):z>-.4?PI+PI*Smiley.swing(z):y<2?PI*Smiley.swing(y)-PI:side?PI:0})()}}
 /* how far a wall of side w is up: it needs a moment, so whoever stands in it is pushed out and not cut in two */
 const RISE=.15,upOf=(c,w)=>c.none?0:c.side===w?Math.min(1,.12+c.since/RISE):0;
 let ct=NaN,cM=null,cc=null;const cur=(M,t)=>t===ct&&cM===M?cc:(ct=t,cM=M,cc=turnAt(M,t));
@@ -186,14 +186,14 @@ function turned(side,b){if(quiet())return;snd((k,t)=>{if(side){k.slide(520,180,t
 
 /* ================= the boss: turn your back ================= */
 /* s: what it is doing, t: since when. ph 1 the smile, 2 the mouth, 3 the wheel, 4 the back */
-function newBoss(){return{k:'boss',on:0,x:21*T,y:-3*T,tx:21*T,ty:-3*T,R:100,ph:0,s:'wait',t:0,hits:0,yaw:0,yt:0,flip:0,side:0,cur:{side:0,since:99,next:99,yaw:0},soft:0,bite:0,sh:[],jaw:0,face:'kind',q:Q.id,rq:Q.id,lx:0,ly:0,beat:0,beats:0,tooth:3,crack:0,n:0,cnt:0,fl:0,clk:0,hurt:0,last:-1,i:-1,ax:0,ay:0,v:0}}
+function newBoss(){return{k:'boss',on:0,x:21*T,y:-3*T,tx:21*T,ty:-3*T,R:100,vx:0,vy:0,yv:0,ph:0,s:'wait',t:0,hits:0,yaw:0,yt:0,flip:0,side:0,cur:{side:0,since:99,next:99,yaw:0},soft:0,bite:0,sh:[],jaw:0,face:'kind',q:Q.id,rq:Q.id,lx:0,ly:0,beat:0,beats:0,tooth:3,crack:0,n:0,cnt:0,fl:0,clk:0,hurt:0,last:-1,i:-1,ax:0,ay:0,v:0}}
 const SEATS=[[25.5,-1],[17,1.5],[24,3.5],[21,-3.5],[17.5,-2],[26,2]];
 const set=(s,o)=>{B.s=s;B.t=0;Object.assign(B,o)},seat=()=>{const b=env.ball();let i=0,m=-1;SEATS.forEach((q,j)=>{const d=hyp(q[0]*T-b.x,q[1]*T-b.y);if(d>240&&j!==B.i&&h1(j*7+B.n)*400+Math.min(d,500)>m){m=h1(j*7+B.n)*400+Math.min(d,500);i=j}});B.i=i;B.n++;B.tx=SEATS[i][0]*T;B.ty=SEATS[i][1]*T};
 function rest(){B.cnt=0;B.bite=0;B.soft=0;B.sh=[];hide=0;B.beat=0;B.tx=B.x=25.5*T;B.ty=B.y=0;set(B.ph===4?'back':'rest',{yt:B.ph===4?PI:0,yaw:B.ph===4?PI:0});env.quietly()}
 function bossStep(dt,b){const t=env.time(),C=B.cur;
   if(!B.on){if(live&&b.x>9.6*T&&Math.abs(b.y)<9.5*T&&!env.busy()){B.on=1;B.flip=t;env.shut(L.gate);env.light(11*T,0);env.bossTalk(()=>{B.ph=1;set('front');seat()})}B.yaw=0;return}
-  if(!B.ph)return;B.t+=dt;/* it moves at one speed and stops dead */{const dx=B.tx-B.x,dy=B.ty-B.y,d=hyp(dx,dy),v=(B.ph===4?170:B.s==='lunge'?B.v:300)*dt;if(B.s!=='roll'){if(d<=v){B.x=B.tx;B.y=B.ty}else{B.x+=dx/d*v;B.y+=dy/d*v}}}
-  {const d=B.yt-B.yaw,v=(B.s==='turn'?2.9:5.4)*dt;B.yaw=Math.abs(d)<=v?B.yt:B.yaw+Math.sign(d)*v}
+  if(!B.ph)return;B.t+=dt;/* it has a weight: it gets going, and it slows down before it is there. A lunge does not slow down */{const dx=B.tx-B.x,dy=B.ty-B.y,d=hyp(dx,dy),far=B.s==='lunge',top=B.ph===4?190:far?B.v:400,want=far?top:Math.min(top,d*4.6),a=Math.min(1,dt*(far?11:7));if(B.s!=='roll'){if(d<1.5||far&&d<=hyp(B.vx,B.vy)*dt){B.x=B.tx;B.y=B.ty;B.vx=B.vy=0}else{B.vx+=(dx/d*want-B.vx)*a;B.vy+=(dy/d*want-B.vy)*a;if(!far&&want<14){B.vx=dx/d*14;B.vy=dy/d*14}B.x+=B.vx*dt;B.y+=B.vy*dt}}else B.vx=B.vy=0}
+  /* and so has its turning */{const k=B.s==='turn'?3.1:8.6,z=B.s==='turn'?.95:.8;for(let i=0;i<4;i++){const h=dt/4;B.yv+=(k*k*(B.yt-B.yaw)-2*z*k*B.yv)*h;B.yaw+=B.yv*h}if(Math.abs(B.yt-B.yaw)<.004&&Math.abs(B.yv)<.02){B.yaw=B.yt;B.yv=0}}
   if(B.ph!==3){const s=B.s==='ouch'?1:Math.cos(B.yaw)>-.02?0:1;if(s!==B.side){B.side=s;B.flip=t}B.next=99}else{B.clk=(B.clk||0)-dt;if(B.clk<=0){B.clk=3.3;B.side=1-B.side;B.flip=t}B.next=B.clk}
   B.cur={side:B.side,since:t-B.flip,next:B.next,yaw:B.yaw,none:B.ph===4||B.s==='turn'&&B.ph===2};ct=NaN;
   const d=hyp(b.x-B.x,b.y-B.y),ux=(b.x-B.x)/(d||1),uy=(b.y-B.y)/(d||1);B.lx+=(ux-B.lx)*Math.min(1,dt*6);B.ly+=(uy-B.ly)*Math.min(1,dt*6);B.hurt=Math.max(0,(B.hurt||0)-dt*2);
@@ -203,9 +203,9 @@ function bossStep(dt,b){const t=env.time(),C=B.cur;
   case'10/rest':if(B.t>1.1){set('front');seat()}break;
   case'10/front':if(at(.5)){if(B.n%2){B.cnt=2.6}else for(let i=0;i<3;i++){const a=Math.atan2(uy,ux)+(i-1)*.5;B.sh.push({x:B.x+Math.cos(a)*B.R,y:B.y+Math.sin(a)*B.R,vx:Math.cos(a)*290,vy:Math.sin(a)*290,t:0})}}if(B.cnt>0){const c0=Math.ceil(B.cnt/.8);B.cnt-=dt;if(Math.ceil(B.cnt/.8)<c0&&B.cnt>0)snd((k,z)=>k.blip(B.cnt<.9?12:7,z,.08,.08));if(B.cnt<=0){B.cnt=0;B.fl=1;caught(b,B,null)}}if(B.t>3.4&&!(B.cnt>0))set('back',{yt:PI});break;
   case'10/back':if(at(.7))say_('b1',{w:'blue',p:'point',s:'มันหันหลังแล้ว ยิงใส่เส้นนั้นเลย!'});if(B.t>3.6){set('front',{yt:0});B.yaw=-PI;seat()}break;
-  case'10/ouch':B.yaw=PI*(1+B.t*4);B.yt=B.yaw;if(B.t>.75){B.yaw=B.yt=0;if(B.hits>=3){B.ph=2;B.cnt=0;B.sh=[];B.tx=21*T;B.ty=0;set('turn',{yaw:0,yt:T2});env.quietly();snd((k,z)=>{k.pad([-29,-18,-17],z,2.6,.12,300);k.slide(90,40,z,2,.2)})}else{set('front');seat()}}break;
+  case'10/ouch':B.yaw=PI*(1+3*out(cl(B.t/.75)));B.yt=B.yaw;B.yv=0;if(B.t>.75){B.yaw=B.yt=0;if(B.hits>=3){B.ph=2;B.cnt=0;B.sh=[];B.tx=21*T;B.ty=0;set('turn',{yaw:0,yt:T2});env.quietly();snd((k,z)=>{k.pad([-29,-18,-17],z,2.6,.12,300);k.slide(90,40,z,2,.2)})}else{set('front');seat()}}break;
   /* the slow turn: when the face comes round again it is another one */
-  case'20/turn':if(B.yaw>PI&&B.face==='kind'){B.face='grin'}if(at(2.2)){env.shake(.8);snd((k,z)=>{for(let i=0;i<12;i++)k.blip(-8+i,z+i*.045,.05,.04);k.thump(z+.5,.7,90)})}if(B.t>3)set('laugh',{yaw:0,yt:0});break;
+  case'20/turn':if(B.yaw>PI&&B.face==='kind'){B.face='grin'}if(at(2.2)){env.shake(.8);snd((k,z)=>{for(let i=0;i<12;i++)k.blip(-8+i,z+i*.045,.05,.04);k.thump(z+.5,.7,90)})}if(B.t>3)set('laugh',{yaw:0,yt:0,yv:0});break;
   case'20/rest':if(B.t>1.2)set('laugh');break;
   case'20/laugh':for(const q of[.35,1.05,1.75])if(at(q)){B.sh=[];fl.push({k:'ring',x:B.x,y:B.y,t:0,hit:0});ha(B.x,B.y-B.R*.4,1);env.shake(.3)}if(B.t>2.6)set('gape');break;
   case'20/gape':B.soft=B.t>.3?1:0;if(at(.3))say_('b2',{w:'blue',p:'scared',s:'ในปากมันมีหน้าเศร้าของนาย เข้าไปเอาคืนตอนมันอ้า!'});if(B.t>.3&&d<460&&d>10&&!b.still){b.vx-=ux*520*dt;b.vy-=uy*520*dt}if(B.t>.3&&d<B.R*.72){set('in',{soft:1});hide=1;b.vx=b.vy=0;b.x=B.x;b.y=B.y;b.still=1;got.sad=1;env.shake(1);env.play('splat',.8,.6);break}if(B.t>3){set('snap',{soft:0,bite:B.R+16});env.shake(.8);env.play('splat',.6,.5);snd((k,z)=>{k.thump(z,1,160);k.air(z,.08,.3,3000,800,.002)})}break;
@@ -215,8 +215,8 @@ function bossStep(dt,b){const t=env.time(),C=B.cur;
   case'20/in':b.x=B.x;b.y=B.y;b.vx=b.vy=0;b.still=1;b.safe=t;if(B.t>1.9){hide=0;B.ph=3;B.clk=3.3;const g=[21*T-B.x,-B.y],l=hyp(...g),a=l>30?Math.atan2(g[1],g[0]):PI;b.x=B.x+Math.cos(a)*(B.R+30);b.y=B.y+Math.sin(a)*(B.R+30);b.still=0;b.vx=Math.cos(a)*820;b.vy=Math.sin(a)*820;b.tr=[];set('spit',{soft:0,rq:Q.id});env.shake(1);env.play('splat',.8,.9);env.wave(B.x,B.y,8,300);say_('b3',{w:'blue',p:'point',s:'มันจะกลิ้งใส่แล้ว! ไปหลบหลังกำแพงที่แข็งอยู่'})}break;
   case'30/spit':if(B.t>1.3)set('aim');break;
   case'30/rest':if(B.t>1.2)set('aim');break;
-  case'30/aim':B.bite=0;if(B.t<.75){B.ax=ux;B.ay=uy}if(at(.02))snd((k,z)=>k.slide(120,420,z,.9,.12,'sawtooth'));if(B.t>1){set('roll',{bite:B.R-6,v:820});env.play('dash',.7,.5)}break;
-  case'30/roll':{const x=B.x+B.ax*B.v*dt,y=B.y+B.ay*B.v*dt,c=wallFor(x,y);if(c){if(c.o&&c.o.k==='two'){c.o.gone=5;B.tooth--;B.crack=1-B.tooth/3;B.hurt=1;B.hits++;env.shake(1);env.burst(c.o.x,c.o.y,50,1,1.8);env.play('bass',1,.7);env.play('splat',.8,.6);snd((k,z)=>{for(let i=0;i<9;i++)k.blip(14-i*2+(i%3)*5,z+i*.035,.06,.05);k.thump(z,1,150)});if(B.tooth<=0){B.ph=4;B.tx=21*T;B.ty=0;set('back',{bite:0,yaw:0,yt:PI,face:'kind',beat:0});env.quietly();say_('b4',{w:'blue',p:'point2',s:'เดี๋ยว… ฟังสิ มันไม่ได้หัวเราะแล้ว อย่ายิงนะ'});break}set('stun',{bite:0})}else{env.shake(.6);env.play('bass',.6,1);B.x-=B.ax*30;B.y-=B.ay*30;set('bonk',{bite:0})}inner()}else{B.rq=Q.roll(B.rq,x-B.x,y-B.y,B.R);B.x=B.tx=x;B.y=B.ty=y}if(B.t>2.4){inner();set('bonk',{bite:0})}}break;
+  case'30/aim':B.bite=0;if(B.t<.75){B.ax=ux;B.ay=uy}if(at(.02))snd((k,z)=>k.slide(120,420,z,.9,.12,'sawtooth'));B.rq=Q.roll(B.rq,-B.ax*dt*330*sg(B.t,.35,.9),-B.ay*dt*330*sg(B.t,.35,.9),B.R);if(B.t>1){set('roll',{bite:B.R-6,v:820});env.play('dash',.7,.5)}break;
+  case'30/roll':{const v_=B.v*(.25+.85*io(sg(B.t,0,.32))),x=B.x+B.ax*v_*dt,y=B.y+B.ay*v_*dt,c=wallFor(x,y);if(c){if(c.o&&c.o.k==='two'){c.o.gone=5;B.tooth--;B.crack=1-B.tooth/3;B.hurt=1;B.hits++;env.shake(1);env.burst(c.o.x,c.o.y,50,1,1.8);env.play('bass',1,.7);env.play('splat',.8,.6);snd((k,z)=>{for(let i=0;i<9;i++)k.blip(14-i*2+(i%3)*5,z+i*.035,.06,.05);k.thump(z,1,150)});if(B.tooth<=0){B.ph=4;B.tx=21*T;B.ty=0;set('back',{bite:0,yaw:0,yt:PI,face:'kind',beat:0});env.quietly();say_('b4',{w:'blue',p:'point2',s:'เดี๋ยว… ฟังสิ มันไม่ได้หัวเราะแล้ว อย่ายิงนะ'});break}set('stun',{bite:0})}else{env.shake(.6);env.play('bass',.6,1);B.x-=B.ax*30;B.y-=B.ay*30;set('bonk',{bite:0})}inner()}else{B.rq=Q.roll(B.rq,x-B.x,y-B.y,B.R);B.x=B.tx=x;B.y=B.ty=y}if(B.t>2.4){inner();set('bonk',{bite:0})}}break;
   case'30/stun':if(B.t>1.7)set('aim');break;
   case'30/bonk':if(B.t>.75)set('aim');break;
   /* and at last nothing is asked of you but to stay */

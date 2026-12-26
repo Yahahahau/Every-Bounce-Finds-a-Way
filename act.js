@@ -54,7 +54,11 @@ const lim=(v,m)=>Math.max(-m,Math.min(m,v));
 /* his poses come twelve times a second, his place does not. Films say where he is pose by pose; taken over the length of one pose, and evened out, those steps become an even way.
    Somebody who is suddenly somewhere else (a cut) is there at once */
 function even(get){const a=get(0);if(!a||a.x===undefined)return a;let x=a.x,h=a.h||0,n=1,q=a;for(let i=1;i<8;i++){const b=get(i/8);if(!b||b.x===undefined||Math.hypot(b.x-q.x,(b.h||0)-(q.h||0))>110)break;x+=b.x;h+=b.h||0;n++;q=b}return n>1?{...a,x:x/n,h:h/n}:a}
-function follow(get,U=2.5,k=1){const F=[0,1,2,3].map(get),a=even(get),p=a.p;if(!p||!p.v3||!p.h)return a;const by=p.by||0,c=Math.cos(by),s=Math.sin(by),D=[];
+/* without pixels (silk.js) the pose is evened out as well, over one pose before and one after: nothing comes late, and it slows down where it turns round */
+function follow(get,U=2.5,k=1){if(typeof Silk==='undefined'||!Silk.on)return held(get,U,k);const M=new Map(),G=i=>{const n=Math.round(i*6);let v=M.get(n);if(v===undefined)M.set(n,v=get(n/6)||null);return v},c=held(G,U,k,1);if(!c||!c.p||!c.p.v3)return c;let x=0,h=0,w=0;const L=[];
+  for(let j=-5;j<=5;j++){const b=j?held(i=>G(i+j/6),U,k,1):c;if(!b||!b.p||!b.p.v3||Math.hypot(b.x-c.x,(b.h||0)-(c.h||0))>70)continue;const q=1-Math.abs(j)/6;w+=q;x+=q*b.x;h+=q*(b.h||0);L.push([j?q:q+.001,b.p])}
+  return{...c,x:x/w,h:h/w,p:Silk.avg(L)}}
+function held(get,U,k,bare){const F=[0,1,2,3].map(get),a=bare?F[0]:even(get),p=a&&a.p;if(!a)return a;if(!p||!p.v3||!p.h)return a;const by=p.by||0,c=Math.cos(by),s=Math.sin(by),D=[];
   for(let i=0;i<3;i++){const A=F[i],B=F[i+1];if(!A||!B||!B.p||!B.p.v3){D.push(null);continue}let mx=(A.x-B.x)/U,my=((A.h||0)-(B.h||0))/U+(A.p.dy||0)-(B.p.dy||0);if(Math.hypot(mx,my)>42)mx=my=0;const sp=Math.abs((A.p.spin||0)-(B.p.spin||0))>.45;D.push([lim(mx,11),lim(my,11),[0,1].map(n=>{const u=A.p.h&&A.p.h[n],v=B.p.h&&B.p.h[n];return u&&v&&!sp?[lim(u[0]-v[0],9),lim(u[1]-v[1],9),lim(u[2]-v[2],9)]:[0,0,0]}),A.x-B.x])}
   const W=[-.42*k,.22*k,-.08*k],h=p.h.map((q,n)=>{if(!q)return q;let X=0,Y=0,Z=0;D.forEach((d,i)=>{if(!d)return;const w=W[i];X+=w*(d[2][n][0]+d[0]*c);Y+=w*(d[2][n][1]+d[1]);Z+=w*(d[2][n][2]+d[0]*s)});return[q[0]+lim(X,5),q[1]+lim(Y,5),q[2]+lim(Z,5)]});
   const o={...p,h};if(!p.air&&D[0]&&D[1]){const j=lim(-(D[0][0]-D[1][0])*.22,2);o.lean=(p.lean||0)+Math.round(j)}
@@ -62,7 +66,8 @@ function follow(get,U=2.5,k=1){const F=[0,1,2,3].map(get),a=even(get),p=a.p;if(!
   /* off the ground the shins trail behind the thighs. A leg that is stretched out for a blow stays stretched */if(p.air&&F[1]&&F[1].p&&F[1].p.v3&&F[1].p.air&&Math.abs((p.spin||0)-(F[1].p.spin||0))<.8){const q=Rig.toFK(p).fk,w=Rig.toFK(F[1].p).fk;o.fk=q.map((j,i)=>j[2]<.45?j:[j[0],j[1],cl(j[2]+lim((j[0]-w[i][0])*.45+(D[0]?Math.abs(D[0][0])*.018-D[0][1]*.02:0),.5),.2,2.6),j[3],j[4]])}
   return{...a,p:o}}
 /* standing about: weight goes from one foot to the other, he glances at things, the hands rise with the breath. k: twelfths, adds itself to a pose */
-function linger(k,p,o={}){k=Math.floor(k);const s=o.seed||0,q=Math.floor(k/34),u=k%34,sh=h1(q,s+3)<.5?-1:1,moved=h1(q,s+4)<.7&&u>5&&u<26,b=(k>>3)%4===3?1:0,b2=((k-1)>>3)%4===3?1:0,gl=h1(q,s+5)<.55&&u>9&&u<20?(h1(q,s+6)<.5?-1:1)*(o.look??.42)*sm(Math.min(u-9,20-u)/3):0,bl=h1(Math.floor(k/3),s+9)<.085||u===9||u===20;
+const linger=(k,p,o={})=>Silk.on&&Math.abs(k-Math.round(k))>1e-4?Silk.soft(n=>linger0(n,p,o),k):linger0(k,p,o);
+function linger0(k,p,o={}){k=Math.floor(k);const s=o.seed||0,q=Math.floor(k/34),u=k%34,sh=h1(q,s+3)<.5?-1:1,moved=h1(q,s+4)<.7&&u>5&&u<26,b=(k>>3)%4===3?1:0,b2=((k-1)>>3)%4===3?1:0,gl=h1(q,s+5)<.55&&u>9&&u<20?(h1(q,s+6)<.5?-1:1)*(o.look??.42)*sm(Math.min(u-9,20-u)/3):0,bl=h1(Math.floor(k/3),s+9)<.085||u===9||u===20;
   return{...p,y:(p.y||0)+gl,by:p.by??p.y??0,lean:(p.lean||0)+(moved?sh:0),sq:p.sq||b,eye:bl&&(p.eye||'o')==='o'?'-':p.eye,h:p.h&&p.h.map((v,n)=>v&&[v[0],v[1]+(b2?1:0)-(moved&&(n?1:-1)===sh?1:0),v[2]])}}
 
 /* ---- a camera: it has to be set going and it has to be stopped, and whoever holds it is breathing ---- */
