@@ -51,6 +51,10 @@ const PIECES={
   fork:{h:[2],n:()=>9,make(c){for(let u=c.a+1.5;u<c.b-1;u++)c.rock(u,0);const q=rnd2(c);wall(c,c.a+2.5,-1.5,1,2,q);wall(c,c.a+2.5,1.5,1,2,1-q);wall(c,c.b-2.5,-1.5,1,2,1-q);wall(c,c.b-2.5,1.5,1,2,q);const v=c.r()<.5?1.5:-1.5;c.via(c.a+1,v);c.via(c.b-1,v)}},
   /* walls of rock from either side, and the gap in each is yellow or purple: over, and back again */
   baffle:{h:[2],n:c=>(c.k=c.k||(c.d>.5?3:2))*3+1,make(c){const f=c.r()<.5?1:-1,z=rnd2(c);for(let i=0;i<c.k;i++){const u=c.a+2+i*3,q=i%2?-f:f;for(let v=0;v<3;v++)c.rock(u,q*(v-2));wall(c,u,q*1.5,.8,2,(i+z)%2);c.via(u,q*1.5)}}},
+  /* gatehouses across the whole square: two gates at the sides, one in the middle, two at the sides */
+  arch:{h:[3],n:c=>(c.k=c.k||(c.d>.45?3:2))*3+1,make(c){const z=rnd2(c),f=c.r()<.5?1:-1;for(let i=0;i<c.k;i++){const u=c.a+2+i*3;if(i%2){for(const v of[-3,-2,2,3])c.rock(u,v);wall(c,u,0,.9,3,z);c.via(u,0)}else{for(const v of[-1,0,1])c.rock(u,v);wall(c,u,-2.5,.9,2,z);wall(c,u,2.5,.9,2,1-z);c.via(u,2.5*(i%4?-f:f))}}}},
+  /* walls of rock like the teeth of a comb down the middle, a lane on either side: change over when the lane shuts */
+  cross:{h:[3],n:()=>10,make(c){for(const u of[c.a+1.5,c.a+2.5,c.a+7.5,c.a+8.5])for(const v of[-1,0,1])c.rock(u,v);const z=rnd2(c),f=c.r()<.5?1:-1;for(const v of[-2.5,2.5]){const s=v>0?z:1-z;wall(c,c.a+2,v,1,2,s);wall(c,c.a+8,v,1,2,1-s)}c.add('mine',c.m,0,{r:T*.4,bob:T*1.5,ph:c.r()});c.via(c.a+2,2.5*f);c.via(c.a+3.8,2.2*f);c.via(c.a+6.2,-2.2*f);c.via(c.a+8,-2.5*f)}},
   cam:{n:()=>5,make(c){lens(c,c.m,4.4)}},
   /* a wall comes up in the middle of the picture: stand to one side of it */
   camgate:{h:[2],n:()=>7,make(c){lens(c,c.m,6.4,{lu:2});wall(c,c.m,0,1,full(c),rnd2(c))}},
@@ -79,6 +83,8 @@ const PIECES={
   chomp:{h:[3],n:()=>3,make(c){c.add('bite',c.m,0,{len:T*.95,half:c.H*T,per:3,ph:c.r()})}},
   lick:{h:[3],n:()=>3,make(c){const q=c.r()<.5?1:-1,p=c.pos(c.m,q*c.H);c.add('lick',c.m,q*c.H,{side:Math.sign(c.pos(0,0).x-c.pos(0,q).x),R:T*4.6,per:3.6,ph:c.r()});c.via(c.m,-q*2)}},
   pit:{h:[3],n:()=>4,make(c){for(const[u,v]of[[c.a+.8,-1.75],[c.a+.8,1.75],[c.b-.8,0]])c.add('mine',u,v,{r:T*.34,bob:T*.2,ph:h1(u*3+v)});c.via(c.a+.8,0);c.via(c.b-.8,1.6)}}};
+/* what the town adds to a square: a yellow way round and a purple one */
+const court=c=>{const z=rnd2(c);wall(c,c.m,-2.5,.9,2,z);wall(c,c.m,2.5,.9,2,1-z)};
 /* the room beside the way is shut by a wall of its own, once it is known how they work */
 const lockNook=c=>c.d>.22&&c.block('two',c.m,c.side*(c.h+1),3,1,{side:rnd2(c)});
 
@@ -86,24 +92,26 @@ const lockNook=c=>c.d>.22&&c.block('two',c.m,c.side*(c.h+1),3,1,{side:rnd2(c)});
 /* f/b: seconds of front and back */
 const TURN=[{f:3.9,b:3.6,tr:.8},{f:3.3,b:3.3,tr:.7},{f:3.8,b:3,tr:.7},{f:3.2,b:3.2,tr:.7},{f:3,b:3,tr:.65},{f:3,b:3,tr:.65},{f:1.7,b:6.4,tr:1.1,o:1.7,watch:1},{f:3.4,b:3.4,tr:.7},{f:2.8,b:2.8,tr:.6},null,{f:2.8,b:2.8,tr:.6},null];
 /* what happens, straight by straight. The first is always level, the second always upright, and so on: a looking glass wants a level one */
+/* what stands along the streets of each: a quarter has two or three kinds of house, not all of them */
+const MOOD=[{},{mood:['cottage','tall','cottage','dome']},{mood:['shop','cottage','shop','tall']},{mood:['dome','shop','cottage'],green:['pop','oak','bench']},{mood:['shop','dome','shop'],big:['shop','tower'],green:['cones','bench','pop']},{mood:['dome','cottage','dome'],green:['oak','bench','pop']},{mood:['tall','cottage','shop']},{mood:['cottage','dome','tall'],green:['cones','pop','cones']},{mood:['tall','tall','cottage'],green:['pop','oak','cones'],big:['tower','tower']},{},{mood:['tall','dome','cottage'],big:['tower','tower'],green:['cones','pop','oak']},{mood:['cottage','dome','shop','tall']}];
 const SPEC=[
- {d:.14,way:'stairs',s:['gate','gate','comb','gates:2','slab','comb gate','gates:2','lane','jaws','gates:2']},
- {d:.28,way:'snake',s:['gates:2','comb','weave:2','slab','comb','weave','fork','pops','baffle','gate gate:2','weave']},
- {d:.32,way:'hook',s:['gate','cam','jaws','photo','weave:2','saws:2','cam','fork','photo','comb','cam gates:2']},
- {d:.38,way:'hook',s:['cam','weave','camgate','pops','photo','baffle','comb','camgate','door','lane cam','weave']},
- {d:.42,way:'hook',lock:1,s:['masks:2','comb','smile','gates','laser','bare','dance','baffle','smile','jaws masks:2','bare','fork']},
- {d:.44,way:'snake',s:['horn','jaws','laugh','mines','baffle','horn','pops','laugh','fork','horn','saws','laugh']},
- {d:.46,way:'stairs',s:['flat','saws:2','flat laser:2','jaws','flat press:1','door','flat orbit','mines','flat saws:2','flat pops:2','laser','flat']},
- {d:.42,way:'stairs',every:2,s:['gate','comb','glass:1','weave','jaws','gates','glass:2','lane','cam','fork','glass:3','pops','gates:2']},
- {d:.42,way:'hook',maw:1,every:3,s:['jaws','bites:2','gate','comb','bites','weave:2','bites:2','fork','comb','bites','baffle:2','jaws','bites']},
- {d:.5,way:'stairs',axes:['y','x'],first:[0,1],down:1,fall:640,every:2,gems:0,s:['fang chomp','','chomp nook lick','','pit fang','','lick nook pit','','chomp pit','','fang nook lick','','pit chomp']},
- {d:.52,way:'hook',s:['bites:2','weave','fear','horn','camgate','anger','baffle','bites:2 gate','cam','pops','both','gates']},
+ {d:.14,way:'stairs',s:['gate','gate','comb','gates:2','slab','court','gates:2','lane','jaws /1','gates:2']},
+ {d:.28,way:'snake',s:['gates:2','comb','weave:2','slab','jaws /1','arch:2','fork','pops','baffle','court','weave']},
+ {d:.32,way:'hook',s:['gate','cam','jaws /1','photo','weave:2','saws:2','cam','court','photo','comb','cam gates:2']},
+ {d:.38,way:'hook',s:['cam','weave','camgate','pops /1','photo','baffle','arch:3','camgate','door','lane cam','court']},
+ {d:.42,way:'hook',lock:1,s:['masks:2','comb','smile','gates','laser /1','bare','dance','baffle','smile','jaws masks:2','bare','cross']},
+ {d:.44,way:'snake',s:['horn','jaws /1','laugh','mines','baffle','horn','court','laugh','cross','horn','saws','laugh']},
+ {d:.46,way:'stairs',s:['flat','saws:2','flat laser:2','jaws /1','flat press:1','door','flat orbit','mines','flat saws:2','flat pops:2','laser','flat court']},
+ {d:.42,way:'stairs',every:2,s:['gate','comb','glass:1','weave','jaws /1','gates','glass:2','lane','cam','court','glass:3','pops','gates:2']},
+ {d:.42,way:'hook',maw:1,every:3,s:['jaws','bites:2','gate','comb','bites /1','weave:2','court','bites:2','fork','comb','bites /1','arch:3','jaws','bites']},
+ {d:.5,way:'stairs',axes:['y','x'],first:[0,1],down:1,rock:3,fall:640,every:2,gems:0,s:['fang chomp','','chomp nook lick','','pit fang','','lick nook pit','','chomp pit','','fang nook lick','','pit chomp']},
+ {d:.52,way:'hook',s:['bites:2','weave','fear','horn','camgate','anger','cross','bites:2 gate','cam /1','arch:3','both','gates']},
  null];
-let SEEDS=[11,9,4,11,1,3,13,10,11,13,1,1]; // every one finished by the pilot without a death
-function level(i){const c=SPEC[i],M=c?Plan.grow({ch:8+(i/6|0),seed:SEEDS[i],set:PIECES,...c,lock:i>1&&i!==9&&!c.maw?lockNook:0}):square();
+let SEEDS=[5,4,3,9,6,8,6,6,7,1,6,1]; // every one finished by the pilot without a death
+function level(i){const c=SPEC[i],M=c?Plan.grow({ch:8+(i/6|0),seed:SEEDS[i],set:PIECES,court,...c,lock:i>1&&i!==9&&!c.maw?lockNook:0}):square();
   M.tw=i+1;M.turn=TURN[i];M.side=i===9?1:0;const of=k=>M.ents.filter(e=>e.k===k);M.two=of('two');M.cams=of('cam');M.mks=of('mk');M.horns=of('horn');M.flats=of('flat');M.pf=of('pface');M.veils=of('veil');M.mirrors=M.mirrors||[];if(c&&c.fall){M.fall=c.fall;M.licks=of('lick')}
   if(c&&c.maw){const s=M.segs,a=s[0],P=[[a.x*T-a.dx*1500,a.y*T-a.dy*1500],...s.map(q=>[q.x*T,q.y*T]),[(s.at(-1).x+s.at(-1).dx*s.at(-1).L)*T,(s.at(-1).y+s.at(-1).dy*s.at(-1).L)*T]],D=[0];for(let j=1;j<P.length;j++)D.push(D[j-1]+hyp(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]));M.maw={k:'maw',P,D,s:500,v:0,go:0,r:86,x:P[0][0],y:P[0][1],q:Q.id,per:1,ph:0};M.ents.push(M.maw)}
-  /* houses in rows, as it likes them */M.decor=M.fall?[]:Plan.street(M,{seed:i+1}).map(q=>({...q,s:.8,y:q.y+9}));return M}
+  /* houses in rows, as it likes them */M.decor=M.fall?[]:Plan.street(M,{seed:i+1,...MOOD[i]});return M}
 const along=(e,s)=>{const{P,D}=e;s=cl(s,0,D.at(-1));let j=1;while(j<P.length-1&&s>D[j])j++;const u=(s-D[j-1])/(D[j]-D[j-1]||1);return[mix(P[j-1][0],P[j][0],u),mix(P[j-1][1],P[j][1],u)]};
 /* ---- dug by hand ---- */
 function dug(rects,exit,gems,coins,make){const open=new Set();for(const[x0,y0,x1,y1]of rects)for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)open.add(key(x+2048,y+2048));const M={sp:{},open,isOpen:(x,y)=>open.has(key(x+2048,y+2048)),segs:[],ents:[],doors:[],route:[],cps:[],coins:[],water:false,chase:0,gems:gems.map(([x,y])=>({x:x*T,y:y*T,got:0})),exit:{x:exit[0]*T,y:exit[1]*T},start:{x:0,y:0}};

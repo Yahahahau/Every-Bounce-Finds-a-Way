@@ -35,7 +35,7 @@ const Q={id:[1,0,0,0],
 const mat=([w,x,y,z])=>[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)],ap=(m,p)=>[m[0]*p[0]+m[1]*p[1]+m[2]*p[2],m[3]*p[0]+m[4]*p[1]+m[5]*p[2],m[6]*p[0]+m[7]*p[1]+m[8]*p[2]];
 const lock=(q,to=[0,0,1],k=1)=>Q.slerp(Q.id,Q.mul(Q.inv(q),Q.to(to)),k);
 /* ---- colours ---- */
-const PAL={skin:'#fbd820',shade:'#dda711',ink:'#2b1d00',scar:'#c08a08',tooth:'#fffdf3',tooth2:'#d8cda6',gum:'#a3304f',gum2:'#6f1c3b',deep:'#1c0a18',tongue:'#e2536f',tongue2:'#b93657',pit:'#5a3a04',glow:'#ffffff'};
+const PAL={skin:'#fbd820',mid:'#edc218',shade:'#d79f0f',glint:'#fff3a8',ink:'#2b1d00',scar:'#c08a08',tooth:'#fffdf3',tooth2:'#d8cda6',gum:'#a3304f',gum2:'#6f1c3b',deep:'#1c0a18',tongue:'#e2536f',tongue2:'#b93657',pit:'#5a3a04',glow:'#ffffff'};
 /* ---- how it stands when nobody asks for anything ---- */
 const REST={q:Q.id,f:Q.id,tilt:.66,sit:.05,reach:PI,lip:0,pen:.068,jaw:0,bias:.42,teeth:24,bite:1,sharp:0,rough:.35,eyeX:.33,eyeY:-.3,eyeW:.115,eyeH:.2,eye:[1,1],slant:0,hole:0,glow:0,look:[0,0],wear:1,crack:0,ea:0,eb:0};
 const FACES={
@@ -50,7 +50,7 @@ function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=(R,p)=>{w
 function both(A,C){let O=A;for(let i=0,n=C.length;i<n&&O.length;i++){const a=C[i],b=C[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],S=[];let p=O[O.length-1],u=dx*(p[1]-a[1])-dy*(p[0]-a[0]);for(const q of O){const v=dx*(q[1]-a[1])-dy*(q[0]-a[0]);if(u<0!==v<0){const k=u/(u-v);S.push([p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k])}if(v>=0)S.push(q);p=q;u=v}O=S}return O}
 const LIGHT=(()=>{const l=[-.42,-.52,.74],n=Math.hypot(...l);return l.map(v=>v/n)})(),DARK=.1,RIM=72;
 /* the part of a ball that lies in the light, seen from the front: always the same, because the lamp does not turn with it */
-const LIT=(()=>{const[x,y,z]=LIGHT,P=[],s=Math.sqrt(1-DARK*DARK),u=[z,0,-x],lu=Math.hypot(...u),a=u.map(v=>v/lu),b=[y*a[2]-z*a[1],z*a[0]-x*a[2],x*a[1]-y*a[0]];for(let i=0;i<96;i++){const t=i/96*T2,p=[0,1,2].map(j=>LIGHT[j]*DARK+s*(a[j]*cos(t)+b[j]*sin(t)));if(p[2]>0)P.push([p[0],p[1]]);const c=cos(t),d=sin(t);if(c*x+d*y>DARK)P.push([c,d])}return hull(P)})();
+const litBy=DARK=>{const[x,y,z]=LIGHT,P=[],s=Math.sqrt(1-DARK*DARK),u=[z,0,-x],lu=Math.hypot(...u),a=u.map(v=>v/lu),b=[y*a[2]-z*a[1],z*a[0]-x*a[2],x*a[1]-y*a[0]];for(let i=0;i<96;i++){const t=i/96*T2,p=[0,1,2].map(j=>LIGHT[j]*DARK+s*(a[j]*cos(t)+b[j]*sin(t)));if(p[2]>0)P.push([p[0],p[1]]);const c=cos(t),d=sin(t);if(c*x+d*y>DARK)P.push([c,d])}return hull(P)},LIT=litBy(DARK),/* the seam between light and shade is not a knife */HALF=litBy(-.17),/* where the lamp itself is seen */GLINT=(()=>{const P=[];for(let i=0;i<22;i++){const t=i/22*T2,a=cos(t)*.17,b=sin(t)*.085,c=cos(-.72),d=sin(-.72);P.push([-.47+a*c-b*d,-.6+a*d+b*c])}return hull(P)})();
 const CIRCLE=Array.from({length:96},(_,i)=>[cos(i/96*T2),sin(i/96*T2)]);
 /* what is scratched into its skin, in the body's own space: [points, how dark]. The bars on the back are days */
 const SKIN=(()=>{const L=[],on=(x,y,b)=>{const z=Math.sqrt(Math.max(0,1-x*x-y*y));return[x,y,b?-z:z]};
@@ -101,7 +101,7 @@ function draw(o,X,Y,R,st={}){
   const inside=h=>{const R_=(k,dep)=>{const P=[];for(let i=0;i<48;i++)P.push(h.ring(i/48*T2,0,k,dep));return P};fill(R_(1,0),C.gum2);fill(R_(.95,0),C.gum);const W=hull(R_(.77,0));fill(W,C.gum2);const D=both(W,hull(R_(.7,.42)));fill(D,C.deep);
     if(h.g>0){const T=(k,dz)=>{const P=[],q=Math.sqrt(1-h.d1*h.d1);for(let i=0;i<30;i++){const t=i/30*T2,u=sin(t)*.3*k,v=-.12+cos(t)*.62*k,E=h.d1+.1+dz;P.push(h.J([u*q,h.n1[1]*E+h.e1[1]*v*q,h.n1[2]*E+h.e1[2]*v*q]))}return P};fill(both(hull(T(1,.12)),W),C.tongue2);fill(both(hull(T(1,0)),W),C.tongue);
       const Z=[];for(let i=0;i<12;i++){const t=i/12*T2,u=sin(t)*.022,v=-.1+cos(t)*.4,E=h.d1+.1,q=Math.sqrt(1-h.d1*h.d1);Z.push(h.J([u*q,h.n1[1]*E+h.e1[1]*v*q,h.n1[2]*E+h.e1[2]*v*q]))}fill(both(hull(Z),W),C.tongue2)}};
-  const cap=(P,O)=>{fill(P,C.shade);fill(both(P,LIT.map(p=>[p[0]+O[0],p[1]+O[1]])),C.skin)};
+  const cap=(P,O)=>{const by=A=>A.map(p=>[p[0]+O[0],p[1]+O[1]]);fill(P,C.shade);fill(both(P,by(HALF)),C.mid);fill(both(P,by(LIT)),C.skin);if(R>14)fill(both(P,by(GLINT)),C.glint)};
   if(shut){edge(CIRCLE,C.ink,OUT*2);cap(CIRCLE,[0,0]);marks(whole);line(whole);eyes(whole);o.restore();return s}
   const S=halves.map(h=>({h,P:skinOf(h),T:teethOf(h),open:h.nv[2]*h.g<0})),dark=hull([].concat(...halves.map(h=>{const P=[];for(let i=0;i<40;i++)P.push(h.ring(i/40*T2,0,.97));return P})));
   /* one outline round all of it */if(s.jaw<.012)edge(CIRCLE,C.ink,OUT*2);else for(const q of S){edge(q.P,C.ink,OUT*2);for(const t of q.T)edge(t.f,C.ink,OUT*2)}
