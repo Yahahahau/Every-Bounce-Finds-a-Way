@@ -50,9 +50,11 @@ const POSES={
   give:k=>k<3?{R:[14-k,6+k*3],sq:1,lean:-1,eye:'o'}:k<5?{R:[8,12],L:[-3,13],sq:1,eye:'-',lean:-1}:k<7?{R:'gone',L:[-4,16],sq:-1,dy:2,eye:'x',lean:1}:k<11?{R:'gone',L:[-9,27],eye:'O',lean:1,sq:k===7?1:0}:/* and it is given: his one hand stays out after it, he nods it on its way */{R:'gone',L:k%26<14?[-9,R_(25+sn(k,9))]:[-12,R_(10+sn(k,9))],eye:lids_(k,4),lean:k%26<14?1:0,sq:k%26===14||k%26===15?1:br(k),lx:k%26<14?1:glance(k,6),ly:k%26<14?1:0},
   fight:k=>{const i=k%14;return{R:'gone',eye:'o',L:i<3?[-9,9]:i<5?[-15,20]:i<8?[-13,16]:[-12,R_(12+2*sn(k,7))],dy:i===3?2:0,sq:i<2||i===5?1:i===3?-1:0,lean:i<2?1:i<6?-1:0}},
   wave:k=>({R:'gone',L:[-R_(12+3*sn(k,6)),R_(21+1.5*Math.abs(sn(k,6)))],eye:k%25<18?'^':'o',lean:sn(k,12)>0?-1:0,sq:k%12<2?1:0}),idle:k=>({sq:br(k),eye:lids_(k,2),lx:glance(k,9)})};
+/* what his eyes say meanwhile */
+const FEEL={look:k=>k%80<46?'calm':'doubt',point:()=>'firm',point2:()=>'sad',scared:()=>'scared',give:k=>k<11?'firm':'teary',fight:()=>'angry',wave:()=>'wink'};
 const arms_={};
 let pk=0;const setPose=p=>{if(p!==pose){pose=p;pk=0}};
-function paint(){const o=Blue.flow({...Blue.POSE,...POSES[pose](pk)},arms_);Blue.render(o,[]);if(!fc){fc=document.createElement('canvas');fc.width=Blue.cv.width;fc.height=Blue.cv.height}const g=fc.getContext('2d');g.clearRect(0,0,fc.width,fc.height);g.drawImage(Blue.cv,0,0);face.width=48;face.height=46;fg.imageSmoothingEnabled=false;
+function paint(){const o=Blue.flow(Rig.feel({...Blue.POSE,...POSES[pose](pk)},S[i]&&S[i].f||FEEL[pose]&&FEEL[pose](pk),pk%200),arms_);Blue.render(o,[]);if(!fc){fc=document.createElement('canvas');fc.width=Blue.cv.width;fc.height=Blue.cv.height}const g=fc.getContext('2d');g.clearRect(0,0,fc.width,fc.height);g.drawImage(Blue.cv,0,0);face.width=48;face.height=46;fg.imageSmoothingEnabled=false;
   fg.drawImage(Blue.cv,8,12,32,31,0,0,48,46)}
 let own=true;
 let cast=null; // {at:()=>[x,y]}: somebody else draws the speaker and says where he is

@@ -52,7 +52,13 @@ const flat=f=>{o.save();o.setTransform(D,0,0,D,0,0);f();o.restore()};
 /* Blue, as big as he is in the mazes: 22.5 to the ball's 15 */
 /* Blue, alive. pose(T) says where he is and what he does at any moment: {x, h above the ground, p, l}. What he did in the last quarter of a second is asked for as well, and carries on in his hands, his back and his head */
 const cam=new Act.Cam(),nap=(T,T0=0)=>Math.floor((T-T0)*12+.001);
-function alive(pose,T=t,y0=150,k=1){const q=Act.follow(i=>{const T1=T-i/12;return i&&T1<0?null:pose(Math.max(0,T1))},2.5,k);man(q.x,y0-(q.h||0),q.p,q.l||{});return q}
+/* what Blue feels, scene by scene: [from second, feeling]. It is told by his eyes only (Rig.EMO); blinks and laughs that belong to a pose stay */
+const BM={4:[[1.7,'firm'],[2.35,'soft'],[2.8,'smug'],[4.2,'firm'],[4.62,'angry'],[5.2,'calm']],
+  6:[[0,'firm'],[1.75,'sad'],[2.9,'soft'],[3.6,'calm'],[3.95,'firm'],[4.55,'angry'],[5.05,'firm'],[5.35,'teary'],[7.2,'angry']],
+  7:[[0,'angry'],[1.2,'rage'],[2.2,'firm'],[3.95,'angry'],[4.3,'scared'],[5,'angry'],[6.6,'smug'],[7.5,'firm'],[8.25,'smug'],[8.7,'angry'],[9.9,'rage'],[10.75,'shock'],[11.4,'pain'],[13.4,'tired'],[14.3,'rage'],[16.2,'smug'],[16.9,'angry'],[17.8,'rage'],[19.35,'firm'],[20,'tired']],
+  8:[[1.4,'tired'],[1.95,'soft'],[2.6,'rage']],10:[[4,'calm'],[4.9,'awe'],[5.55,'firm'],[6.2,'calm'],[6.75,'soft'],[8.6,'awe'],[9.7,'soft']]};
+const felt=(p,T)=>p&&BM[si]?Rig.mood(p,BM[si],T):p;
+function alive(pose,T=t,y0=150,k=1){const q=Act.follow(i=>{const T1=T-i/12;return i&&T1<0?null:pose(Math.max(0,T1))},2.5,k);man(q.x,y0-(q.h||0),held?q.p:felt(q.p,T),q.l||{});return q}
 /* what a hand does while he talks. n: twelfths since the line began */
 const wob=(n,a,per)=>a*Math.sin(n/per*TAU);
 const GEST={
@@ -109,7 +115,7 @@ function circle(){if(sh.r<4)return;const w=1-sh.ok,flick=sh.jolt>.2&&h2(tick,1,7
 const KEYS=[[5,C.gold],[3,'#ff5c8a'],[6,'#5cf0c4'],[4,C.cyan],[8,'#fffdf5'],[0,'#ff9a2e']];
 function banner(u){flat(()=>{const e=out(sg(u,0,.14)),x=inn(sg(u,.86,1)),h=Math.min(H*.62,W*.9),y=H*.46;o.save();o.translate(W/2+(1-e)*-W*1.2+x*W*1.3,y);o.transform(1,0,-.18,1,0,0);o.fillStyle=C.ink;o.fillRect(-W*1.2,-h/2-10,W*2.4,h+20);o.fillStyle=C.blue;o.fillRect(-W*1.2,-h/2,W*2.4,h);o.beginPath();o.rect(-W*1.2,-h/2,W*2.4,h);o.clip();o.fillStyle='#5b7bff';for(let i=-6;i<30;i++)o.fillRect(((i*90+life*900)%(W*2.7))-W*1.3,-h/2,34,h);
     o.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<14;i++)o.fillRect(W-((h2(i,1,5)+life*(1.4+h2(i,2,5)))%1)*W*2.4,(h2(i,3,5)-.5)*h,W*.3*h2(i,4,5),3);o.restore();
-    const V=H>W,c=V?W*.17:Math.min(H*.17,W*.2),px0=W*(V?.5:.29)-(1-e)*W+x*W+u*14;o.fillStyle=C.ink;o.beginPath();o.arc(px0+6,y+c*(V?-.8:.2)+7,Math.max(0,c*1.68*back(sg(u,.05,.25))),0,7);o.fill();o.fillStyle='#fff';o.beginPath();o.arc(px0,y+c*(V?-.8:.2),Math.max(0,c*1.68*back(sg(u,.05,.25))),0,7);o.fill();mini.draw(o,px0,y+c*(V?.55:1.75),c,Rig.V('hold0',Math.floor(u*21)<5?{sq:1}:Math.floor(u*21)<8?{sq:-1}:{},{y:.18,sq:Math.floor(u*21)<5?1:Math.floor(u*21)<8?-1:0,eye:u>.62?'^':'o'}),{seed:2,tick});
+    const V=H>W,c=V?W*.17:Math.min(H*.17,W*.2),px0=W*(V?.5:.29)-(1-e)*W+x*W+u*14;o.fillStyle=C.ink;o.beginPath();o.arc(px0+6,y+c*(V?-.8:.2)+7,Math.max(0,c*1.68*back(sg(u,.05,.25))),0,7);o.fill();o.fillStyle='#fff';o.beginPath();o.arc(px0,y+c*(V?-.8:.2),Math.max(0,c*1.68*back(sg(u,.05,.25))),0,7);o.fill();mini.draw(o,px0,y+c*(V?.55:1.75),c,Rig.V('hold0',Math.floor(u*21)<5?{sq:1}:Math.floor(u*21)<8?{sq:-1}:{},{y:.18,sq:Math.floor(u*21)<5?1:Math.floor(u*21)<8?-1:0,eye:u>.62?['o','^']:u>.2?'firm':'o'}),{seed:2,tick});
     const s=out(sg(u,.12,.24)),z=Math.min(W*(V?.24:.2),H*.26);o.save();o.translate(W*(V?.5:.7)+(1-s)*W*.6+x*W-u*18,y+(V?h*.27:0));o.scale(1+.6*(1-s),1);o.textAlign='center';o.textBaseline='middle';o.font=`700 ${z}px ${F}`;o.fillStyle=C.ink;o.fillText('BLUE',6,-z*.1+7);o.fillStyle='#fff';o.fillText('BLUE',0,-z*.1);o.font=`600 ${Math.max(15,z*.24)}px ${F}`;o.fillStyle=C.gold;o.fillText(say('เพื่อนเก่าในกำแพง'),0,z*.56);o.restore()})}
 
 /* a close-up of its eye, with its own lids */
@@ -195,7 +201,7 @@ const rescue={len:6,in(){G.vram=0;E.field=null;sh.r=0;sh.ok=1;sh.d=[];sh.arms=[]
       else if(T<1.7)p=Rig.seq([[0,['backkneel',{sq:1}]],[2,['backkneel',{sq:1,h:[[-9,-8,0],[9,-8,0]]}]],[4,['back',{dy:2,sq:-1,h:[[-14,6,0],[14,6,0]],l:[[-5,0,0],[5,0,-3]]}],'o'],[6,['back',{h:[[-16,3,0],[16,3,0]]}],'h'],[8,['back',{h:[[-15,1,0],[15,1,0]]}]],[10,['back',{sq:1,h:[[-13,-7,0],[13,-7,0]]}],'i'],[11,['back',{h:[[-12.5,-6,0],[12.5,-6,0]]}],'h']],nap(T,.5));
       else if(T<2.8){const n=nap(T,1.7),a=Math.PI-(Math.PI-.2)*io(cl((n-1)/7)),c=Math.PI-(Math.PI-.15)*io(cl((n-3)/8));p=V({y:n>8?.2+.12*Act.ring((n-8)/12,14,5):a,by:c,r:n>9?.13*sg(n,9,11):0,eye:n===5||n===6?'-':n>10?'^':'o',sq:n===1||n===10?1:0,lean:n>1&&n<6?-1:0,h:n>10?[[-12.5,-6.5,0],[12+(n%4<2?1:-1),n%4<2?10:7,2]]:n>2&&n<9?[[-12.5,-4,-3],[12.5,-4,3]]:B0})}
       else{/* he hears it coming, puts a hand up and takes it without looking */const n=nap(T,5.2),q=nap(T,4.25);p=n<0?q<0?V({y:.9,by:.4}):q<2?V({y:-.35,p:.2,by:.2,h:[[-13,-4,0],[12.5,-6.5,0]]}):V({y:.9,by:.4,sq:q===2||hit?1:0,dy:hit?-3:0,l:hit?[[-6,0,0],[5,0,0]]:[[-4,0,0],[4,0,0]],h:[[hit?-11:-13,hit?6:q<4?mix(-4,10,(q-1)/3):9,0],[12.5,hit?-3:-6.5,0]]}):V('hold0',{y:.9*(1-sg(n,0,3)),p:.1})}return{x:BX,h,p,l}};
-    if(t<.35&&t>=.09)G.neg=G.neg||2;if(held){const p=Act.linger(nap(life),GEST[Talk.speaking?'say':'wave']?V('hold0',{y:.5*Math.sin(Math.floor(life*1.3)),p:.08}):V('hold0'),{seed:2});alive(()=>({x:BX,p}),t)}else alive(pose)},
+    if(t<.35&&t>=.09)G.neg=G.neg||2;if(held){const p=Act.linger(nap(life),GEST[Talk.speaking?'say':'wave']?V('hold0',{y:.5*Math.sin(Math.floor(life*1.3)),p:.08}):V('hold0'),{seed:2});Object.assign(p,{eye:Rig.feel(p,Talk.speaking?'soft':'calm',Math.floor(life*12)%120+1).eye});alive(()=>({x:BX,p}),t)}else alive(pose)},
   top(){if(t<.5&&t>.13)flat(()=>{const q=G.pos(BX+4,104);speed(q[0],q[1],t<.35?'#fff':'#000',44,Math.min(W,H)*.34)});if(t>2.8&&t<4.55)banner((t-2.8)/1.75)},
   hold:[[6,()=>[{p:'pop',m:'relief',s:'ฉันหาทางเข้ามาตั้งนาน! นายยังอยู่ครบทุกพิกเซลใช่ไหม'}]]]};
 const B0=[[-12.5,-6.5,0],[12.5,-6.5,0]];
@@ -216,14 +222,14 @@ let want=1;const talk={len:.6,in(){sh.ok=.97;want=.97;sh.next=.8;G.soft=1;G.li=0
         else if(m==='eye')x={lean:-1,h:[[hd[0][0],hd[0][1]+(n&1&&w>.3?1:0),0],[hd[1][0],hd[1][1]-(n&1&&w>.3?1:0),0]]}}
       let q=Act.linger(nap(T),{...base,eye:far&&(n===1||n===2)?'-':'o',...x},{seed:7,look:m==='ball'&&!Talk.speaking?.3:0});
       /* a blow goes through him from the hands down */if(T>life-.05&&jo>.55)q={...q,sq:1,dy:Math.max(-5,(q.dy||0)-2),lean:(tick&1?1:-1),eye:jo>.86?'-':w>.4?'x':q.eye,h:q.h.map(v=>v&&[v[0],v[1]-3,v[2]])};return{x:BX,p:q}};
-    const q=Act.follow(i=>pose(life-i/12));man(q.x,GY,q.p,{slip:sh.jolt>.7&&sh.ok<.6?.2:0})},
+    const q=Act.follow(i=>pose(life-i/12)),LN=nap(life,G.l0),fe={tilt:'soft',eye:w>.4?'angry':'firm',holo:'firm',brave:LN>16?'wink':'firm'}[m]||(L0.p==='fight'?'sad':'smug');man(q.x,GY,Rig.feel(q.p.eye==='^'&&fe==='wink'?{...q.p,eye:'o'}:q.p,fe,LN),{slip:sh.jolt>.7&&sh.ok<.6?.2:0})},
   hold:[[.6,()=>[
-    {p:'look',m:'awe',b:'ball',s:'วงนี้คืออาณาเขตของฉัน บั๊กทุกชนิดเข้ามาไม่ได้'},
+    {p:'look',m:'awe',b:'ball',f:'smug',s:'วงนี้คืออาณาเขตของฉัน บั๊กทุกชนิดเข้ามาไม่ได้'},
     {p:'look',m:'curious',b:'tilt',near:1,s:'นายหายใจก่อนก็ได้ ถามมาเลย',ask:['มันจะอยู่ได้นานแค่ไหน','นายทำแบบนี้ได้ยังไง'],re:['ถ้ามันหยุดทุบ ก็อีกนานเลย แต่ดูท่ามันจะไม่หยุดนะ','อยู่ในกำแพงมานาน ก๊อป วาง ย้อนกลับ ฉันทำได้หมดแหละ'],m2:['worry','awe']},
     {p:'scared',m:'fear',b:'eye',s:'อึก... มันเริ่มแกะโค้ดของวงนี้ออกแล้ว',fx(){want=.62;fly('glass',{v:.8});Glitch.any();quake(.9);lash(-2.3,.8);lash(-1.4,1)}},
     {w:'eye',p:'scared',m:'terror',b:'eye',s:'ไ ฟ ล์  นี้  เ ป็ น  ข อ ง  ข้ า',fx(){want=.5;fly('horror',{v:.7,r:.9});quake(1);EyE.jolt(.5);lash(-2.7,.7);lash(-1.6,.8);lash(-1.3,.9)}},
     {p:'point',m:'curious',holo:1,b:'holo',s:'ฟังนะ ข้างหน้ามีที่ที่มันตามเข้าไปไม่ได้ ชื่อว่า ปริศนาของกุญแจ',fx(){want=.48;fly('magic',{v:.6,r:1.2})}},
-    {p:'fight',m:'worry',b:'ball',s:'ฉันจะถ่วงมันไว้ตรงนี้ นายต้องไปคนเดียว',fx(){want=.38;fly('glass',{v:.6,r:.85});lash(-2,.8)}},
+    {p:'fight',m:'worry',b:'ball',f:'sad',s:'ฉันจะถ่วงมันไว้ตรงนี้ นายต้องไปคนเดียว',fx(){want=.38;fly('glass',{v:.6,r:.85});lash(-2,.8)}},
     {p:'wave',m:'worry',b:'brave',near:1,s:'ไม่ต้องทำหน้าแบบนั้น ฉันไม่ได้ลบกันง่าย ๆ หรอก'}]]]};
 const B0L=[[-4,0,0],[4,0,0]];
 
@@ -292,12 +298,12 @@ function duel(T){const f=moving(fighter,T),q=o,br=3.5*Math.sin(life*2.1);/* EyE 
   /* its ray: charged in sight, let go at the ground he has just left */if(T>1.3&&T<2.3)E.gaze={t:.15+(T-1.3)*1,ux:1,uy:.35,len:0,shot:0,w:1};for(const S of SHOT){const u=T-S;if(u>-.18&&u<.28){const X=2640+(S-2.2)*200-52,d=toward(ex,ey,X,GY+6);E.gaze={t:1.15+u,ux:d[0],uy:d[1],len:u>-.05?Math.hypot(X-ex,GY+6-ey):0,shot:1,w:1.25}}}
   /* its arms */const A=[];if(T>3.95&&T<5.1)A.push([ex+40,ey-10,3010,40,mix(.3,.62,sg(T,3.95,5)),70,2]);if(T>=5&&T<6.1)A.push([ex+60,ey+40,2790,146,T<5.7?.62:.62+(T-5.7)*1,56,1]);if(T>=10.58&&T<11.5)A.push([ex+30,ey+30,EX+GR+4,GY-f.h-28,mix(.5,.66,sg(T,10.58,10.75)),46,2]);if(T>=11.4&&T<12.1)A.push([ex+30,ey-10,Math.min(f.x-30,2600),GY-f.h-20,mix(.6,1,sg(T,11.5,12.1)),60,2]);if(T>13.6&&T<RW0+.01)A.push([ex+50,ey-20,2960,120,.43*out(sg(T,13.6,14.4)),76,1]);if(T>=RW1-.02&&T<17.25&&!rew)A.push([ex+40,ey-30,2960,52,T<16.5?mix(.36,.56,sg(T,RW1,16.42)):mix(.56,.72,sg(T,16.5,17.2)),70,2]);if(T>=17.2&&T<17.95)A.push([ex+50,ey+20,2780,140,mix(.62,.8,sg(T,17.6,17.95)),60,1]);
   for(const a of A)arm(...a);
-  for(let i=0;i<4;i++){const c0=other(i,T),c=c0&&{...moving(T1=>other(i,T1),T),g:c0.g,fresh:c0.fresh};if(c)man(c.x,GY-c.h,c.p,{gone:c.g,tint:c.fresh?[C.cyan,.9]:undefined})}
-  /* what is left behind him where he was a moment ago */const fast=(T>5.6&&T<6.02)||(T>10.2&&T<HITS[4])||(T>17.8&&T<19)||(T>11.7&&T<12.7);if(fast&&!calm)for(let i=3;i>0;i--){const g=moving(fighter,T-i/12);man(g.x,GY-g.h,g.p,{gone:.25+i*.2,tint:[C.cyan,.7]})}
-  man(f.x,GY-f.h,f.p,f.l);if(T>19.5){if(!G.hurt0&&!rew){G.hurt0=1}}G.bp=[f.x,GY-f.h-14];return f}
+  for(let i=0;i<4;i++){const c0=other(i,T),c=c0&&{...moving(T1=>other(i,T1),T),g:c0.g,fresh:c0.fresh};if(c)man(c.x,GY-c.h,Rig.feel(c.p,['angry','rage','firm','angry'][i],9),{gone:c.g,tint:c.fresh?[C.cyan,.9]:undefined})}
+  /* what is left behind him where he was a moment ago */const fast=(T>5.6&&T<6.02)||(T>10.2&&T<HITS[4])||(T>17.8&&T<19)||(T>11.7&&T<12.7);if(fast&&!calm)for(let i=3;i>0;i--){const g=moving(fighter,T-i/12);man(g.x,GY-g.h,felt(g.p,T),{gone:.25+i*.2,tint:[C.cyan,.7]})}
+  man(f.x,GY-f.h,held&&Talk.line&&!Talk.line.w?Rig.feel(f.p,'smug',nap(life)%90+1):felt(f.p,T),f.l);if(T>19.5){if(!G.hurt0&&!rew){G.hurt0=1}}G.bp=[f.x,GY-f.h-14];return f}
 /* two pairs of eyes across a cut */
 function standoff(u){const c0=W/2,m=H*.5,sl0=H*.1*(1-2*u*.2),bl=u>.55&&u<.66;for(const s of[0,1]){o.save();o.beginPath();if(s){o.moveTo(0,m+sl0);o.lineTo(W,m-sl0);o.lineTo(W,H);o.lineTo(0,H)}else{o.moveTo(0,0);o.lineTo(W,0);o.lineTo(W,m-sl0-6);o.lineTo(0,m+sl0-6)}o.clip();const e=out(sg(u,s*.18,.3+s*.18));o.fillStyle=s?C.blue:'#000';o.fillRect(0,0,W,H);
-    if(s){const R=Math.min(W*.62,H*.62),x=c0+(1-e)*W*.8-u*24;mini.draw(o,x,m+H*.27+R*1.6,R,V({y:-.75+.0*u,p:.08,eye:bl?'-':'o',h:[null,null]}),{seed:1,tick});o.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<10;i++)o.fillRect(W-((h2(i,1,2)+life*2)%1)*W*1.5,m+h2(i,2,2)*H*.5,W*.25,3)}
+    if(s){const R=Math.min(W*.62,H*.62),x=c0+(1-e)*W*.8-u*24;mini.draw(o,x,m+H*.27+R*1.6,R,V({y:-.75+.0*u,p:.08,eye:bl?'-':u<.3?'o':u<.36?'low':'rage',h:[null,null]}),{seed:1,tick});o.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<10;i++)o.fillRect(W-((h2(i,1,2)+life*2)%1)*W*1.5,m+h2(i,2,2)*H*.5,W*.25,3)}
     else{const r=Math.min(W*.42,H*.4);bigEye(c0-(1-e)*W*.8+u*24,m*.52,r,bl?.2:.62,.6,.4)}o.restore()}o.strokeStyle='#fff';o.lineWidth=6;o.beginPath();o.moveTo(0,m+sl0-3);o.lineTo(W,m-sl0-3);o.stroke()}
 const fight={len:21,in(){G.T=0;sh.r=0;sh.arms=[];G.many=0;G.soft=0;G.quiet=0;bits=[];const b=env.ball;b.dr=0;b.r=.01;b.x=0;b.y=0;b.tr=[];M.maze.exit.s=0;E.nerve=2;E.song=1},f(dt){let T=t;rew=t>=RW0&&t<RW1;G.rew=rew?1:0;if(rew)T=13.6-(t-RW0)/(RW1-RW0)*3.3;G.T=T;const f=fighter(T);
   E.power=T<1.2?.2:T>11.4&&T<11.9?.6:T>19&&T<19.3?.5:.05;E.song=rew||t>13.5&&t<RW1?0:t>17.8&&t<19?.1:t>19.6?0:1;G.quiet=t>10.62&&t<11.5||t>13.3&&t<RW1||t>17.8&&t<19||t>19.6;
@@ -328,10 +334,10 @@ const clash={len:4,in(){E.open=0;E.sy=1;E.red=0;E.gaze=null;E.power=.05;E.field=
     /* he is still out of breath. One eye after the other opens round him and he hears every one of them: his head goes that way a little. Then, over his shoulder, he smiles */
     const hind=T=>{const n=nap(T),b=n%8,look=n<2?0:n<5?-.35:n<8?.4:0;return{x:X,p:V('back',{y:Math.PI+look,sq:b<3?1:0,dy:b<3?-1:0,h:[[-12.5,-7+(b>2?1:0),0],[12.5,-7+(b>2?1:0),0]]})}},over_=T=>{const n=nap(T,1.4);return{x:X,p:V({y:Math.PI-(Math.PI-.42)*io(cl((n-1)/6))+(n>7?-.1*Act.ring((n-7)/12,14,6):0),by:Math.PI-(n>6?.25:0),r:n>9?-.14:0,eye:n===4||n===9?'-':n>10?'^':'o',sq:n%8<2?1:0,h:[[-12.5,-6.5,0],[12.5,n>10?-3:-6.5,0]]})}},
       go_=T=>{const m=nap(T,2.6),a=Math.max(0,m-3),st=Math.min(9,3+a*1.4);return{x:m<4?X+(m===1||m===2?2:0):X-a*a*4.6-a*12,p:m<1?L_(V('guard')):m<4?L_(V('coil',{lean:m===2?-3:-2,dy:m===2?-6:-5})):L_(Rig.run(m,{st}))}};
-    if(held&&hi===0){alive(()=>hind(life),1e3);return}if(t>=2.6&&nap(t,2.6)>4)for(let i=3;i>0;i--){const g=go_(t-i/12);man(g.x,GY,g.p,{gone:.3+i*.18,tint:[C.cyan,1]})}
-    if(held){alive(T=>({...over_(2.55),p:Act.linger(nap(life),over_(2.55).p,{seed:3,look:0})}),t);return}const q=Act.follow(i=>{const T=t-i/12;return T<0?null:T<1.4?hind(T):T<2.6?over_(T):go_(T)});man(q.x,GY,q.p)},
+    if(held&&hi===0){alive(()=>hind(life),1e3);return}if(t>=2.6&&nap(t,2.6)>4)for(let i=3;i>0;i--){const g=go_(t-i/12);man(g.x,GY,felt(g.p,t),{gone:.3+i*.18,tint:[C.cyan,1]})}
+    if(held){alive(T=>({...over_(2.55),p:Rig.feel({...Act.linger(nap(life),over_(2.55).p,{seed:3,look:0}),eye:'o'},'smug',nap(life)%90+1)}),t);return}const q=Act.follow(i=>{const T=t-i/12;return T<0?null:T<1.4?hind(T):T<2.6?over_(T):go_(T)});man(q.x,GY,felt(q.p,t))},
   top(){if(t>3.4)flat(()=>{o.fillStyle='#000';o.fillRect(0,0,W,H)})},
-  hold:[[1.38,()=>[{w:'eye',p:'fight',s:'เ พิ่ ง เ ริ่ ม',fx(){fly('horror',{v:.8,r:.8});quake(.8)}}]],[2.58,()=>[{p:'fight',s:'ดี! กำลังสนุกเลย',fx(){fly('swing',{v:.5})}}]]]};
+  hold:[[1.38,()=>[{w:'eye',p:'fight',s:'เ พิ่ ง เ ริ่ ม',fx(){fly('horror',{v:.8,r:.8});quake(.8)}}]],[2.58,()=>[{p:'fight',f:'smug',s:'ดี! กำลังสนุกเลย',fx(){fly('swing',{v:.5})}}]]]};
 
 /* 10. the other side: a hall in the dark, and the door the next chapter is about. Drawn from nothing, in front of an empty room.
    The way in shuts behind the ball. One pixel of Blue has come along; it sits on the ball's head, leads it down the hall and goes into the lock.
@@ -426,10 +432,10 @@ const again={len:11.6,in(){EyE.lead(null);bits=[];rings=[];env.stage(M=LAST());c
     Riddle.vaultArt(o,DX,DY,{tn:1,op,lit:[1,1,1,1,1],hot:1});
     for(let i=0;i<34;i++){const x=DX-200+(h2(i,1,60)*1900+life*(5+6*h2(i,2,60)))%1900,y=-240+h2(i,3,60)*320+8*Math.sin(life*.8+i);o.fillStyle=`rgba(255,240,170,${.4*(.5+.5*Math.sin(life*1.4+i*2))})`;gon(x,y,2.2+2*h2(i,4,60),4+i%3,life*.5+i);o.fill()}
     const sh_=(x,w,up)=>{o.fillStyle=`rgba(3,1,12,${.55*(1-up)})`;o.beginPath();o.ellipse(x,FL+4,w,4.5,0,0,TAU);o.fill()};if(t>1.5)dust(G.S.hits,FL,'rgba(210,190,255,');
-    if(t>=4){/* put together from the ground up, one pixel at a time */const n=nap(t,4),gone=cl(1-n/10);let q;const L0=held&&Talk.line;if(L0){if(G.li!==L0){G.li=L0;G.l0=life}const g=GEST[L0.p]||GEST.say;q=Act.follow(i=>{const j=nap(life-i/12,G.l0);return{x:BY,h:0,p:Act.linger(nap(life-i/12),V({y:-.55,by:-.2},j<0?{}:Talk.speaking||L0.p!=='point'?g(j):GEST.say(j)),{seed:4,look:.3})}});man(q.x,FL,q.p)}
+    if(t>=4){/* put together from the ground up, one pixel at a time */const n=nap(t,4),gone=cl(1-n/10);let q;const L0=held&&Talk.line;if(L0){if(G.li!==L0){G.li=L0;G.l0=life}const g=GEST[L0.p]||GEST.say;q=Act.follow(i=>{const j=nap(life-i/12,G.l0);return{x:BY,h:0,p:Act.linger(nap(life-i/12),V({y:-.55,by:-.2},j<0?{}:Talk.speaking||L0.p!=='point'?g(j):GEST.say(j)),{seed:4,look:.3})}});man(q.x,FL,Rig.feel(q.p,{wave:'smug',cheer:'soft',point:'awe'}[L0.p],nap(life,G.l0)))}
       else{if(n>3)sh_(guest(t).x,22,0);q=Act.follow(i=>t-i/12<4?null:guest(t-i/12));glow(q.x,FL-24,90,'#395cff',.35*(1-gone)+.5*Math.exp(-Math.abs(t-4.9)*5));
         if(gone>0)for(let i=0;i<26;i++){const a=h2(i,1,71)*TAU,u=cl((t-4-h2(i,2,71)*.45)/.4);if(u<=0||u>=1)continue;const r=(1-u*u)*(70+60*h2(i,3,71));o.fillStyle=i%5?C.blue:C.cyan;const z=5;o.fillRect(q.x+Math.cos(a+u*1.6)*r-z/2,FL-24+Math.sin(a+u*1.6)*r*.8-z/2,z,z)}
-        man(q.x,FL-(q.h||0),q.p,{gone})}G.bp=[q.x,FL-30]}
+        man(q.x,FL-(q.h||0),felt(q.p,t),{gone})}G.bp=[q.x,FL-30]}
     if(t>=1.5){const e=Math.exp(G.bd.ea),up=cl((FL-BR_-b.y)/160);glow(b.x,G.cy,95,'#ffe45c',.16);sh_(b.x,BR_*(1.05-.4*up)*e,up);if(G.sp)glow(G.sp[0],G.sp[1],52,'#395cff',.6);ballHere(BR_*out(sg(t,1.5,1.66)))}
     /* the clap: a few short strokes, as in a comic */if(G.clap){const u=(t-G.clap)/.28;if(u<1){o.strokeStyle='#fff';o.lineCap='round';o.lineWidth=5*(1-u);o.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU+.3,l=out(u);o.moveTo(1213+Math.cos(a)*(14+26*l),FL-58+Math.sin(a)*(14+26*l));o.lineTo(1213+Math.cos(a)*(24+38*l),FL-58+Math.sin(a)*(24+38*l))}o.stroke()}}
     const s=G.sp;if(s){if(t>3.22)for(let i=1;i<7;i++){const q=Act.path(G.way,Math.max(3.2,t-i*.028)),z=8*(1-i*.13);o.globalAlpha=.42-.06*i;o.fillStyle=C.blue;o.fillRect(q[0]-z/2,q[1]-z/2,z,z)}o.globalAlpha=1;o.fillStyle=C.blue;o.fillRect(s[0]-4,s[1]-4,8,8)}},

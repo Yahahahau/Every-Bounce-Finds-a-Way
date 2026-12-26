@@ -10,11 +10,11 @@
      2  12 poses a second. A pose is held, then the next one is there; nothing is blended in between
      3  the body is a flat ball in #3a5fff. Three heights only: normal, pressed (sq 1), stretched (sq -1). It is never scaled, and leaning moves it sideways by whole pixels
      4  hands are loose balls, never joined to the body, always the same size. In the mazes two straight legs; in films each has a hip, a knee and a foot,
-        and a foot on the ground stays where it is until it is lifted
-     5  the face is two eyes and nothing else: o open, O startled, ^ glad, - shut, x hurt. No brows, no mouth. In a fight the eyes stay open dots
-     6  no outline, no light, no shading. Damage (gone, slip, tint, flash) may break him, but always along the grid
+        and a foot on the ground stays where it is until it is lifted. Feet on the ground are placed (ik), legs in the air are turned at the joints (fk); see toFK, toIK
+     5  the face is two eyes and nothing else, no brows, no mouth. All he feels is said by their shape: Blue's EYE has the shapes, EMO here the feelings (Rig.feel, Rig.mood). Each eye may have its own
+     6  no light, no shading, and no outline round him. Only where a hand or a leg lies on his own body does it get a thin dark edge, so that it can be seen; away from the body the edge is gone. Damage (gone, slip, tint, flash) may break him, but always along the grid
      8  in films he may turn every way (V, seq, run). Eyes move first, one pose later the head, two poses later the body. A held side view stops at 60 to 70 degrees: beyond that
-        the eyes are gone. He is one blue, so whatever a hand or foot does must happen outside the ball of his body. A blow: three poses back, one through, two held, four to recover
+        the eyes are gone. A blow: three poses back, one through, two held, four to recover
      7  he squashes before a jump, stretches in it, and is pressed for one or two poses when he lands. Standing still he breathes every 8 poses and blinks every 31
 
      9  nothing on him stops at once (Act.follow, Act.linger in act.js): a hand comes a pose late, goes a little too far and settles; he leans back when he starts and forward when he stops;
@@ -72,8 +72,13 @@ const side=(o,y=1)=>({y,by:SD,...o}),Q={stand:{},
   back:{y:Math.PI,by:Math.PI},backkneel:{y:Math.PI,by:Math.PI,dy:-4,h:[[-13,-6,0],[13,-6,0]],l:[[-5,0,2],[5,0,-4]]},
   hold0:{h:[[-12.5,10,0],[12.5,10,0]]},hold1:{dy:-2,h:[[-12.5,10,0],[12.5,10,0]],l:[[-5.5,0,0],[5.5,0,0]]},hold2:{dy:-4,sq:1,h:[[-12,10,0],[12,10,0]],l:[[-7,0,0],[7,0,0]]},hold3:{dy:-5,sq:1,h:[[-11,9,0],[11,9,0]],l:[[-8,0,0],[7,0,-7]]},
   glad:{eye:'^',h:[[-12.5,-6.5,0],[12,8,0]]}};
-const mirror=p=>({...p,y:-p.y,by:-p.by,r:-p.r,spin:-p.spin,lean:-p.lean,u:-p.u,h:[p.h[1],p.h[0]].map(q=>q&&[-q[0],q[1],q[2]]),l:[p.l[1],p.l[0]].map(q=>[-q[0],q[1],q[2]])});
-const lerp=(a,b,k)=>typeof a==='number'&&typeof b==='number'?a+(b-a)*k:Array.isArray(a)&&Array.isArray(b)?a.map((v,i)=>lerp(v,b[i],k)):k<.5?a:b,blend=(a,b,k)=>{if(k<=0)return a;if(k>=1)return b;const o={};for(const n in b)o[n]=n==='eye'||n==='air'||n==='sq'?(k<.5?a[n]:b[n]):lerp(a[n],b[n],k);return o};
+const mirror=p=>({...p,y:-p.y,by:-p.by,r:-p.r,spin:-p.spin,lean:-p.lean,u:-p.u,h:[p.h[1],p.h[0]].map(q=>q&&[-q[0],q[1],q[2]]),l:[p.l[1],p.l[0]].map(q=>[-q[0],q[1],q[2]]),...(p.fk?{fk:[p.fk[1],p.fk[0]].map(q=>q&&[q[0],-q[1],q[2],-q[3],q[4]])}:{}),...(Array.isArray(p.eye)?{eye:[p.eye[1],p.eye[0]]}:{})});
+/* ---- who drives the legs. toFK and toIK turn a pose from one into the other and it looks the same as before; which: 0, 1 or both ---- */
+const toFK=(p,w)=>({...p,fk:[0,1].map(i=>w===undefined||w===i?Blue.joints(p,i):p.fk&&p.fk[i]||null)}),toIK=(p,w)=>{if(!p.fk)return p;const C0=12.5+Math.max(p.air?-99:(p.sq||0)>0?-2:-3,R(p.dy||0)),l=p.l.map((q,i)=>{if(!p.fk[i]||w!==undefined&&w!==i)return q;const e=Blue.limb(p,i)[2];return[e[0],p.air?e[1]:Math.max(0,e[1]+C0),e[2]]}),fk=p.fk.map((q,i)=>w===undefined||w===i?null:q);return{...p,l,fk:fk[0]||fk[1]?fk:null}};
+const turnTo=(a,b,k)=>{let d=b-a;d-=Math.round(d/6.2832)*6.2832;return a+d*k};
+const lerp=(a,b,k)=>typeof a==='number'&&typeof b==='number'?a+(b-a)*k:Array.isArray(a)&&Array.isArray(b)?a.map((v,i)=>lerp(v,b[i],k)):k<.5?a:b,blend=(a,b,k)=>{if(k<=0)return a;if(k>=1)return b;const o={};for(const n in b)if(n!=='fk')o[n]=n==='eye'||n==='air'||n==='sq'?(k<.5?a[n]:b[n]):lerp(a[n],b[n],k);
+  /* both feet on the ground: they slide or step (ik). As soon as one of the two poses is in the air the joints are turned instead, so that a foot swings round in an arc */
+  if(a.air||b.air||a.fk||b.fk){const A=toFK(a).fk,B=toFK(b).fk;o.fk=A.map((q,i)=>q.map((v,j)=>j===4?v+(B[i][j]-v)*k:turnTo(v,B[i][j],k)))}return o};
 /* K: [[0,'coil'],[3,'rise','b'],…]  k: twelfths since it began */
 function seq(K,k){k=Math.max(0,Math.floor(k+.001));let i=0;while(i<K.length-1&&k>=K[i+1][0])i++;const a=K[i],b=K[i+1],P0=q=>V(...(Array.isArray(q)?q:[q]));if(!b)return P0(a[1]);return blend(P0(a[1]),P0(b[1]),E[b[2]||'e']((k-a[0])/(b[0]-a[0])))}
 /* six poses to a stride: he lands on a foot, sinks over it while the other knee comes through, and is off the ground again. st: how many of his pixels he gets on per pose; the foot that carries him goes back exactly as fast */
@@ -85,16 +90,23 @@ function run(k,o={}){k=((Math.floor(k+.001)%6)+6)%6;const m=k>2,st=o.st||8.7,z=M
   return V(side({p:-.05,dy:Math.round(dy*z),sq:st>5?sq:0,lean:st>7?3:st>4?2:1,h:m?[[-6,far[1],ahead(f*F,-6)],[6,near[1],ahead(-f*F,6)]]:[near,far],l:m?[leg(-1,B_),leg(1,A)]:[leg(-1,A),leg(1,B_)]}),o.p||{})}
 /* eight to a stride */
 const walk=(k,o={})=>{k=((Math.floor(k+.001)%8)+8)%8;const m=k>3,st=o.st||2.8,[A,B_,dy]=WALK[k%4],leg=(s,q)=>[s*4,Math.round(q[1]*4),q[0]*st*2.1],a=k%4,f=[11.5,8,-1,-9][a],u=[-5,-6.5,-7,-6][a],near=[-7,u,ahead(-f,-7)],far=[7,u,ahead(f,7)];return V(side({dy,h:m?[[-7,u,ahead(f,-7)],[7,u,ahead(-f,7)]]:[near,far],l:m?[leg(-1,B_),leg(1,A)]:[leg(-1,A),leg(1,B_)]}),o.p||{})};
+/* ---- what he feels, told by the eyes alone. feel(pose, name, k): k twelfths since it came over him. The lids drop for a pose and come up on the new look; a blink, a laugh or a wound
+   that is already in the pose stays as it is ---- */
+const every=(k,n,a,b,w=2)=>k%n<w?b:a,EMO={calm:()=>'o',firm:()=>'firm',angry:k=>every(k+9,34,'angry','rage',4),rage:k=>every(k,17,'rage','angry',3),sad:k=>every(k+20,38,'sad','low',3),teary:k=>['tear','tear','tear2','tear','sad'][(k>>2)%5],soft:k=>every(k,26,'soft','^',9),glad:()=>'^',
+  awe:k=>(k>>2)%3===2?'awe2':'awe',tired:k=>k%20<13?'half':k%20<17?'low':'-',scared:k=>every(k+3,11,'O','wide'),shock:k=>k<4?'wide':'O',pain:k=>every(k,7,'tight','x',1),dizzy:k=>'dz'+(k>>1&3),doubt:()=>['o','half'],smug:k=>every(k+15,30,'smug',['smug','firm'],8),wink:k=>k%24<9?['o','^']:'^',love:()=>'heart'};
+function feel(p,name,k){const e=p.eye||'o';if(!name||e!=='o'&&!(e==='O'&&name==='scared')||!EMO[name])return p;k=Math.floor(k+.001);if(k<0)return p;return{...p,eye:name==='calm'?'o':k===0&&name!=='shock'?'low':EMO[name](k)}}
+/* L: [[from second, name], …] */
+const mood=(p,L,T)=>{let i=-1;while(i<L.length-1&&T>=L[i+1][0]-.0001)i++;return i<0?p:feel(p,L[i][1],(T-L[i][0])*FPS)};
 const breathe=(k,...p)=>V({eye:Math.floor(k)%31<2?'-':'o',sq:(Math.floor(k)>>3)%4===3?1:0},...p);
 const h2=(x,y,z)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296},rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),u=new Uint32Array(im.data.buffer),A=new Uint8Array(W*H),B=new Uint8Array(W*H);let tick=0;
+const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),u=new Uint32Array(im.data.buffer),A=new Uint8Array(W*H),B=new Uint8Array(W*H);let tick=0;const CODE={b:1,k:2,l:3,m:4,w:5,c:6};
 function make(){
-  function render(p,o={}){const f=own(p),m=p.dir||1,s=f.u||0,T=o.tick??tick,q=o.seed||0;A.fill(0);Blue.figure(f,(x,y,k)=>{x+=s;if(m<0)x=-1-x;x+=OX;y=OY-y;if(x>=0&&x<W&&y>=0&&y<H)A[y*W+x]=k==='k'?2:1});
+  function render(p,o={}){const f=own(p),m=p.dir||1,s=f.u||0,T=o.tick??tick,q=o.seed||0;A.fill(0);Blue.figure(f,(x,y,k)=>{x+=s;if(m<0)x=-1-x;x+=OX;y=OY-y;if(x>=0&&x<W&&y>=0&&y<H)A[y*W+x]=CODE[k]||1});
     if(o.slip){B.set(A);for(let j=0;j<H;j++){const a=h2(j>>1,T,q+5);if(a>=o.slip)continue;const d=R((h2(j>>1,T,q+6)-.5)*o.slip*W*.5);for(let i=0;i<W;i++){const x=i-d;A[j*W+i]=x>=0&&x<W?B[j*W+x]:0}}}
-    const body=rgb(o.pal?.body||Blue.C.b),ink=rgb(o.pal?.ink||Blue.C.k),to=o.flash?[255,255,255]:o.tint?rgb(o.tint[0]):body,k=o.flash||(o.tint?o.tint[1]:0),pack=a=>(255<<24|R(mx(a[2],to[2],k))<<16|R(mx(a[1],to[1],k))<<8|R(mx(a[0],to[0],k)))>>>0,P1=pack(body),P2=pack(ink),L=o.line&&(a=>(255<<24|a[2]<<16|a[1]<<8|a[0])>>>0)(rgb(o.line)),top=OY-28,low=OY;
-    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const n=j*W+i;let v=A[n],w=0;if(v)w=v===2?P2:P1;else if(L&&(i&&A[n-1]||i<W-1&&A[n+1]||j&&A[n-W]||j<H-1&&A[n+W]))w=L;if(w&&o.gone&&h2(i,j,q+11)<o.gone)w=0;if(w&&o.wipe){const y=(j-top)/(low-top);if(o.wipe>0?y<o.wipe:y>1+o.wipe)w=0}u[n]=w}
+    const body=rgb(o.pal?.body||Blue.C.b),ink=rgb(o.pal?.ink||Blue.C.k),to=o.flash?[255,255,255]:o.tint?rgb(o.tint[0]):body,k=o.flash||(o.tint?o.tint[1]:0),pack=a=>(255<<24|R(mx(a[2],to[2],k))<<16|R(mx(a[1],to[1],k))<<8|R(mx(a[0],to[0],k)))>>>0,P1=pack(body),PP=[0,P1,pack(ink),pack(o.pal?.line?rgb(o.pal.line):rgb(Blue.C.l)),pack(rgb(Blue.C.m)),pack(rgb('#ffffff')),pack(rgb(Blue.C.c))],L=o.line&&(a=>(255<<24|a[2]<<16|a[1]<<8|a[0])>>>0)(rgb(o.line)),top=OY-28,low=OY;
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const n=j*W+i;let v=A[n],w=0;if(v)w=PP[v];else if(L&&(i&&A[n-1]||i<W-1&&A[n+1]||j&&A[n-W]||j<H-1&&A[n+W]))w=L;if(w&&o.gone&&h2(i,j,q+11)<o.gone)w=0;if(w&&o.wipe){const y=(j-top)/(low-top);if(o.wipe>0?y<o.wipe:y>1+o.wipe)w=0}u[n]=w}
     g.putImageData(im,0,0);return[c,OX,OY+1]}
   /* z: screen pixels to one of his. Always whole, so all of his pixels are the same size */
   function draw(x,X,Y,size,p,o={}){const m=x.getTransform(),sc=Math.hypot(m.a,m.b),z=o.z||Math.max(1,R(size*sc/9)),[s,ox,oy]=render(p,o),px=R((m.a*X+m.c*Y+m.e)/z)*z-ox*z,py=R((m.b*X+m.d*Y+m.f)/z)*z-oy*z;x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;if(o.alpha!==undefined)x.globalAlpha=o.alpha;x.drawImage(s,px,py,W*z,H*z);x.restore();return z}
   return{render,draw}}
-return{make,V,Q,mirror,blend,seq,run,walk,breathe,play,pose,mix,clip,FPS,POSES:P,CLIPS:C,LIVE,ease:E,set tick(v){tick=v}}})();
+return{make,toFK,toIK,feel,mood,EMO,V,Q,mirror,blend,seq,run,walk,breathe,play,pose,mix,clip,FPS,POSES:P,CLIPS:C,LIVE,ease:E,set tick(v){tick=v}}})();
