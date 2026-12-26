@@ -12,7 +12,7 @@
    Light is that of a cartoon: a face is either in the light or in the shade, and nothing in between. What looks up is lit, walls are in the shade,
    and every wall of one solid is one flat colour, filled once. Which of them can be seen is read off the picture itself. */
 const Deep=(()=>{
-let ex=0,ey=0;const D=1100,F=-56,PI2=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v,NIGHT=[9,5,28];
+let ex=0,ey=0,D=1100;const F=-56,PI2=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v,NIGHT=[9,5,28];
 const k=z=>D/(D-z),P=(x,y,z)=>{const q=D/(D-z);return[ex+(x-ex)*q,ey+(y-ey)*q]};
 const at=(o,z,fn)=>{const q=k(z);o.save();o.translate(ex*(1-q),ey*(1-q));o.scale(q,q);fn();o.restore()};
 /* ---------- light ---------- */
@@ -58,4 +58,4 @@ const ROOMS=new WeakMap();function faces(loops){let F_=ROOMS.get(loops);if(F_)re
   ROOMS.set(loops,F_);return F_}
 function room(o,P2,loops,wall,floor,see){o.fillStyle=floor;o.fill(P2);o.clip(P2);const q=k(F),X=ex*(1-q),Y=ey*(1-q);o.fillStyle=wall;o.beginPath();let R=[],px=NaN,py=0;const end=()=>{for(let i=R.length;i--;)o.lineTo(X+R[i][0]*q,Y+R[i][1]*q);if(R.length)o.closePath();R=[]};
   for(const f of faces(loops)){if(f[4]*(ex-f[0])+f[5]*(ey-f[1])<=0||!see(Math.min(f[0],f[2]),Math.min(f[1],f[3]),Math.max(f[0],f[2]),Math.max(f[1],f[3])))continue;if(f[0]!==px||f[1]!==py||!R.length){end();o.moveTo(f[0],f[1]);R.push([f[0],f[1]])}o.lineTo(f[2],f[3]);R.push([px=f[2],py=f[3]])}end();o.fill()}
-return{eye(x,y){ex=x;ey=y},get e(){return[ex,ey]},D,F,k,P,at,tone,dim,lum,arc,ring,gon,rrect,soft,FLAT,Q,sees,path3,wall3,group,top3,pit3,heads,holes,slab,slabs,pit,path,lip,shade,shades,room}})();
+return{/* g: how far the depth has opened, 0..1. A far off eye sees everything flat */eye(x,y,g=1){ex=x;ey=y;D=g>=1?1100:1100/Math.max(.004,g*g*(3-2*g))},get e(){return[ex,ey]},get D(){return D},F,k,P,at,tone,dim,lum,arc,ring,gon,rrect,soft,FLAT,Q,sees,path3,wall3,group,top3,pit3,heads,holes,slab,slabs,pit,path,lip,shade,shades,room}})();
