@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W95 kit</title>
+<style>html,body{margin:0;height:100%;background:#008080;overflow:hidden;touch-action:none}canvas{display:block;image-rendering:pixelated}</style></head><body><canvas id="c"></canvas>
+<script src="w95.js"></script>
+<script>
+/* every part of w95.js on one desktop. Copy w95.js into another project and call the same functions */
+const c=document.getElementById('c'),g=c.getContext('2d');let z=1,W,H,open=false,over='',tab=0,on=true,held='',u=.2,hot=[];
+/* two small pictures of our own: any canvas or image can be an icon */
+const pic=(n,f)=>{const q=document.createElement('canvas');q.width=q.height=n;f(q.getContext('2d'),(p,C,x,y,w,h)=>{p.fillStyle=C;p.fillRect(x,y,w,h)});return q};
+const folder=pic(32,(p,_)=>{const R=(...a)=>_(p,...a);R('#808080',3,6,10,4);R('#ffff00',4,7,9,3);R('#808080',2,9,28,18);W95.chequer(p,3,10,26,16,'#ffff00','#ffffff');R('#000000',29,11,1,17);R('#000000',3,27,27,1)}),
+  small=pic(16,p=>{p.imageSmoothingEnabled=false;p.drawImage(folder,0,0,16,16)}),app=pic(16,(p,_)=>{const R=(...a)=>_(p,...a);R('#000000',1,2,14,12);R('#000080',2,3,12,2);R('#ffffff',2,5,12,8);R('#808080',4,7,8,1);R('#808080',4,9,6,1)});
+function draw(){const bar=H-28;hot=[];g.fillStyle=W95.colors.desk;g.fillRect(0,0,W,H);const w=Math.min(W-16,330),X=8;
+  let p=W95.window(g,X,8,w,150,{title:'Control Panel',icon:small,menu:['File','Edit','View','Help'],status:['3 object(s)','12.4KB'],scroll:u,part:.5});['Letters','Pictures','Songs'].forEach((s,i)=>{const x=p.x+12+i*74;if(x+50>p.x+p.w)return;g.drawImage(folder,x+8,p.y+8);W95.text(g,s,x+24-(W95.width(s)>>1),p.y+54,'#000000')});
+  p=W95.window(g,X,166,w,172,{title:'Properties',buttons:'?x',paper:null});const T=W95.tabs(g,p.x+6,p.y+6,p.w-12,p.h-42,['General','Display','Sound'],tab);T.forEach((q,i)=>hot.push([...q,()=>tab=i]));const a=p.x+18,b=p.y+40;
+  if(tab===0){W95.group(g,a,b,p.w-36,54,'Options');W95.check(g,a+10,b+12,'Show the clock',on);hot.push([a+8,b+8,140,20,()=>on=!on]);W95.radio(g,a+10,b+32,'Flat title',W95.look.title==='flat');W95.radio(g,a+100,b+32,'Dotted title',W95.look.title!=='flat');hot.push([a+8,b+28,86,20,()=>W95.look.title='flat'],[a+98,b+28,110,20,()=>W95.look.title='dots'])}
+  else if(tab===1){W95.progress(g,a,b,p.w-36,18,u);W95.scrollBar(g,a,b+28,p.w-36,u,.3,true);hot.push([a,b+28,p.w-36,18,x=>u=Math.max(0,Math.min(1,(x-a-16)/(p.w-68)))])}
+  else{W95.field(g,a,b,p.w-36,22);W95.text(g,'every bounce finds a way.wav',a+5,b+14,'#000000')}
+  ['OK','Cancel','Apply'].forEach((s,i)=>{const x=p.x+p.w-6-(3-i)*81+6,y=p.y+p.h-30;W95.button(g,x,y,75,s,{main:!i,focus:!i,off:i===2,down:held===s});if(i<2)hot.push([x,y,75,23,()=>held=s])});
+  if(H>470)W95.window(g,X,346,w,Math.min(80,bar-354),{title:'Not in front',dead:true,icon:app});
+  const t=W95.taskbar(g,0,bar,W,{icon:app,open,clock:on?W95.clock():'',tasks:[{name:'Control Panel',icon:small,on:true},{name:'Properties',icon:app}]});hot.push([t.start[0],bar,t.start[2],28,()=>open=!open]);
+  if(open){const m=W95.startMenu(g,2,bar+3,{band:['Windows','95'],over,items:[{id:'p',name:'Programs',icon:folder,more:true},{id:'d',name:'Documents',icon:folder,more:true},{id:'f',name:'Find',icon:folder,off:true},'-',{id:'s',name:'Shut Down...',icon:folder}]});m.items.forEach(i=>hot.push([i.x,i.y,i.w,i.h,()=>{if(!i.off)open=false},i.id]))}}
+function size(){const q=devicePixelRatio||1;z=Math.max(1,Math.round(Math.min(innerWidth,innerHeight)*q/392))/q;W=c.width=Math.ceil(innerWidth/z);H=c.height=Math.ceil(innerHeight/z);c.style.width=W*z+'px';g.imageSmoothingEnabled=false;draw()}
+const at=e=>{const x=e.clientX/z,y=e.clientY/z;return[[...hot].reverse().find(q=>x>=q[0]&&y>=q[1]&&x<q[0]+q[2]&&y<q[1]+q[3]),x]};
+c.onpointerdown=e=>{const[q,x]=at(e);if(q)q[4](x);else open=false;draw()};c.onpointermove=e=>{const q=at(e)[0],n=q&&q[5]||'';if(n!==over){over=n;draw()}};onpointerup=()=>{held='';draw()};
+addEventListener('resize',size);size();const wait=setInterval(()=>{if(W95.ready){clearInterval(wait);draw()}},60);setInterval(draw,20000);
+</script></body></html>
