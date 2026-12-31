@@ -14,7 +14,7 @@ const sheet=mk(420,18),sg=sheet.getContext('2d',{willReadFrequently:true});
 function width(s,b){sg.font=fnt(b);return Math.ceil(sg.measureText(s).width)}
 function text(g,s,x,y,c,b){const w=Math.min(420,width(s,b)+2);sg.clearRect(0,0,420,18);sg.font=fnt(b);sg.textBaseline='alphabetic';sg.fillStyle=c;sg.fillText(s,0,12);const im=sg.getImageData(0,0,w,18),a=im.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>105?255:0;const t=mk(w,18);t.getContext('2d').putImageData(im,0,0);g.drawImage(t,x|0,(y|0)-12)}
 /* the round red sign, the yellow one, and the blue one; n pixels wide */
-function icon(g,k,X,Y,n){const r=n/2;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=i-r+.5,y=j-r+.5,d=Math.hypot(x,y);let c='';
+function icon(g,k,X,Y,n){/* the real sign, where the game has it */const real=window.ICONS95&&(ICONS95(k+n)||ICONS95(k));if(real){g.imageSmoothingEnabled=false;const s=n<20?16:n<32?n:32;g.drawImage(real,X+(n-s>>1),Y+(n-s>>1),s,s);return}const r=n/2;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=i-r+.5,y=j-r+.5,d=Math.hypot(x,y);let c='';
     if(k==='!'){const h=(y+r)/n,w=h*r;if(Math.abs(x)<=w&&h>.04){c=Math.abs(x)>w-1.4||h>.95?'#000000':'#ffff00';if(c!=='#000000'&&Math.abs(x)<n*.055+.3&&(h>.32&&h<.7||h>.77&&h<.88))c='#000000'}}
     else if(d<r){c=d>r-1?(k==='x'?'#800000':'#000080'):k==='x'?'#ff0000':'#ffffff';const q=n*.2;if(k==='x'){if(d<r-1&&Math.abs(Math.abs(x)-Math.abs(y))<n*.085&&Math.abs(x)<q+.6)c='#ffffff'}else if(Math.abs(x)<n*.07&&(y>-n*.1&&y<n*.28||y<-n*.18&&y>-n*.32))c='#0000ff'}
     if(c)R(g,c,X+i,Y+j,1,1)}}
