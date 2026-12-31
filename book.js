@@ -78,13 +78,20 @@ function begin(to,cy,drag){ // a flip always runs between the lower spread (a) a
 /* the sheet that turns: both of its sides become pictures, and leaf.js bends them. The real pages wait unseen until it has landed */
 function sheet(cy){const f=flip;if(!Leaf.ok)return false;const k=Math.min(Z*Math.min(View.dpr,2),2.2),pic=(e,i)=>{lives(e);clocks(e);const c=sides[i]||(sides[i]=$('canvas')),again=()=>{if(flip===f)Leaf.load(i,Leaf.paint(e,c,k))};Leaf.paint(e,c,k,again);e.classList.add('na');e.style.opacity=0;return c};
   const front=pic(f.F,0),back=pic(f.B,1);if(!Leaf.start({w:PW,h:PH,rim:rim(0),front,back,under:{l:!!f.S,r:!!f.U},box,dir:f.fwd?1:-1})){f.F.style.opacity=f.B.style.opacity=1;return false}
-  f.leaf=1;f.p=f.fwd?0:1;f.v=0;f.curl=.5;f.tw=.3;f.hold=cy/PH;show();return true}
-const sides=[];function show(){const f=flip,o=bk.getBoundingClientRect();Leaf.pose({p:f.p,curl:f.curl,twist:f.tw,hold:f.hold});Leaf.draw(o.left,o.top,Z)}
-function stepLeaf(dt){const f=flip,ease=k=>1-Math.exp(-dt*k);
-  if(f.peel){f.pt+=dt;const k=f.pt<.5?out(f.pt/.5):f.pt<1.5?1+.1*Math.sin((f.pt-.5)*9):1-io(cl((f.pt-1.5)/.4));f.p=.2*k;f.tw=2.4;show();if(f.pt>1.9)settle();return}
-  if(f.drag){const a=Leaf.find(f.tx,f.hold),p0=f.p;f.p+=(a-f.p)*ease(24);f.v+=((f.p-p0)/Math.max(dt,.004)-f.v)*ease(20);f.tw+=(cl(.25+Math.abs(f.ty-f.cy)/PH*1.7,0,1.7)-f.tw)*ease(12);f.curl+=(.55-f.curl)*ease(10);show();return}
-  if(f.t!==undefined){f.t+=dt;const u=cl(f.t/f.d),e=u*u*(3-2*u);f.p=f.fwd?e:1-e;f.curl=mix(.62,-.24,e**1.7);f.tw=.34*(1-e*.5);show();if(u>=1){cur=f.to;settle()}return}
-  /* let go: it falls to the nearer side, and the air holds the free edge back */f.v+=(95*(f.goal-f.p)-12.5*f.v)*dt;f.p+=f.v*dt;f.curl+=(cl(.45-Math.abs(f.v)*.3,-.26,.5)-f.curl)*ease(9);f.tw+=(.12-f.tw)*ease(5);const end=f.p<=0||f.p>=1||Math.abs(f.goal-f.p)<.004;f.p=cl(f.p);show();if(end){cur=f.p>.5?f.b:f.a;settle()}}
+  f.leaf=1;f.p=f.fwd?0:1;f.v=0;f.hold=cl(cy/PH,.06,.94);f.rate=1;f.late=0;Sheet.hold(f.hold);show();return true}
+const sides=[];function show(){const o=bk.getBoundingClientRect();Leaf.draw(o.left,o.top,Z)}
+/* The page moves by itself (sheet.js). All that happens here is what the hand does: it follows the finger, or it takes the page by its corner, leads it over the top and lets go.
+   Weight, stiffness and air do the rest, and the turn is over when the page really lies still */
+const OVER=.6; // how far round the hand goes along before it lets go
+function stepLeaf(dt){const f=flip,y0=f.hold*PH,in_=f.hold>.5?-1:1;
+  if(f.peel){f.pt+=dt;const k=f.pt<.5?out(f.pt/.5):f.pt<1.5?1+.14*Math.sin((f.pt-.5)*9):1-io(cl((f.pt-1.5)/.35));if(f.pt<1.85)Sheet.reach(PW-(cur>=0?74:0)*k,y0+in_*30*k,64*k);else Sheet.free();Sheet.step(dt);show();if(f.pt>1.9&&(Sheet.top<2.5||f.pt>3))settle();return}
+  if(f.drag){Leaf.finger(f.tx,y0+(f.ty-f.cy));Sheet.step(dt);f.p=Leaf.p;show();return}
+  const goal=f.t!==undefined?f.fwd?1:0:f.goal,s=goal?1:-1;let push=0;
+  if(f.hand===undefined){const h=Sheet.hand;f.hand=Math.atan2(h[2],h[0]);f.w=f.t!==undefined?0:Math.max(1.2,Math.min(6,Math.abs(f.v)*2));f.y1=h[1]}
+  if(Sheet.held){f.w+=(5.4-f.w)*(1-Math.exp(-dt*f.rate*3.4));f.hand+=s*f.w*dt*f.rate;const a=f.hand/Math.PI;if(goal?a>=OVER:a<=1-OVER)Sheet.free();else{const r=PW*(1-.17*Math.sin(cl(a)*Math.PI)),y=y0+in_*52*Math.sin(cl(a)*Math.PI);f.y1+=(y-f.y1)*(1-Math.exp(-dt*f.rate*7));Sheet.reach(Math.cos(f.hand)*r,f.y1,Math.sin(f.hand)*r)}}
+  else{f.late+=dt*f.rate;push=-s*(.5+Math.max(0,f.late-.9)*1.5)*cl(Sheet.top/90)}
+  Sheet.step(dt*f.rate,push);f.p=Leaf.p;show();
+  if(!Sheet.held&&(Sheet.top<2.2&&(goal?f.p>.5:f.p<.5)||f.late>2.2)){cur=goal?f.b:f.a;settle()}}
 /* where the corner may go: a page cannot be torn off its spine */
 function bound(x,y,cy){let d=Math.hypot(x,y-cy);if(d>PW){x*=PW/d;y=cy+(y-cy)*PW/d}const oy=PH-cy,D=Math.hypot(PW,PH);d=Math.hypot(x,y-oy);if(d>D){x*=D/d;y=oy+(y-oy)*D/d}return[x,y]}
 function bend(){const f=flip,cy=f.cy,[x,y]=bound(f.x,f.y,cy);let nx=x-PW,ny=y-cy,l=Math.hypot(nx,ny);const R=rim(0);
@@ -96,7 +103,7 @@ function bend(){const f=flip,cy=f.cy,[x,y]=bound(f.x,f.y,cy);let nx=x-PW,ny=y-cy
   f.U.querySelector('.sh').style.background=grad(-nx,-ny,mx,my,[[`rgba(21,21,43,${.42*k*k2})`,0],[`rgba(21,21,43,${.13*k*k2})`,34*k],['rgba(21,21,43,0)',110*k]])}
 function turn(to,fast){to=sideOf(cl(to,0,N-1));if(to===cur||state!=='open')return;if(flip){if(!flip.drag)queue=[to];return}if(calm){const o=shown();cur=to;for(const e of o)e&&films(e,freeze);settle();paint();return}
   const d=Math.abs(to-cur)/step();if(!fast&&d>1){const n=Math.min(4,Math.ceil(d));queue=[];for(let i=1;i<=n;i++){const x=sideOf(Math.round(cur+(to-cur)*i/n));if(x!==(queue.at(-1)??cur))queue.push(x)}to=queue.shift()}
-  begin(to,PH);flip.t=0;flip.d=queue.length||fast?queue.length?.26:.46:flip.leaf?.92:.72;const w=.96+Math.random()*.1;flip.d>.6?turnSnd(.06,.85,1.12*w):turnSnd(.4,queue.length?.5:.75,1.35*w);flood_(to)}
+  begin(to,PH);flip.t=0;flip.d=queue.length||fast?queue.length?.26:.46:flip.leaf?.92:.72;flip.rate=queue.length||fast?queue.length?3:1.9:1;const w=.96+Math.random()*.1;flip.d>.6?turnSnd(.06,.85,1.12*w):turnSnd(.4,queue.length?.5:.75,1.35*w);flood_(to)}
 function stepFlip(dt){const f=flip;if(!f){Leaf.tick();return}if(f.leaf){stepLeaf(dt);return}
   if(f.peel){f.pt+=dt;const k=f.pt<.5?out(f.pt/.5):f.pt<1.5?1+.12*Math.sin((f.pt-.5)*9):1-io(cl((f.pt-1.5)/.4));f.x=PW-58*k;f.y=PH-44*k;bend();if(f.pt>1.9){settle()}return}
   if(f.drag){const k=1-Math.exp(-dt*26);f.x+=(f.tx-f.x)*k;f.y+=(f.ty-f.y)*k;bend();return}
@@ -108,7 +115,7 @@ st.addEventListener('pointerdown',e=>{if(state!=='open'||pd||e.button)return;if(
 addEventListener('pointermove',e=>{if(!pd||e.pointerId!==pd.id)return;const[x,y]=loc(e),n=performance.now(),dx=x-pd.x0,dy=y-pd.y0;pd.v+=((x-pd.lx)/Math.max(4,n-pd.lt)*1000-pd.v)*.4;pd.lx=x;pd.lt=n;
   if(!pd.m){if(Math.hypot(dx,dy)<9)return;if(Math.abs(dx)<Math.abs(dy)*.9){pd=null;return}const to=cur+(dx<0?1:-1)*step();if(to<0||to>last()||flip||calm){pd.m=2;pd.dir=dx<0?1:-1;pd.to=to;return}pd.m=1;const cy=pd.y0<PH*.4?0:PH;begin(to,cy,true);flip.sx=dx<0?PW:-PW;flip.tx=flip.x;flip.ty=flip.y;flood_(cur);hint=9;try{st.setPointerCapture(e.pointerId)}catch{}}
   if(pd.m===1&&flip){const f=flip,span=wide?2*PW:PW*1.9,room=Math.max(PW*.8,f.sx>0?pd.x0+(wide?PW:PW*.2):PW-pd.x0+(wide?0:PW*.2));f.tx=cl(f.sx+dx*span/room,-PW,PW);const a=1-Math.abs(f.tx)/PW;f.ty=f.cy+dy*.75+(f.cy?-1:1)*a*46}},{passive:true});
-function drop(e){if(!pd||e.pointerId!==pd.id)return;const p=pd;pd=null;if(p.m===1&&flip&&flip.drag){const f=flip;f.drag=false;if(f.leaf){f.goal=e.type==='pointercancel'?f.fwd?0:1:Math.abs(p.v)>260?p.v<0?1:0:f.p>(f.fwd?.36:.64)?1:0;f.v=cl(f.v,-5,5);if(!!f.goal===f.fwd)flood_(f.to);turnSnd(.38,.85,.97+Math.random()*.1);return}f.vx=cl(p.v*1.6,-2600,2600);f.vy=0;f.goal=e.type==='pointercancel'?f.fwd?PW:-PW:Math.abs(p.v)>260?Math.sign(p.v)*PW:f.x<(f.fwd?PW*.25:-PW*.25)?-PW:PW;if((f.goal<0)===f.fwd)flood_(f.to);turnSnd(.38,.85,.97+Math.random()*.1);return}
+function drop(e){if(!pd||e.pointerId!==pd.id)return;const p=pd;pd=null;if(p.m===1&&flip&&flip.drag){const f=flip;f.drag=false;if(f.leaf){f.goal=e.type==='pointercancel'?f.fwd?0:1:Math.abs(p.v)>260?p.v<0?1:0:f.p>(f.fwd?.36:.64)?1:0;f.v=p.v/PW;f.hand=undefined;if(!!f.goal===f.fwd)flood_(f.to);turnSnd(.38,.85,.97+Math.random()*.1);return}f.vx=cl(p.v*1.6,-2600,2600);f.vy=0;f.goal=e.type==='pointercancel'?f.fwd?PW:-PW:Math.abs(p.v)>260?Math.sign(p.v)*PW:f.x<(f.fwd?PW*.25:-PW*.25)?-PW:PW;if((f.goal<0)===f.fwd)flood_(f.to);turnSnd(.38,.85,.97+Math.random()*.1);return}
   if(p.m===2){if(p.to>=0&&p.to<=last())turn(p.to);else boing(p.dir);return}
   if(!p.m&&e.type==='pointerup'&&!e.target.closest('button,a,.sc')){const[x]=[p.x0];if(x>PW-64)go(1);else if(x<(wide?-PW+64:64))go(-1)}}
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
