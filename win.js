@@ -13,12 +13,16 @@ function edge(g,x,y,w,h,inn){const[a,b,c,d]=inn?['#808080','#0a0a0a','#ffffff','
 const sheet=mk(420,18),sg=sheet.getContext('2d',{willReadFrequently:true});
 function width(s,b){sg.font=fnt(b);return Math.ceil(sg.measureText(s).width)}
 function text(g,s,x,y,c,b){const w=Math.min(420,width(s,b)+2);sg.clearRect(0,0,420,18);sg.font=fnt(b);sg.textBaseline='alphabetic';sg.fillStyle=c;sg.fillText(s,0,12);const im=sg.getImageData(0,0,w,18),a=im.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>105?255:0;const t=mk(w,18);t.getContext('2d').putImageData(im,0,0);g.drawImage(t,x|0,(y|0)-12)}
-/* the round red sign, the yellow one, and the blue one; n pixels wide */
-function icon(g,k,X,Y,n){/* the real sign, where the game has it */const real=window.ICONS95&&(ICONS95(k+n)||ICONS95(k));if(real){g.imageSmoothingEnabled=false;const s=n<20?16:n<32?n:32;g.drawImage(real,X+(n-s>>1),Y+(n-s>>1),s,s);return}const r=n/2;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=i-r+.5,y=j-r+.5,d=Math.hypot(x,y);let c='';
+/* the round red sign, the yellow one, and the blue one; n pixels wide. Each with the grey shadow that all signs of that time have, down and to the right */
+function icon(g,k,X,Y,n){if(!(window.ICONS95&&(ICONS95(k+n)||ICONS95(k)))&&n>19){const t=mk(n,n),q=t.getContext('2d');sign(q,k,0,0,n-2);const u=mk(n,n),v=u.getContext('2d');v.drawImage(t,0,0);v.globalCompositeOperation='source-in';R(v,'#808080',0,0,n,n);g.drawImage(u,X+2,Y+2);g.drawImage(t,X,Y);return}sign(g,k,X,Y,n)}
+function sign(g,k,X,Y,n){/* the real sign, where the game has it */const real=window.ICONS95&&(ICONS95(k+n)||ICONS95(k));if(real){g.imageSmoothingEnabled=false;const s=n<20?16:n<32?n:32;g.drawImage(real,X+(n-s>>1),Y+(n-s>>1),s,s);return}const r=n/2;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=i-r+.5,y=j-r+.5,d=Math.hypot(x,y);let c='';
     if(k==='!'){const h=(y+r)/n,w=h*r;if(Math.abs(x)<=w&&h>.04){c=Math.abs(x)>w-1.4||h>.95?'#000000':'#ffff00';if(c!=='#000000'&&Math.abs(x)<n*.055+.3&&(h>.32&&h<.7||h>.77&&h<.88))c='#000000'}}
     else if(d<r){c=d>r-1?(k==='x'?'#800000':'#000080'):k==='x'?'#ff0000':'#ffffff';const q=n*.2;if(k==='x'){if(d<r-1&&Math.abs(Math.abs(x)-Math.abs(y))<n*.085&&Math.abs(x)<q+.6)c='#ffffff'}else if(Math.abs(x)<n*.07&&(y>-n*.1&&y<n*.28||y<-n*.18&&y>-n*.32))c='#0000ff'}
     if(c)R(g,c,X+i,Y+j,1,1)}}
-function bar(g,x,y,w,s,dead,all){const im=g.createLinearGradient(x,0,x+w,0);im.addColorStop(0,dead?'#808080':'#000080');im.addColorStop(1,dead?'#b5b5b5':'#1084d0');g.fillStyle=im;g.fillRect(x,y,w,18);text(g,s,x+3,y+13,dead?'#dfdfdf':'#ffffff',1);
+/* one colour passing into another the way a screen of few colours does it: no colour in between, only dots of the two, closer and closer (an ordered 4 x 4 pattern) */
+const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],INKS={live:['#000080','#0a40a8','#1084d0'],dead:['#808080','#9c9c9c','#b8b8b8']};
+function fade(g,x,y,w,h,L,up){w=Math.round(w);h=Math.round(h);if(w<1||h<1)return;const c=keep('f'+w+','+h+L+(up?1:0),()=>{const c=mk(w,h),q=c.getContext('2d'),n=L.length-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=(up?1-(j+.5)/h:(i+.5)/w)*n,k=Math.min(n-1,Math.floor(u));q.fillStyle=L[k+(u-k>(B4[(j&3)*4+(i&3)]+.5)/16?1:0)];q.fillRect(i,j,1,1)}return c});g.drawImage(c,Math.round(x),Math.round(y))}
+function bar(g,x,y,w,s,dead,all){fade(g,x,y,w,18,INKS[dead?'dead':'live']);text(g,s,x+3,y+13,dead?'#dfdfdf':'#ffffff',1);
   const B=(X,k)=>{R(g,FACE,X,y+2,16,14);edge(g,X,y+2,16,14);const c='#000000';if(k==='x')for(let i=0;i<7;i++){R(g,c,X+4+i,y+5+i,2,1);R(g,c,X+10-i,y+5+i,2,1)}else if(k==='o'){R(g,c,X+3,y+4,9,2);R(g,c,X+3,y+4,1,9);R(g,c,X+11,y+4,1,9);R(g,c,X+3,y+12,9,1)}else R(g,c,X+4,y+11,6,2)};B(x+w-18,'x');if(all){B(x+w-36,'o');B(x+w-52,'_')}}
 function push(g,s,x,y,w,main){R(g,FACE,x,y,w,23);if(main){R(g,'#000000',x,y,w,23);R(g,FACE,x+1,y+1,w-2,21);edge(g,x+1,y+1,w-2,21)}else edge(g,x,y,w,23);text(g,s,x+Math.round((w-width(s))/2),y+15,'#000000');if(main){g.fillStyle='#000000';for(let i=4;i<w-4;i+=2){g.fillRect(x+i,y+4,1,1);g.fillRect(x+i,y+18,1,1)}for(let j=4;j<19;j+=2){g.fillRect(x+4,y+j,1,1);g.fillRect(x+w-5,y+j,1,1)}}}
 const wrap=(s,m)=>{const o=[];for(const p of s.split('\n')){let l='';for(const w of p.split(' ')){const t=l?l+' '+w:w;if(l&&width(t)>m){o.push(l);l=w}else l=t}o.push(l)}return o};
@@ -51,5 +55,5 @@ const WORDS=[(n,s)=>({title:n+' - Application Error',icon:'x',text:`The instruct
   n=>({title:'End Program - '+n,icon:'!',text:'This program is not responding.\nIt may be busy, or it may have stopped.',buttons:['End Now','Cancel'],max:210}),
   (n,s)=>({title:n+' - Fatal Error',icon:'x',text:`Unhandled exception at 0x00${hex(s)}: stack overflow.`,buttons:['Abort','Retry','Ignore'],max:200})];
 const error=(name,s)=>WORDS[Math.floor(s*997)%WORDS.length](name,s);
-return{dialog,tag,put,unit,Trail,error,edge,icon,push,text,fnt,get ready(){return ready}};
+return{dialog,tag,put,unit,Trail,error,edge,icon,push,text,fade,INKS,fnt,get ready(){return ready}};
 })();
