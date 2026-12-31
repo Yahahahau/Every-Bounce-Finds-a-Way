@@ -14,7 +14,7 @@ const quiet=()=>!env||env.quiet();
 /* 1 soft, 2 middling, 3 hard: from how fast the ball was going */
 let thrown=0;const force=v=>v<400?1:v<760?2:3,SPEED=[0,250,570,960],POWER=[0,.3,.62,.92];
 const spring=(x,k=170,d=14)=>({x,to:x,v:0,step(dt){for(let q=dt;q>1e-6;q-=1/240){const h=Math.min(q,1/240);this.v+=((this.to-this.x)*k-this.v*d)*h;this.x+=this.v*h}},set(v){this.x=this.to=v;this.v=0}});
-const gon=(x,y,r,n,a=-Q)=>{o.beginPath();const m=n||40;for(let i=0;i<m;i++)o.lineTo(x+Math.cos(a+i/m*TAU2)*r,y+Math.sin(a+i/m*TAU2)*r);o.closePath()},disc=(x,y,r,c)=>{o.fillStyle=c;o.beginPath();o.arc(x,y,r,0,TAU2);o.fill()},glow=(x,y,r,c,a)=>{if(a<.01)return;const g=o.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(c,a));g.addColorStop(1,rgba(c,0));o.fillStyle=g;o.fillRect(x-r,y-r,r*2,r*2)};
+const gon=(x,y,r,n,a=-Q)=>{o.beginPath();const m=n||40;for(let i=0;i<m;i++)o.lineTo(x+Math.cos(a+i/m*TAU2)*r,y+Math.sin(a+i/m*TAU2)*r);o.closePath()},disc=(x,y,r,c)=>{if(!Sight.hit(x,y,r+40))return;o.fillStyle=c;o.beginPath();o.arc(x,y,r,0,TAU2);o.fill()},glow=(x,y,r,c,a)=>{if(a<.01)return;const g=o.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(c,a));g.addColorStop(1,rgba(c,0));o.fillStyle=g;o.fillRect(x-r,y-r,r*2,r*2)};
 /* ---------- sound: the game's own samples, and its small synth for chords ---------- */
 const snd=(k,v,r)=>{if(!quiet())env.play(k,v,r)},score=f=>{if(!quiet())env.score(f)},NOTE=[0,3,7,10,12,15,19,22,24,27];
 const thud=(p,v=1)=>score(k=>{k.thump(0,.35*v+.2*p*v,90+55*p);k.pluck(-17+p*5,0,.12*v,.25,0,.2)}),chime=(i,v=.1)=>score(k=>k.bell(NOTE[i%10]+7,0,v,0)),nope=()=>score(k=>{k.slide(190,120,0,.16,.16,'triangle');k.slide(150,90,.14,.2,.16,'triangle')}),done_=()=>score(k=>{[0,7,12,16,19].forEach((n,i)=>k.bell(n,i*.07,.085,(i-2)*.25));k.pad([-24,-12,-5,4],.05,1.6,.08,1200)}),click=(r=1)=>snd('tick',.5,r);
@@ -354,7 +354,7 @@ const FAR={vault:[190,190],turn:[180,190],dial:[180,190],hive:[180,180],drum:[12
 const drawAll=(g,f)=>{o=g;for(const z of L.pz)if(z[f]&&(z.px===undefined?env.seen(z.x,z.y,f==='floor'&&FAR[z.k]?FAR[z.k][1]:FAR[z.k]?FAR[z.k][0]:60):env.seen(z.px,z.py,70))){o.save();o.lineJoin=o.lineCap='round';z[f]();o.restore()}};
 /* what is under the ball, and what hangs over it */
 /* what floats throws a shadow on the floor */
-function shades(g){o=g;const A=[];for(const c of L.coins)if(!c.got&&env.seen(c.x,c.y,0))A.push([c.x,c.y,8]);for(const q of L.gems)if(!q.got&&env.seen(q.x,q.y,30))A.push([q.x,q.y,15]);Deep.shades(o,A,.36)}
+function shades(g){o=g;const A=[];for(const c of L.coins)if(!c.got&&env.seen(c.x,c.y,30))A.push([c.x,c.y,8]);for(const q of L.gems)if(!q.got&&env.seen(q.x,q.y,30))A.push([q.x,q.y,15]);Deep.shades(o,A,.36)}
 function under(g,n,b){if(!L.pz)return;now=n;drawAll(g,'floor');if(b&&!depth(b))Deep.shade(o,b.x,b.y,15,.55);drawAll(g,'draw')}
 function mid(g,n){if(L.pz){now=n;drawAll(g,'mid')}}
 function front(g,n){if(L.pz){now=n;drawAll(g,'front')}}

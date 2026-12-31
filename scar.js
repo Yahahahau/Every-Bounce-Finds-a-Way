@@ -52,7 +52,7 @@ function wet(x,p,b){const f=p.f0;if(p.k!==tick){p.k=tick;let q=f;const vx=cl((b.
     const w=f.w,h=f.h,u=p.u;EyE.flood(u,w,h,q,p.f,0,0,tick,1);p.g.putImageData(p.im,0,0)}
   x.drawImage(p.c,f.x0,f.y0,f.w*C8,f.h*C8)}
 function front(x,v,b,real){if(!on)return;x.save();x.imageSmoothingEnabled=false;const out=p=>p.x<v[0]-230||p.x>v[2]+230||p.y<v[1]-230||p.y>v[3]+230;for(const p of stains)if(!out(p))wet(x,p,b);
-  for(const n of nests)if(!out(n.pud)){wet(x,n.pud,b);const E=n.eye,d=Math.hypot(b.x-n.sx,b.y-n.sy),k=cl((150-d)/70,0,1);n.shy=(n.shy||0)+(k-(n.shy||0))*(1-Math.exp(-real*14));/* it pulls back into the rock when the ball comes close */E.x=n.sx-n.nx*(4+62*n.shy);E.y=n.sy-n.ny*(4+62*n.shy);EyE.mind(E,b,real,cl(1.1-d/500,0,1),n.e.gone);EyE.iris(x,E,tick,n.e.gone?.1:.35,n.px&63)}x.restore()}
+  for(const n of nests)if(!out(n.pud)){wet(x,n.pud,b);const E=n.eye,d=Math.hypot(b.x-n.sx,b.y-n.sy),k=cl((150-d)/70,0,1);n.shy=(n.shy||0)+(k-(n.shy||0))*(1-Math.exp(-real*14));/* it pulls back into the rock when the ball comes close */E.x=n.sx-n.nx*(4+62*n.shy);E.y=n.sy-n.ny*(4+62*n.shy);EyE.mind(E,b,real,cl(1.1-d/500,0,1),n.e.gone);if(Sight.hit(E.x+E.gx,E.y+E.gy,190))EyE.iris(x,E,tick,n.e.gone?.1:.35,n.px&63)}x.restore()}
 /* the error windows, over everything. One that would lie on the ball is not there */
 function windows(x,v,b){if(!on)return;for(const n of nests){const w=n.win;if(!w||w.x<v[0]-200||w.x>v[2]+200||w.y<v[1]-160||w.y>v[3]+160)continue;w.t.step(tick,n.e.gone);const u=Win.unit(x),a=Math.abs(b.x-w.x)<w.t.c.width*u/2+34&&Math.abs(b.y-w.y)<w.t.c.height*u/2+34;w.a=(w.a??1)+((a?0:1)-(w.a??1))*.2;if(w.a>.04)Win.put(x,w.t.c,w.x,w.y,w.a>.96?1:w.a)}}
 /* sparks and chips, in the world */
@@ -62,7 +62,7 @@ function sparks(x){if(!bolts.length&&!chips.length)return;x.save();
 /* the picture itself: a square around the place is kept for two or three ticks and laid back wrong. pos turns world into screen */
 /* besides the slipped strips, blocks of an older picture stay behind and are replaced one at a time */
 function stale(x,cv,D,z,x0,y0,s,k){const M=9,q=Math.ceil(s/M),o=z.old||(z.old=mk());if(o.tk===undefined||tick-o.tk>=o.keep||o.c.width!==s){o.tk=tick;o.keep=10+(Math.random()*12|0);o.seed=Math.random()*1e5|0;if(o.c.width!==s)o.c.width=o.c.height=s;o.g.drawImage(z.buf.c,0,0)}
-  const age=(tick-o.tk)/o.keep;for(let j=0;j<M;j++)for(let i=0;i<M;i++){const d=Math.hypot(i-4,j-4)/5.4;if(d>1||h2(i,j,o.seed)>k*(1.15-d*.7))continue;const due=.25+.75*h2(i>>1,j,o.seed+1);if(age>due)continue;const w=h2(j,o.seed,3),a=age*q*1.6,u=cl(i*q+(h2(i,j,o.seed+5)>.8?(h2(i,j,o.seed+6)*5-2.5|0)*q:0),0,s-q),v=cl(j*q,0,s-q);x.drawImage(o.c,u,v,q,q,x0+i*q+(w>.5?1:-1)*a*(w>.75||w<.25?1:.2)|0,y0+j*q+(w>.4&&w<.6?a:0)|0,q,q)}}
+  const age=(tick-o.tk)/o.keep;for(let j=0;j<M;j++)for(let i=0;i<M;i++){const d=Math.hypot(i-4,j-4)/5.4;if(d>1||h2(i,j,o.seed)>k*(1.15-d*.7))continue;const due=.25+.75*h2(i>>1,j,o.seed+1);if(age>due)continue;/* a block that would land outside the picture */{const X=x0+i*q,Y=y0+j*q,a=q*2.7;if(!Sight.all&&(X+a<0||Y+a<0||X-a>cv.width||Y-a>cv.height))continue}const w=h2(j,o.seed,3),a=age*q*1.6,u=cl(i*q+(h2(i,j,o.seed+5)>.8?(h2(i,j,o.seed+6)*5-2.5|0)*q:0),0,s-q),v=cl(j*q,0,s-q);x.drawImage(o.c,u,v,q,q,x0+i*q+(w>.5?1:-1)*a*(w>.75||w<.25?1:.2)|0,y0+j*q+(w>.4&&w<.6?a:0)|0,q,q)}}
 const mk=()=>{const c=document.createElement('canvas');return{c,g:c.getContext('2d',{alpha:false})}};
 function hurt(x,cv,D,W,H,z,X,Y,r,k,S,cascade){
   const s=r*2*S*D|0,x0=(X-r*S)*D|0,y0=(Y-r*S)*D|0;if(x0+s<0||y0+s<0||x0>cv.width||y0>cv.height||s<8)return;const b=z.buf||(z.buf=mk());
@@ -70,7 +70,7 @@ function hurt(x,cv,D,W,H,z,X,Y,r,k,S,cascade){
     for(const q of Tear.clump(Math.random()*1e9|0,0,0,1000,840,{cell:62,unit:7,fill:.3+.3*k,far:200*k}))A.push([q.x/1000,.08+q.y/1000,q.w/1000,q.h/1000,(q.x+q.dx)/1000,.08+(q.y+q.dy)/1000]);if(A.length>34)A.length=34;
     if(cascade&&Math.random()<.75){const w=R(.26,.38),h=R(.16,.26),u=R(.1,.6),v=R(.1,.6),dx=R(.028,.05)*(Math.random()<.5?-1:1),dy=R(.028,.05);for(let i=1;i<7;i++)A.push([u,v,w,h,u+dx*i,v+dy*i,1])}}
   stale(x,cv,D,z,x0,y0,s,k);
-  const p=(a)=>Math.round(a*s);for(const[u,v,w,h,a,c,f]of z.cut){const X1=x0+p(a),Y1=y0+p(c),w1=Math.max(2,p(w)),h1=Math.max(2,p(h));if(f){x.fillStyle='#050507';x.fillRect(X1-2*D,Y1-2*D,w1+4*D,h1+4*D)}x.drawImage(b.c,p(u),p(v),w1,h1,X1,Y1,w1,h1)}
+  const p=(a)=>Math.round(a*s);for(const[u,v,w,h,a,c,f]of z.cut){const X1=x0+p(a),Y1=y0+p(c),w1=Math.max(2,p(w)),h1=Math.max(2,p(h));if(!Sight.all&&(X1+w1+9<0||Y1+h1+9<0||X1-9>cv.width||Y1-9>cv.height))continue;if(f){x.fillStyle='#050507';x.fillRect(X1-2*D,Y1-2*D,w1+4*D,h1+4*D)}x.drawImage(b.c,p(u),p(v),w1,h1,X1,Y1,w1,h1)}
   const q=Math.max(3,Q*S*D|0);for(let i=0,n=5+k*12|0;i<n;i++){const j=tick>>1,a=h2(i,j,31)*TAU,d=h2(i,j,32)*s*.5;x.fillStyle=['#050507','#fff','#050507','#ff2850'][h2(i,j,33)*3.2|0];x.fillRect(x0+s/2+Math.round(Math.cos(a)*d/q)*q,y0+s/2+Math.round(Math.sin(a)*d/q)*q,q*(1+(h2(i,j,34)*4|0)),q)}}
 function draw(x,cv,D,W,H,pos,S,tear){
   if(!on||calm||!tear)return;x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;let n=0;
