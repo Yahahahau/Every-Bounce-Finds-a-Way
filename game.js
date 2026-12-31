@@ -965,7 +965,7 @@ function clock(now){
 let rest=0,restT=0;
 /* loop */function loop(now){
   requestAnimationFrame(loop);const real=clock(now);
-  place95();Music.muffle(paused&&$('set').hidden&&!Cine.on||Grin.back&&st!=='win'&&!Reel.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Book.on||Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark||Desk.quiet||Reel.on&&!Reel.leaving);Shatter.need(!!cfg.eye||Desk.on||Tale.on||Cine.on||!!Rot.dark);Music.frame(real);if(Book.on){Book.frame(real);if(!calm)Coin.frame(real);return}if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
+  place95();Music.muffle(paused&&$('set').hidden&&!Cine.on||Grin.back&&st!=='win'&&!Reel.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Book.on||Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark||Desk.quiet||Reel.on&&!Reel.leaving);Shatter.need(!!cfg.eye||Desk.wild||Tale.on||Cine.on||!!Rot.dark);Music.frame(real);if(Book.on){Book.frame(real);if(!calm)Coin.frame(real);return}if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
   /* the camera follows the song, never its accidents: no kick on a frame that came late, and never more than a full one */if(Music.hit&&real<.039)beatS.v=Math.min(16,beatS.v+(5.5+9*Music.hit)*Music.flow);for(let q=real;q>0;q-=1/240){const h=Math.min(q,1/240);beatS.v+=(620*(Music.env*.22-beatS.x)-25*beatS.v)*h;beatS.x+=beatS.v*h}if(!(Math.abs(beatS.x)<.55)){beatS.x=clamp(beatS.x||0,-.55,.55);beatS.v=0}
   if(st==='demo'&&!calm)$('title').style.transform=`scale(${(1+beatS.x*.055*sv.set.punch).toFixed(4)})`;
   if(Intro.on){Intro.frame(real);if(!Intro.open)return}
