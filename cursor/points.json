@@ -1,0 +1,13 @@
+{
+  "about": "The exact point that clicks, for every label in Animation.json. Counted from the registration point of the drawing (0,0). Each row: from this picture on, x, y.",
+  "idle": [[0, -39, -69]],
+  "hover": [[0, -10.5, -65]],
+  "press": [[0, -16, -63], [1, -16, -64], [3, -16, -65], [5, -18.5, -65]],
+  "release": [[0, -3.5, -69], [2, -8.5, -66], [4, -10.5, -62]],
+  "deny": [[0, -10.5, -65]],
+  "wait": [[0, 0, 0]],
+  "grab": [[0, 0, 6]],
+  "grab to grabbing": [[0, 0, 6], [2, 1.4, 7], [4, 3, 6.4]],
+  "grabbing": [[0, 0.9, -11.9]],
+  "grabbing to grab": [[0, 3, 6.4], [2, 1.4, 7], [4, 0, 6]]
+}
