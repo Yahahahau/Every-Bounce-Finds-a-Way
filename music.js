@@ -10,7 +10,7 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),k=(dt,tau)=>1-Math.exp(-dt/tau);
 const offAt=(q,t)=>{let o=q.off;for(const c of q.cue||[])if(t>=c[0])o=c[1];return o};
 const blobs={},EMPTY='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 let back=null,held=false,restTo=0,heldT;
-let S=null,ac=null,el=null,an=null,db=null,bus={},cur=-1,on=false,duckV=0,muffled=false,fade=1,hushed=false,hushK=1,next=-1,wantPlay=false,first=0,shown=()=>{};
+let S=null,ac=null,el=null,an=null,end=null,endD=null,db=null,bus={},cur=-1,on=false,duckV=0,muffled=false,fade=1,hushed=false,hushK=1,next=-1,wantPlay=false,first=0,shown=()=>{};
 const W={t:0,at:-1,still:0,quiet:0,load:0,n:0};
 const N=28,bars=new Float32Array(N),slow=new Float32Array(N),hi=new Float32Array(N).fill(-60);
 let beatN=-1,loud=0,pt=-9,seen=-1,stall=0,flow=0,ofSong=-1,lastB=0,lastW=0;
@@ -28,7 +28,7 @@ function graph(){
   const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=10;lim.attack.value=.003;lim.release.value=.16;
   bus={sfx:G(1),mus:G(0),duck:G(1),eq:Q('peaking',1300,.7,-3),low:Q('lowpass',20000,.6),out:G(1)};
   bus.mus.connect(bus.eq).connect(bus.low).connect(bus.duck).connect(bus.out);bus.sfx.connect(bus.out);
-  /* the last thing before the limiter: where the sound itself can break (shatter.js) */if(typeof Shatter!=="undefined")Shatter.boot(ac,n=>{for(const q of[bus.duck,bus.sfx])q.disconnect();if(n){bus.duck.connect(n,0,0);bus.sfx.connect(n,0,1);n.connect(bus.out)}else{bus.duck.connect(bus.out);bus.sfx.connect(bus.out)}el.playbackRate=1;bug.rt=1});bus.out.connect(lim).connect(ac.destination);
+  /* the last thing before the limiter: where the sound itself can break (shatter.js) */if(typeof Shatter!=="undefined")Shatter.boot(ac,n=>{for(const q of[bus.duck,bus.sfx])q.disconnect();if(n){bus.duck.connect(n,0,0);bus.sfx.connect(n,0,1);n.connect(bus.out)}else{bus.duck.connect(bus.out);bus.sfx.connect(bus.out)}el.playbackRate=1;bug.rt=1});bus.out.connect(lim).connect(ac.destination);/* an ear at the very end: what leaves the game (soundcare.js) */end=ac.createAnalyser();end.fftSize=1024;endD=new Float32Array(1024);lim.connect(end);
   el=new Audio();el.preload='auto';el.setAttribute('playsinline','');el.src=EMPTY;
   an=ac.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.55;db=new Float32Array(an.frequencyBinCount);
   try{ac.createMediaElementSource(el).connect(an);bug.build(ac);bug.out.connect(bus.mus);an.connect(bus.mus)}catch{}
@@ -41,7 +41,7 @@ async function go(i,from){ // change song: short fade, then swap
 }
 /* the song breaking down: a short delay line that can be frozen (a skipping disc), a gate (drop-outs), playback speed (a bent tape), a rough shaper (grit) */
 const bug=(()=>{let inp0,way=false,outT;/* this whole chain stands beside the song, and is put in its way only while something is breaking */const thru=v=>{if(way===v||!inp0)return;way=v;an.disconnect();an.connect(v?inp0:bus.mus)},use=()=>{clearTimeout(outT);on=true;if(!Gd.on)thru(true)};let ac,dry,din,dl,fb,wet,cr,rough,wowD,wowG,mash,ring,warpG,carrier,until=0,on=false,sagT;const set=(p,v,t)=>{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,.002)};
-  return{out:null,build(a){ac=a;const G=v=>{const g=a.createGain();g.gain.value=v;return g},inp=G(1);bug.out=G(1);dry=G(1);din=G(1);dl=a.createDelay(.5);fb=G(0);wet=G(0);cr=a.createWaveShaper();rough=G(0);const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const v=i/(n-1)*2-1;c[i]=Math.round(Math.tanh(v*3.4)*5)/5*.42}cr.curve=c;
+  return{out:null,fresh(){clearTimeout(outT);clearTimeout(bug.tm);clearInterval(sagT);way=on=false;until=0;bug.g=bug.w=0;bug.rt=1},build(a){ac=a;const G=v=>{const g=a.createGain();g.gain.value=v;return g},inp=G(1);bug.out=G(1);dry=G(1);din=G(1);dl=a.createDelay(.5);fb=G(0);wet=G(0);cr=a.createWaveShaper();rough=G(0);const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const v=i/(n-1)*2-1;c[i]=Math.round(Math.tanh(v*3.4)*5)/5*.42}cr.curve=c;
     /* a worn tape: the whole song runs through a delay whose length sways, slowly and then with a flutter */
     const raw=G(1);wowD=a.createDelay(.2);wowD.delayTime.value=0;wowG=G(0);for(const[f,v]of[[.43,1],[1.15,.42],[5.7,.035]]){const o=a.createOscillator(),q=G(v);o.frequency.value=f;o.connect(q).connect(wowG);o.start()}wowG.connect(wowD.delayTime);raw.connect(wowD).connect(inp);
     inp.connect(dry).connect(bug.out);inp.connect(din).connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(bug.out);inp.connect(cr).connect(rough).connect(bug.out);
@@ -72,6 +72,10 @@ const api={cave,dbg(){return{el,t:el&&el.currentTime,dur:el&&el.duration,rate:el
   setup(settings,onShow){S=settings;shown=onShow;if(S.track!=='all'&&!TR.some(t=>t.id===S.track))S.track='all';first=Math.floor(Math.random()*TR.length);load(S.track==='all'?first:Math.max(0,TR.findIndex(t=>t.id===S.track)))},
   /* call inside a tap: browsers only allow sound after one */
   start(ctx){if(!ac){ac=ctx;graph()}wantPlay=!document.hidden;if(cur<0&&next<0){el.play().catch(()=>{});go(S.track==='all'?first:Math.max(0,TR.findIndex(t=>t.id===S.track)))}else if(el.paused&&cur>=0&&wantPlay&&S.mus>0)el.play().catch(()=>{})},
+  /* what comes out at the end, 0 to 1 (-1: not a number, the chain is broken), and whether something ought to */
+  ear(){if(!end)return{out:0,due:false};end.getFloatTimeDomainData(endD);let m=0;for(const v of endD){if(v!==v){m=-1;break}const q=v<0?-v:v;if(q>m)m=q}let hi=-200;const on=!!el&&!el.paused&&cur>=0&&next<0&&!S.mute&&S.mus>0&&bus.mus.gain.value>.04&&bus.duck.gain.value>.2;if(on){an.getFloatFrequencyData(db);for(let i=1;i<200;i++)if(db[i]>hi)hi=db[i]}return{out:m,due:on&&hi>-62}},
+  /* a new engine: everything is put together again on it, and the song goes on where it was */
+  rebuild(ctx){const i=next>=0?next:cur,t=el&&cur===i?el.currentTime:0;if(el)try{el.pause();el.removeAttribute('src');el.load()}catch{}bug.fresh();Object.assign(cave,{k:0,v:0,rate:1,wet:null,dl:null,wired:false});Object.assign(Gd,{w:0,s:0,on:false,ok:0});Shatter.shut(false);ac=ctx;cur=next=-1;duckV=0;restTo=0;W.still=W.quiet=W.load=0;graph();wantPlay=!document.hidden;el.play().catch(()=>{});if(i>=0)go(i,t||.01)},
   prime(ctx){if(!ac){ac=ctx;graph();el.play().catch(()=>{})}}, // unlock the player inside the tap, stay silent until the opening is over
   pick(id){S.track=id;if(!ac)return;const i=TR.findIndex(t=>t.id===id);if(back){if(i>=0)back={i,t:0};return}if(i>=0&&i!==cur)go(i)},
   /* a place with a song of its own: the other one steps aside where it is, and carries on from there afterwards */
@@ -85,9 +89,9 @@ const api={cave,dbg(){return{el,t:el&&el.currentTime,dur:el&&el.duration,rate:el
   hush(v){hushed=v}, // step aside completely while a film plays its own score
   visible(v){wantPlay=v;if(!el||cur<0)return;v?el.play().catch(()=>{}):el.pause()},
   /* somebody has to notice when the song is gone. Twice a second: is it meant to play, is it playing, does it move on, does anything come out? If not, the player is started again where it was */
-  watch(dt){if(!el||cur<0||!S)return;W.t+=dt;if(W.t<.5)return;const d=W.t;W.t=0;if(!wantPlay||document.hidden||S.mute||!(S.mus>0)){W.still=W.quiet=0;return}
+  watch(dt){if(!el||!S||cur<0&&next<0)return;W.t+=dt;if(W.t<.5)return;const d=W.t;W.t=0;if(!wantPlay||document.hidden||S.mute||!(S.mus>0)){W.still=W.quiet=0;return}
     if(ac.state!=='running'){ac.resume().catch(()=>{});return}
-    if(next>=0){W.load+=d;if(W.load>9){W.load=0;const i=next;delete blobs[i];next=-1;go(i)}return}W.load=0;if(fade<1)fade=1;
+    if(next>=0){W.load+=d;if(W.load>9){W.load=0;const i=next;if(cur<0&&!W.direct){W.direct=1;blobs[i]=Promise.resolve(Q[i].src)}else delete blobs[i];next=-1;go(i)}return}if(cur<0)return;W.load=0;if(fade<1)fade=1;
     if(el.ended){W.still=0;over();return}
     if(el.paused){el.play().catch(()=>{});W.still+=d}else if(Math.abs(el.currentTime-W.at)<.02)W.still+=d;else W.still=0;W.at=el.currentTime;
     let hi=-200;if(!el.paused){an.getFloatFrequencyData(db);for(let i=1;i<db.length;i+=3)if(db[i]>hi)hi=db[i]}W.quiet=el.paused||hi>-95||el.duration-el.currentTime<4?0:W.quiet+d;

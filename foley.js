@@ -2,7 +2,7 @@
    Foley.play('punch',{v:.8,r:1.1,pan:-.3,at:.2,f:['lowpass',900],to:.4,rev:1,len:.5}): loud, speed, side, seconds from now, filter, speed it slides to, backwards, cut short */
 const Foley=(()=>{
 let ac=null,out=null,vol=()=>1,live=[];const buf={},rev={};
-function init(a,o,v){out=o;vol=v;if(ac)return;ac=a;for(const k in window.FOLEY||{}){const u=Uint8Array.from(atob(FOLEY[k]),x=>x.charCodeAt(0));a.decodeAudioData(u.buffer,d=>{buf[k]=d;const r=a.createBuffer(1,d.length,d.sampleRate),s=d.getChannelData(0),t=r.getChannelData(0);for(let i=0;i<s.length;i++)t[i]=s[s.length-1-i];rev[k]=r},()=>{})}}
+function init(a,o,v){out=o;vol=v;if(ac===a)return;if(ac){ac=a;live=[];return}ac=a;for(const k in window.FOLEY||{}){const u=Uint8Array.from(atob(FOLEY[k]),x=>x.charCodeAt(0));a.decodeAudioData(u.buffer,d=>{buf[k]=d;const r=a.createBuffer(1,d.length,d.sampleRate),s=d.getChannelData(0),t=r.getChannelData(0);for(let i=0;i<s.length;i++)t[i]=s[s.length-1-i];rev[k]=r},()=>{})}}
 /* [noise from Hz, to Hz, tone from Hz, to Hz, seconds, noise share, wave] */
 const MADE={slam:[1400,200,130,38,.5,.6],crash:[2600,120,90,30,1.6,.8],blast:[3800,180,120,32,1.2,.8],burst:[1800,300,80,36,1.2,.7],boom:[500,80,70,26,1.8,.5],laser:[2400,900,980,130,.6,.25,'sawtooth'],zap:[3200,900,1500,220,.3,.3,'square'],ray:[3600,1800,420,300,.9,.45,'sawtooth'],
   hit1:[3000,500,240,60,.28,.6,'square'],hit2:[900,160,190,46,.32,.5],punch:[1600,260,170,50,.3,.7],parry:[5200,2600,1900,1500,.5,.35,'triangle'],charge:[400,3600,70,700,1.3,.4,'sawtooth'],riser:[500,5200,160,900,1.3,.6],magic:[1200,4200,520,1560,1,.3,'triangle'],whoosh:[500,1900,0,0,.3,1],swing:[700,2600,0,0,.32,1],

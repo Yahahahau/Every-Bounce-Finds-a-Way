@@ -25,7 +25,7 @@ const MAT={
   soft:{res:[],q:1,lp:.55,t:.3,b:1,d:.6,bend:.16,p:1.1},
   land:{res:[[98,.7]],q:6,lp:.8,t:.7,b:.9,d:1.8,bend:.4,p:.7}};
 const ROOM=['rock','steel','water','glass','hollow','ember'],WALK=[0,1,2,3,4,3,2,1];
-function init(a){if(ac)return;ac=a;for(const k in window.BOUNCE||{}){const b=atob(BOUNCE[k]),u=Uint8Array.from(b,x=>x.charCodeAt(0));a.decodeAudioData(u.buffer,d=>{buf[k]=d},()=>{})}const c=new Float32Array(512);for(let i=0;i<512;i++)c[i]=Math.round((i/255.5-1)*5)/5;crush=c;LOUD=Float32Array.from({length:1024},(_,i)=>Math.tanh(2.6*(i/511.5-1)))}
+function init(a){if(ac===a)return;if(ac){ac=a;ends=[];heat=heatT=0;runT=-9;return}ac=a;for(const k in window.BOUNCE||{}){const b=atob(BOUNCE[k]),u=Uint8Array.from(b,x=>x.charCodeAt(0));a.decodeAudioData(u.buffer,d=>{buf[k]=d},()=>{})}const c=new Float32Array(512);for(let i=0;i<512;i++)c[i]=Math.round((i/255.5-1)*5)/5;crush=c;LOUD=Float32Array.from({length:1024},(_,i)=>Math.tanh(2.6*(i/511.5-1)))}
 /* o: mat, hit 0..1, size, x -1..1, vol, glance 0..1, room (distance to the far wall), scale, bug 0..1 */
 function play(out,o){
   if(!ac||!buf.body0)return false;const now=ac.currentTime;ends=ends.filter(t=>t>now);heat=Math.max(0,heat-(now-heatT)*9);heatT=now;if(ends.length>=9||heat>7)return true;heat++;

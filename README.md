@@ -64,6 +64,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `says.js`, `reel.js` | Part three: everything that is said, in two languages and for each skin, and its seven films |
 | `rig.js` | Blue as a reusable pixel-perfect puppet: poses, clips, looks. How to use it is written at the top of the file |
 | `sheet.js` | The physics of a turning page: 289 points with weight, stiffness and air, held by one hand. `leaf.js` gives it its picture, light and shadow |
+| `soundcare.js` | Listens whether the game can be heard. If the phone takes the sound away it wakes the audio engine or builds a new one, and the song goes on where it was. Also the sound card in the settings |
 | `silk.js` | Blue without pixels: the same poses drawn as smooth shapes and moved in every frame, with weight, overlap and squash and stretch. Switched on by turning the pixel filter off in the settings |
 | `foley.js` | One-shot noises for the film; built from scratch here when `fight-sound.js` is not there |
 | `vram.js` | The results screen after EyE: garbage in the picture memory, a lost palette, smeared and duplicated interface |

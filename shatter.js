@@ -13,7 +13,7 @@ async function load(){if(n||busy||shut||fails>1||!A||!A.audioWorklet||!window.Au
 const post=m=>{if(!n){load();return}used=performance.now();if(!shut)put(true);n.port.postMessage(m)},rnd=(a,b)=>a+Math.random()*(b-a),any=a=>a[Math.random()*a.length|0];
 /* what the eye sees : what the ear gets */
 const LIKE={garbage:['bytes','xor','shuf','under','wrap'],palette:['crush','loop','stuck','stall'],mosh:['grain','rate','rev','comb'],copies:['loop','skip','shuf'],smear:['stall','grain','comb'],tear:['skip','under','plc','ring'],code:['bytes','chop','plc','crush']};
-return{boot(a,w){A=a;wire=w},
+return{boot(a,w){if(A&&A!==a){n=null;inn=busy=false;fails=0;lv=bt=0;rt=1}A=a;wire=w},
   need(v){if(shut)return;if(v){used=performance.now();n?put(true):load()}else if(inn&&!lv&&!bt&&rt===1&&performance.now()-used>4000)put(false)},
   /* the sound itself is in trouble: out of the way, whatever is going on */shut(v){shut=v;if(v){put(false);lv=bt=0;rt=1}},
   get ready(){return!!n&&!shut},get wired(){return inn},get now(){return lv},
