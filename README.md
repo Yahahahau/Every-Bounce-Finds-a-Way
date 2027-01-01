@@ -66,6 +66,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `sheet.js` | The physics of a turning page: 289 points with weight, stiffness and air, held by one hand. `leaf.js` gives it its picture, light and shadow |
 | `soundcare.js` | Listens whether the game can be heard. If the phone takes the sound away it wakes the audio engine or builds a new one, and the song goes on where it was. Also the sound card in the settings |
 | `lip.js` | The wet top edge of the sheets: a row of points that pull on each other, so waves run, come back from the corners and cross |
+| `hold.js` | Keeps the system from answering a long press: no selection frame, magnifier, picture menu or dragged ghost, on the whole page. Text fields stay selectable |
 | `cursor.js`, `cursor/` | The animated cursor, drawn by Nooby4 and read straight from an Adobe Animate texture atlas (`Animation.json`, `spritemap1.json`, `spritemap1.png`). `cursor/points.json` holds the exact point that clicks, for every pose |
 | `silk.js` | Blue without pixels: the same poses drawn as smooth shapes and moved in every frame, with weight, overlap and squash and stretch. Switched on by turning the pixel filter off in the settings |
 | `foley.js` | One-shot noises for the film; built from scratch here when `fight-sound.js` is not there |
