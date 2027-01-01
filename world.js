@@ -198,12 +198,13 @@ function solid(L,x,y,r,bare){
   if(!bare)for(const d of L.doors)if(d.open<.75&&Math.abs(d.x-x)<d.hw+90&&Math.abs(d.y-y)<d.hh+90)test(d.x-d.hw,d.y-d.hh,d.x+d.hw,d.y+d.hh,d);
   /* the things of the second part (puzzle.js) know their own skin */if(!bare&&L.pz){const c=Riddle.touch(L,x,y,best);if(c){hit=HIT;HIT.nx=c.nx;HIT.ny=c.ny;HIT.x=x+c.nx*(r-c.d);HIT.y=y+c.ny*(r-c.d);HIT.door=null;HIT.pz=c.o}}
   /* and so do those of the third (grin.js) */if(!bare&&L.tw){const c=Grin.touch(L,x,y,best);if(c){hit=HIT;HIT.nx=c.nx;HIT.ny=c.ny;HIT.x=x+c.nx*(r-c.d);HIT.y=y+c.ny*(r-c.d);HIT.door=null;HIT.pz=c.o}}
+  /* in the fourth, slabs of shadow are hard while they are in the dark (night.js) */if(!bare&&L.nt&&L.umbs.length){const c=Night.touch(L,x,y,best);if(c){hit=HIT;HIT.nx=c.nx;HIT.ny=c.ny;HIT.x=x+c.nx*(r-c.d);HIT.y=y+c.ny*(r-c.d);HIT.door=null;HIT.pz=c.o}}
   return hit}
 
 /* ---------- chapters and levels ---------- */
-const CH=['ทางหนาม','โรงเลื่อย','ใต้น้ำ','ห้องแสง','มิติบิด','แกนกลาง','ประตูห้าแบบ','ห้องเครื่อง','เมืองยิ้ม','หลังรอยยิ้ม'];
-/* three chapters, and the zones (CH) that belong to each */
-const PARTS=[{name:'เขาวงกตของ EyE',from:0,to:6},{name:'ปริศนาของกุญแจ',from:6,to:8},{name:'ด้านหลังรอยยิ้ม',from:8,to:10}],partOf=c=>c<6?0:c<8?1:2;
+const CH=['ทางหนาม','โรงเลื่อย','ใต้น้ำ','ห้องแสง','มิติบิด','แกนกลาง','ประตูห้าแบบ','ห้องเครื่อง','เมืองยิ้ม','หลังรอยยิ้ม','เหมืองไร้แสง','ใต้เงา'];
+/* four chapters, and the zones (CH) that belong to each */
+const PARTS=[{name:'เขาวงกตของ EyE',from:0,to:6},{name:'ปริศนาของกุญแจ',from:6,to:8},{name:'ด้านหลังรอยยิ้ม',from:8,to:10},{name:'ที่ที่ไม่มีไฟ',from:10,to:12}],partOf=c=>c<6?0:c<8?1:c<10?2:3;
 const PALS=[
  [['#1d1436','#f6efff','#ffd23f','#ff5468'],['#262b63','#eceeff','#ffb52e','#ff5c6c'],['#14342b','#e4fff4','#ffd86b','#ff5a5f']],
  [['#ffd23f','#2b1d00','#2a2af0','#d3175a'],['#33231a','#ffeeda','#ffc03d','#ff5436'],['#ff9a62','#2e0d05','#5b1bd1','#c40f3c']],
@@ -214,7 +215,10 @@ const PALS=[
  /* the second part */[['#1b0f3b','#efe8ff','#ffe45c','#ff3d7f'],['#46163a','#ffeaf4','#ffc94a','#ff5c5c'],['#12304a','#e6f6ff','#ffd23f','#ff5c8a']],
  [['#232a5e','#edf0ff','#ffce3a','#ff5c8a'],['#0f1030','#eeeaff','#ffe07a','#ff4d8d'],['#123c3a','#e6fff8','#ffd86b','#ff6a6a']],
  /* the third part: the town as it wants to be seen */[['#ffe49a','#3a2300','#1f5fff','#d61f45'],['#ffdccb','#41150e','#1766d6','#c9143f'],['#fff0cc','#33230c','#2a2af0','#c21a3a']],
- /* and what is behind it: every level has colours of its own */[['#4a4166','#ece6ff','#ffd23f','#ff6f8a'],['#cfeaf2','#12303c','#1f5fff','#d61f45'],['#f08a3c','#2e0c00','#2330d8','#8f0f3a'],['#5a1230','#ffe3e8','#ffd23f','#fff8e6'],['#2a0f2e','#ffe6f4','#ffd23f','#ff5c7a'],['#ffd84a','#2b1500','#1f4fff','#c3123c']]];
+ /* and what is behind it: every level has colours of its own */[['#4a4166','#ece6ff','#ffd23f','#ff6f8a'],['#cfeaf2','#12303c','#1f5fff','#d61f45'],['#f08a3c','#2e0c00','#2330d8','#8f0f3a'],['#5a1230','#ffe3e8','#ffd23f','#fff8e6'],['#2a0f2e','#ffe6f4','#ffd23f','#ff5c7a'],['#ffd84a','#2b1500','#1f4fff','#c3123c']],
+ /* the fourth: what is written is light on black; LIT is what the lantern finds there */[['#1b1216','#ffe9cf','#ffc45a','#ff6468'],['#141318','#ffeeda','#ffb84a','#ff5f5f'],['#1e140f','#fff0d6','#ffd26e','#ff6a5a']],
+ [['#15101f','#efe6ff','#ffc76a','#ff6480'],['#0f1120','#e8ecff','#ffd07a','#ff6076'],['#1a0f1c','#ffe9f6','#ffbf66','#ff5d78']]];
+const LIT=[[['#5c3a2a','#ffe9cf','#ffc45a','#ff6468'],['#4f3a33','#ffeeda','#ffb84a','#ff5f5f'],['#614328','#fff0d6','#ffd26e','#ff6a5a']],[['#463650','#efe6ff','#ffc76a','#ff6480'],['#3a3e60','#e8ecff','#ffd07a','#ff6076'],['#4b3848','#ffe9f6','#ffbf66','#ff5d78']]];
 const GADS=[
  [['spikes'],['spikes','pops'],['spikes','spikes','pops'],['spikes','pops'],['spikes','pops','pops'],['spikes','pops']],
  [['saw','spikes'],['saw','rail'],['press','saw'],['rail','press','spikes'],['orbit','saw','press'],['orbit','rail','press','saw']],
@@ -239,7 +243,12 @@ const PART3=48,TOWN=[
  ['หลังฉาก','ผนังที่ไม่มีความหนาคือฉากปลอม และอย่าขยับตอนมันหันมา'],['กระจก','เงาอยู่ตรงกับเราเสมอ ของที่เห็นแค่ในกระจกมีอยู่จริง'],['ยิ้มกว้างกว่านี้','มันกลิ้งตามมาแล้ว ห้ามหยุดนาน'],['ลงคอ','ในนี้มีแรงดึงลง เบรกเกาะได้แค่แป๊บเดียว'],['ที่เก็บสีหน้า','ประตูบางบานอยากเห็นหน้ากลัว บางบานอยากเห็นหน้าโกรธ'],['หันหลังมา','ดูให้ออกว่ามันกำลังยิ้ม หรือกำลังร้องไห้']];
 TOWN.forEach(([name,how],i)=>{const ch=8+(i/6|0);LV.push({id:`c${ch}l${i%6}`,ch,name,how,c:PALS[ch][i<6?i%3:i-6],cb:Grin_BACK(i),gid:i})});
 function Grin_BACK(i){return[['#54496f','#efe9ff','#ffd23f','#ff6f8a'],['#4a4a72','#e9edff','#ffce3a','#ff6b86'],['#5b4c66','#fbeaff','#7fe0ff','#ff7a8a']][i%3]}
-const mazeOf=l=>l.maze||(l.maze=l.gid!==undefined?Grin.level(l.gid):l.rid!==undefined?Riddle.level(l.rid):growLevel(l.spec));
+/* part four (night.js): the road without a light */
+const PART4=60,DUSK=[
+ ['รับโคม','เล็งค้างไว้ ไฟจะรวมเป็นลำ เห็นไกลขึ้น'],['เงาเลื่อย','ดูเงาให้ดี มันมาถึงก่อนใบเลื่อยเสมอ'],['ประกายหนาม','แสงแดงวิบ ๆ คือปลายหนาม อย่าเข้าใกล้'],['เงาที่ตามช้า','เงาของเราเดินซ้ำทางเดิม ห้ามหยุดนาน'],['ฝูงแมงเม่า','แกว่งโคมแรง ๆ ให้มันหลุด หรือเล็งไฟล่อไป'],['เงาเกาะ','ส่องลำแสงใส่ มันถึงจะปล่อย'],
+ ['แผ่นเงา','แข็งตอนมืด ละลายตอนโดนลำแสง'],['เงามีตา','มันขวางทางอยู่ เล็งไฟใส่จนหาย แล้วรีบผ่าน'],['กระจกส่งแสง','ส่องให้โดนดอกแก้ว ประตูถึงจะเปิด'],['ลมดับไฟ','หลบหลังหิน แตะเบรกแล้วลมพัดไม่ไป'],['โคมหาย','มีคนถือโคมวิ่งอยู่ข้างหน้า ตามแสงไป'],['nobody','จุดโคมให้ครบห้าใบ เงาจะได้ไม่มีที่ยืน']];
+DUSK.forEach(([name,how],i)=>{const ch=10+(i/6|0);LV.push({id:`c${ch}l${i%6}`,ch,name,how,c:PALS[ch][i%3],lit:LIT[ch-10][i%3],nid:i})});
+const mazeOf=l=>l.maze||(l.maze=l.nid!==undefined?Night.level(l.nid):l.gid!==undefined?Grin.level(l.gid):l.rid!==undefined?Riddle.level(l.rid):growLevel(l.spec));
 /* endless: every depth has a theme, never one of the last few, and grows longer and meaner */
 const deepSpec=(n,seed,last=[])=>{const r=rngOf(seed),pk=a=>a[r()*a.length|0],D=n-1;let c=DEEP.filter(t=>t.from<=D&&!last.includes(t.id));if(!c.length)c=DEEP.filter(t=>t.from<=D);/* what has just become possible comes up more often */const t=pk(c.concat(c.filter(q=>q.from>=D-1&&D>0))),P=t.puz||['door','lock','timer'],sh=pk(t.shapes),d=Math.min(1,.08+D*.068),m=Math.min(18,Math.round(7+D*.85)*(sh==='long'?.85:1)|0);
   return{seed,ch:t.ch,n:m,d,g:t.main,p:t.chase||n<2?[]:n>6&&m>11?[pk(P),pk(['door','lock','timer'])]:[pk(P)],water:!!t.water,chase:t.chase?t.chase+Math.min(.5,D*.04):0,theme:t.id,v:{shape:sh,main:t.main,all:[...t.main,...t.also],room:t.room,form:Math.min(.75,t.form+D*.02)}}};

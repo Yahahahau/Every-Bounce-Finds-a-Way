@@ -21,8 +21,8 @@ function foot(e){const v=Math.abs(e.dy||0)>.5,R=(x,y,a,b,l)=>v?around(x,y,b,a,l)
   case'mk':return e.orb?around(e.x,e.y,e.orb+18,e.orb+18,'harm'):around(e.x,e.y,Math.abs(e.ax)+18,Math.abs(e.ay)+18,e.free?'thing':'harm');
   case'mine':return R(e.x,e.y,e.r,e.r+e.bob,'harm');case'beam':return R(e.x,e.y,5,e.half,'harm');case'hole':return around(e.x,e.y,e.r,e.r,'harm');case'spin':return around(e.x,e.y,e.len,e.len,'harm');
   case'press':return R(e.x-e.nx*e.side*e.full/2,e.y-e.ny*e.side*e.full/2,e.w/2,e.full/2,'harm');case'bite':return R(e.x,e.y,e.len+8,e.half,'harm');
-  case'lick':return around(e.x+e.side*e.R/2,e.y,e.R/2,26,'harm');case'two':case'flat':case'veil':return around(e.x,e.y,e.hw,e.hh,'hard');
-  case'horn':return around(e.x,e.y,34,34,'thing');case'cam':return around(e.zx,e.zy,e.zw,e.zh,'view');case'pface':return around(e.x,e.y,26,26,'spot');case'sw':return around(e.x,e.y,24,24,'spot');case'gate':return around(e.x,e.y,e.r,e.r,'thing')}
+  case'lick':return around(e.x+e.side*e.R/2,e.y,e.R/2,26,'harm');case'two':case'umb':case'flat':case'veil':return around(e.x,e.y,e.hw,e.hh,'hard');
+  case'horn':return around(e.x,e.y,34,34,'thing');case'cam':return around(e.zx,e.zy,e.zw,e.zh,'view');case'pface':return around(e.x,e.y,26,26,'spot');case'sw':return around(e.x,e.y,24,24,'spot');case'gate':return around(e.x,e.y,e.r,e.r,'thing');case'rcv':return around(e.x,e.y,26,26,'spot')}
   return null}
 /* how much floor has to be left between two of them, in pixels (the ball is 30 across). g: they belong to one piece and are meant to stand together */
 const GAP={hard:{hard:76,harm:44,thing:44,view:24,spot:44},harm:{harm:34,thing:34,view:24,spot:44},thing:{thing:40,view:0,spot:36},view:{view:40,spot:-1e9},spot:{spot:36}};

@@ -3,7 +3,7 @@
    The song that plays in here and nowhere else is "bee." by GroovyDominoes52; the bars under the book are the pages, and they dance to it. */
 const Book=(()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k,out=u=>1-(1-u)**3,io=u=>u<.5?4*u*u*u:1-(2-2*u)**3/2,back=u=>1+2.2*(u-1)**3+1.2*(u-1)**2;
-const{SEC,P,T}=window.BOOKDATA,N=P.length,PW=400,PH=600,INK='#15152b',PAPER='#fffdf5',DIR='book/',BACK=['#ff8a3d','#8a1c4a','#0f6b5c','#ffd23f','#d9204a','#4b1fd1','#ff5c8a','#7a5cff','#ffd84a','#0b3d5c'];let secNow=0;P.forEach(p=>{if(p.s!==undefined)secNow=p.s;p.sec=p.s===undefined?-1:p.s});
+const{SEC,P,T}=window.BOOKDATA,N=P.length,PW=400,PH=600,INK='#15152b',PAPER='#fffdf5',DIR='book/',BACK=['#ff8a3d','#8a1c4a','#0f6b5c','#ffd23f','#d9204a','#4b1fd1','#ff5c8a','#7a5cff','#ffd84a','#3a2219','#0b3d5c'];let secNow=0;P.forEach(p=>{if(p.s!==undefined)secNow=p.s;p.sec=p.s===undefined?-1:p.s});
 const FIRST=SEC.map((_,i)=>P.findIndex(p=>p.open&&p.s===i)),$=t=>document.createElement(t),box=$('section');box.id='book';box.hidden=true;box.setAttribute('role','dialog');
 box.innerHTML='<canvas class="bk0" aria-hidden="true"></canvas><div class="tp"><button class="np2"><span class="dsc"><img alt=""></span><span class="nm"><b>bee.</b><small>GroovyDominoes52</small></span><i></i><i></i><i></i></button><button class="cx"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="st"><div class="bk"><div class="tabs2"></div><div class="pgs"></div></div></div><div class="bt"><button class="ar pv"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="scw"><canvas class="sc" role="slider" tabindex="0"></canvas><img class="be" src="'+DIR+'bee.png" alt=""><span class="tip"></span></div><button class="ar nx"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>';
 document.body.append(box);const q=s=>box.querySelector(s),bg=q('.bk0'),st=q('.st'),bk=q('.bk'),pgs=q('.pgs'),tabs=q('.tabs2'),sc=q('.sc'),bee=q('.be'),tip=q('.tip'),disc=q('.np2'),scw=q('.scw');
@@ -29,6 +29,7 @@ function html(i){const p=P[i],s=p.sec<0?{n:6,c:'#3a5fff',i:'#fff'}:SEC[p.sec],f=
   if(p.themes)return H2+tx+`<div class="th12">${DEEP.map((d,j)=>{const c=PALS[d.ch][j%3];return`<div style="background:${c[0]};color:${c[1]};--a:${c[2]}"><i>${d.from+1}+</i><b>${L?d.e:d.n}</b></div>`}).join('')}</div>${f}`;
   if(p.rooms)return H2+tx+`<div class="ch6 rm">${p.rooms.map((v,j)=>`<button data-lv="${PART2+j}"><img src="${DIR}pz_${v}.jpg" alt="" draggable="false"><b>${PART2+j+1} ${env.say(ROOM_[j][0])}</b></button>`).join('')}</div>${f}`;
   if(p.tows)return H2+tx+`<div class="ch6 rm">${TOWN.map(([n],j)=>`<button data-lv="${PART3+j}"><img src="${DIR}tw_l${PART3+j+1}.jpg" alt="" draggable="false"><b>${PART3+j+1} ${env.say(n)}</b></button>`).join('')}</div>${f}`;
+  if(p.dusks)return H2+tx+`<div class="ch6 rm">${DUSK.map(([n],j)=>`<button data-lv="${PART4+j}"><img src="${DIR}nk_l${PART4+j+1}.jpg" alt="" draggable="false"><b>${PART4+j+1} ${env.say(n)}</b></button>`).join('')}</div>${f}`;
   if(p.beat)e+=`<div class="bt2">${live('beat:'+p.beat,352,54)}</div>`;
   if(p.poly)e+=live('count',352,56);if(p.core)e+=live('core',352,62);if(p.coins)e+=live('coins',352,44);
   if(p.hud)return H2+m+`<ol class="hl">${p.l.map((x,j)=>`<li><b>${j+1}</b><span>${mk(x)}</span></li>`).join('')}</ol>`+f;
@@ -62,7 +63,7 @@ const films=(e,f)=>e&&e.querySelectorAll('.vd').forEach(f);
 const shown=()=>wide?[page(cur),page(cur+1)]:[page(cur)];
 function settle(){flip=null;const S=shown().filter(Boolean);Leaf.stop();for(const e of[...pgs.children])if(!S.includes(e)&&e!==cover){films(e,freeze);e.remove()}for(const e of S){e.style.cssText+=';transform:none;z-index:1;opacity:1';e.style.clipPath=poly(rim(wide&&!(e.dataset.i%2)));e.style.left=wide&&!(e.dataset.i%2)?-PW+'px':'0';e.querySelector('.sh').style.background='none';if(e.parentNode!==pgs)pgs.append(e);fit(e);e.inert=false;films(e,play)}
   for(const[k,e]of els)if(!S.includes(e)&&(typeof k==='string'||Math.abs(k-cur)>5))els.delete(k);
-  for(const i of[cur+step(),cur+step()+1])if(i<N&&P[i].v)film(P[i].v);for(let i=cur-2;i<cur+4;i++){const p=P[i];for(const v of p?[p.v,p.img,...p.chaps||[],...(p.rooms||[]).map(v=>'pz_'+v),...p.tows?TOWN.map((_,j)=>'tw_l'+(PART3+j+1)):[]]:[])if(v&&!posters[v])(posters[v]=new Image()).src=DIR+v+'.jpg'}
+  for(const i of[cur+step(),cur+step()+1])if(i<N&&P[i].v)film(P[i].v);for(let i=cur-2;i<cur+4;i++){const p=P[i];for(const v of p?[p.v,p.img,...p.chaps||[],...(p.rooms||[]).map(v=>'pz_'+v),...p.tows?TOWN.map((_,j)=>'tw_l'+(PART3+j+1)):[],...p.dusks?DUSK.map((_,j)=>'nk_l'+(PART4+j+1)):[]]:[])if(v&&!posters[v])(posters[v]=new Image()).src=DIR+v+'.jpg'}
   box.classList.toggle('first',cur===0);box.classList.toggle('last',cur>=last());sc.setAttribute('aria-valuenow',cur+1);sc.setAttribute('aria-valuetext',tr(P[cur].t)||tr(SEC[P[cur].sec].t));setTabs();if(state==='open')env.saw(cur);
   if(queue.length)turn(queue.shift(),true)}
 const posters={};

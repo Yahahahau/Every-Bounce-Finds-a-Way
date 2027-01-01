@@ -12,7 +12,7 @@ const pack=()=>{const s=copy(env.get());for(const k of HERE)delete s.set[k];retu
 const flags=(a={},b={})=>{const o={...a};for(const k in b)o[k]=typeof b[k]==='number'&&typeof o[k]==='number'?o[k]|b[k]:o[k]||b[k];return o};
 function merge(a,b){ // a: here, b: in the account
   const n=(a.t||0)>=(b.t||0)?a:b,o=n===a?b:a,m={...o,...n};for(const k of['done','big','own','seen'])m[k]=flags(a[k],b[k]);
-  for(const k of['tale','tale2','pow','talk','hi','core','book','deep']){const v=Math.max(+a[k]||0,+b[k]||0);if(v)m[k]=v}
+  for(const k of['tale','tale2','tale3','tale4','boss3','boss4','kin','duo','pow','talk','hi','core','book','deep']){const v=Math.max(+a[k]||0,+b[k]||0);if(v)m[k]=v}
   m.coins=base.r?Math.max(0,(b.coins||0)+(a.coins||0)-(base.coins||0)):Math.max(a.coins||0,b.coins||0);m.set={...o.set,...n.set};return m}
 const same=(a,b)=>{const f=o=>o&&typeof o==='object'?Array.isArray(o)?o.map(f):Object.keys(o).sort().filter(k=>k!=='t').map(k=>[k,f(o[k])]):o;return JSON.stringify(f(a))===JSON.stringify(f(b))};
 const seen=d=>{base={id:uid,r:d.r,coins:d.s.coins||0};keep();at=d.t||Date.now()};

@@ -8,9 +8,10 @@ A floating ball, a zigzag maze, and a slingshot that slows time. Plain HTML, CSS
 
 Hold anywhere to aim (time slows down), pull back, let go. Short pulls go gently, long pulls go hard, and a tap brakes. Reach the door.
 
-- 60 levels: chapter 1 has six zones, chapters 2 and 3 have two each, plus an endless dive
+- 72 levels: chapter 1 has six zones, chapters 2, 3 and 4 have two each, plus an endless dive
 - Chapter 2, "Riddle of the Keys": five kinds of puzzle door, stone dice, mirrors and light, floating moulds. No traps, no dying
 - Chapter 3, "Behind the Smile": a town where everybody has to smile. Yellow walls are solid while **smiley** faces you, purple ones when it turns its back. Cameras, masks, laughter, a looking glass, a chase, a throat and a boss. What smiley says depends on the skin you wear
+- Chapter 4, "Where There Is No Light": twelve levels in the dark. Blue lends a hand that carries a lantern, and the lantern swings from real forces. Aiming draws the light together into a beam. Shadows are cast by walls, blades and spikes; some of them are alive, and one of them is yours. The songs play slower and lower down there
 - Coins, skins and trails
 - **Blue**, a small pixel friend who helps when a trap keeps beating you
 - **EyE**, who owns the last level of every zone in chapter 1 and sometimes turns up elsewhere. Do not leave the results screen open too long.
@@ -55,6 +56,9 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `plan.js` | The level architect: write down what should happen in a level (or let it write that itself) and it lays out the way, the traps, the side rooms, the coins and the houses so that nothing overlaps, then measures everything again. How to use it is written at the top of the file |
 | `townkit.js` | The town of Chapter 3 as a kit: houses, shops, trees, lamps, statues and hedges, each with a painted front and a wooden back. One call, `TownKit.draw`, puts any of them anywhere |
 | `grin.js`, `grinview.js` | Part three: the rules, the twelve levels and the boss, and how the town looks from both sides |
+| `lamp.js` | The lantern of Chapter 4: a small rope and rigid body simulation at 240 steps a second (chain, glass and brass, air drag, wind, walls), its pixel drawing, Blue's hand, and the outline of nobody |
+| `dark.js` | 2D light and shadow: visibility polygons from every lamp, soft edges, beams, and one picture of darkness laid over the game |
+| `night.js` | Part four: the twelve levels, the creatures of shadow, mirrors, wind and the last hall |
 | `says.js`, `reel.js` | Part three: everything that is said, in two languages and for each skin, and its seven films |
 | `rig.js` | Blue as a reusable pixel-perfect puppet: poses, clips, looks. How to use it is written at the top of the file |
 | `sheet.js` | The physics of a turning page: 289 points with weight, stiffness and air, held by one hand. `leaf.js` gives it its picture, light and shadow |

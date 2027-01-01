@@ -68,4 +68,4 @@
 #book .toc{gap:5px}#book .toc button{height:49px;--rr:19px;border-radius:19px}#book .toc .po{width:35px;height:35px}#book .toc b{font-size:17px;line-height:1.15}#book .toc small{font-size:12.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#book .toc button>span{min-width:0}
 /* ten sections, three chapters: a little closer together */
 #book .toc{gap:4px}#book .toc button{height:43px;--rr:17px;border-radius:17px}#book .toc .po{width:32px;height:32px}#book .toc b{font-size:16px;line-height:1.12}#book .pag .toc small{font-size:12px;line-height:1.1}
-#book .ch6.e8{margin-bottom:12px}#book .ch6.e8 button,#book .ch6.t3 button{height:82px}#book .pt2{margin-bottom:5px}
+#book .ch6.e8{margin-bottom:12px}#book .ch6.e8 button,#book .ch6.t3 button{height:60px}#book .ch6.e8{margin-bottom:9px;gap:7px}#book .ch6.e8 b{font-size:13px}#book .pt2{margin-bottom:3px}
