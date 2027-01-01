@@ -43,6 +43,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `dye.js` | The colour wheel in the shop (new colour 10 coins, recent colour 5) |
 | `pix.js` | The picture behind a menu going dark and falling apart into big pixels, and coming back together |
 | `scar.js` | Damaged places: EyE's own slime and broken traps where its processes live, sparks and glitches where shots hit |
+| `rip.js` | Page elements that arrive torn, row by row: `Rip.show([elements])`, usable for any element |
 | `sight.js` | What the camera can see: every part of the maze asks here before it is drawn, and details fall away when they are too small |
 | `w95.js` | A reusable kit of Windows 95 controls for any canvas: windows, title bars, menus, buttons, scroll bars, tabs, taskbar, Start menu. One file, no dependencies; `w95.html` shows every part |
 | `win.js` | Error windows drawn pixel by pixel, and the copies a hung window leaves behind |

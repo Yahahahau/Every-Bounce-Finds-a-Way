@@ -434,13 +434,14 @@ function feelMain(real){
 function look2(b,real){b.lx=FC.x;b.ly=FC.y;b.spin+=(b.vx+(Math.abs(b.vy)>Math.abs(b.vx)?b.vy*.6:0))*Math.min(real,.05)*(aim?.1:1)/BR*.45}
 const skinQ=(b,now)=>({t:now,look:[b.lx,b.ly],aim:!!aim,beat:beatOf(),spin:b.spin,face:FC,...(L&&L.tw?{mien:1,base:css(col[2])}:{})});
 function tailOf(b){const t=b.tr,n=t.length/3,P=[];if(!n)return P;const st=Math.max(1,Math.ceil(n/22));for(let i=n-1;i>=0;i-=st)P.push([t[i*3],t[i*3+1],clamp((wt-t[i*3+2])/.34,0,1)]);return P}
+let lockT=1;/* the shape round the ball grows out of it after a journey */
 function drawBall(b,ac,ink,now,real){
   look2(b,real);const TR=Skins.of(Skins.T,sv.trail),kq=Skins.tail(sv.skin),kc=kq?hex(kq):ac;
   if(TR.d&&!calm){const P=tailOf(b);if(P.length>2&&Math.hypot(P[0][0]-P.at(-1)[0],P[0][1]-P.at(-1)[1])>9){x.save();TR.d(x,P,b.dr,now,kc.map(v=>v|0).join());x.restore()}}
   let t0=0;while(t0<b.tr.length-9&&wt-b.tr[t0+2]>.16)t0+=3;const t=TR.d?[]:b.tr.slice(t0),tn=t.length/3;if(tn>2){const w0=b.dr*.88,lx=t[t.length-3],ly=t[t.length-2];if(Math.hypot(lx-t[0],ly-t[1])>5){const A=[],Q=[];for(let i=0;i<tn;i++){const a=Math.max(0,i-1)*3,c=Math.min(tn-1,i+1)*3,dx=t[c]-t[a],dy=t[c+1]-t[a+1],l=Math.hypot(dx,dy)||1,w=w0*(.12+.88*i/(tn-1));A.push(t[i*3]-dy/l*w,t[i*3+1]+dx/l*w);Q.push(t[i*3]+dy/l*w,t[i*3+1]-dx/l*w)}
     const g=x.createLinearGradient(t[0],t[1],lx,ly);g.addColorStop(0,css(kc,0));g.addColorStop(1,css(kc,.45));x.fillStyle=g;x.beginPath();x.moveTo(A[0],A[1]);for(let i=2;i<A.length;i+=2)x.lineTo(A[i],A[i+1]);for(let i=Q.length-2;i>=0;i-=2)x.lineTo(Q[i],Q[i+1]);x.closePath();x.fill()}}
-  let[X,Y]=seat(b);{const m=glass||x.getTransform();fpos.x=(m.a*X+m.c*Y+m.e)/D;fpos.y=(m.b*X+m.d*Y+m.f)/D;fpos.r=b.dr*Math.hypot(m.a,m.b)/D}const hov=b.sit?0:Math.hypot(b.vx,b.vy)<60&&b.ct<=0?Math.sin(now*2.7)*2.1+Math.sin(now*1.13+1)*.9:0;Y+=hov;
-  if(L.hasLock&&st!=='demo'&&!Star.god){const k=1+.35*Math.max(0,1-b.on*4);b.sq+=(b.n-b.sq)*.2;if(b.sq<3)b.sq=3;softPoly(X,Y,31*k,b.sq,now*.9);x.strokeStyle=css(ink,.85);x.lineWidth=3.5;x.stroke()}
+  let[X,Y]=seat(b);{const m=glass||x.getTransform();fpos.x=(m.a*X+m.c*Y+m.e)/D;fpos.y=(m.b*X+m.d*Y+m.f)/D;fpos.r=b.dr*Math.hypot(m.a,m.b)/D}const hov=b.sit?0:Math.hypot(b.vx,b.vy)<60&&b.ct<=0?Math.sin(now*2.7)*2.1+Math.sin(now*1.13+1)*.9:0;Y+=hov;if(Desk.on){const m=glass||x.getTransform();here.x=(m.a*X+m.c*Y+m.e)/D;here.y=(m.b*X+m.d*Y+m.f)/D;here.r=fpos.r;if(away){lockT=0;return}}
+  if(L.hasLock&&st!=='demo'&&!Star.god){lockT=Math.min(1,lockT+(real||0)*2.6);const e_=lockT-1,k=(1+.35*Math.max(0,1-b.on*4))*Math.max(.01,1+2.7*e_**3+1.7*e_**2);b.sq+=(b.n-b.sq)*.2;if(b.sq<3)b.sq=3;softPoly(X,Y,31*k,b.sq,now*.9);x.strokeStyle=css(ink,.85);x.lineWidth=3.5;x.stroke()}
   x.fillStyle=css(ac);if(calm){const tr=()=>{x.beginPath();x.arc(X,Y,b.dr,0,TAU)};if(!Skins.paint(x,sv.skin,X,Y,b.dr,tr,0,0,skinQ(b,now),css(ink,.92))){tr();x.fill()}return}
   X-=b.nx*b.sz*b.dr;Y-=b.ny*b.sz*b.dr;const r=b.dr,cn=[];
   for(const e of L.edges){const dx=X-e.ax,dy=Y-e.ay,u=dx*e.ux+dy*e.uy,d=dx*e.nx+dy*e.ny;if(d<-r||d>r*1.75||u<-r*2||u>e.l+r*2)continue;cn.push(wallCon({ax:e.ax+(e.ta?e.ux*10:0),ay:e.ay+(e.ta?e.uy*10:0),ux:e.ux,uy:e.uy,nx:e.nx,ny:e.ny,l:e.l-(e.ta?10:0)-(e.tb?10:0)},0,r,e.ta,e.tb));if(e.ta){const cx=e.ax+e.ux*10-e.nx*10,cy=e.ay+e.uy*10-e.ny*10;if(Math.hypot(X-cx,Y-cy)<r*1.75+10)cn.push(discCon(cx,cy,10,r))}}
@@ -512,7 +513,9 @@ function drawVortex(real){
     for(let i=0;i<40;i++){const l=.5+hash1(i)*.8,u=e/l;if(u>=1)continue;const a=hash1(i+9)*TAU,d=U*(.25+hash1(i+20)*.75)*(1-(1-u)**3);gonP(X+Math.cos(a+u*.7)*d,Y+Math.sin(a+u*.7)*d,(4+hash1(i+3)*9)*(1-u),3+i%4,u*8+i);x.fillStyle=css([ac,ink,ac,hz][i%4]);x.fill()}
     const s=bk(sgm(e,.06,.5));const wu=V.fly?Math.sin(Math.PI/2*sgm(V.go,0,.3))*(1-sgm(V.go,.36,.46)):0;if(s>0)soulBall(X,Y+Math.sin(now*2.2)*5*(V.fly?0:1)+wu*26,U*.062*s*(1+pnb*.12),.16*Math.exp(-5*e)*Math.cos(e*26)+wu*.34-(V.fly?.3*sgm(V.go,.36,.46):0),0,Math.sin(now*.9)*.6,now,ac,ink)
   }}
-function soulBall(X,Y,r,ea,eb,an,now,ac,ink){fpos.x=X;fpos.y=Y;fpos.r=Math.max(8,r);const m=Math.hypot(ea,eb),tr=()=>{x.beginPath();x.ellipse(X,Y,Math.max(.1,r*Math.exp(m)),Math.max(.1,r*Math.exp(-m)),Math.atan2(eb,ea)/2,0,TAU)};if(!Skins.paint(x,sv.skin,X,Y,r,tr,ea,eb,{t:now,look:[FC.x,FC.y],aim:false,beat:beatOf(),spin:now*1.5,face:FC},css(ink,.92))){tr();x.fillStyle=css(ac);x.fill()}}
+/* the ball is on its way between two worlds and drawn by someone else (desk.js). here: where this world would draw it */
+let away=false;const here={x:0,y:0,r:20};
+function soulBall(X,Y,r,ea,eb,an,now,ac,ink){fpos.x=X;fpos.y=Y;fpos.r=Math.max(8,r);if(away&&x===cv.getContext('2d'))return;const m=Math.hypot(ea,eb),tr=()=>{x.beginPath();x.ellipse(X,Y,Math.max(.1,r*Math.exp(m)),Math.max(.1,r*Math.exp(-m)),Math.atan2(eb,ea)/2,0,TAU)};if(!Skins.paint(x,sv.skin,X,Y,r,tr,ea,eb,{t:now,look:[FC.x,FC.y],aim:false,beat:beatOf(),spin:now*1.5,face:FC},css(ink,.92))){tr();x.fillStyle=css(ac);x.fill()}}
 
 /* ---------- the flight: out of the door, over the map, into the next maze ----------
    One unbroken shot. The next maze is already the real one; only the camera and the ball are led by hand, so the last
@@ -544,17 +547,19 @@ function boot95(cut){if(!AC||!buf.start95)return false;hush95(.05);const s=AC.cr
   if(cut){g.gain.setValueAtTime(.62*sv.set.vol,t+cut-.9);g.gain.linearRampToValueAtTime(0,t+cut+.4);Music.rest(cut-.5)}else Music.enter('win95',6.1);return true}
 let was95=false;const place95=()=>{const v=Desk.here&&!Desk.past;if(v===was95)return;was95=v;if(v){if(!up95)Music.enter('win95')}else{hush95();Music.leave();$('np').classList.remove('in')}};
 function desktop(l,setup,land){
-  const snap=document.createElement('canvas');snap.width=Math.round(W);snap.height=Math.round(H);snap.getContext('2d').drawImage(cv,0,0,snap.width,snap.height);const c0=col.map(c=>[...c]),old=L,D2=n=>String(n).padStart(2,'0'),n0=deep?deep.n:lv+1,c1=[l.c[0],l.c[1],l.c[2],l.c[3]||'#ff5468'].map(hex);
+  /* the last picture of this level, without the ball: that one goes on by itself */const from={x:fpos.x,y:fpos.y,r:fpos.r};away=true;draw(0);away=false;const snap=document.createElement('canvas');snap.width=Math.round(W);snap.height=Math.round(H);snap.getContext('2d').drawImage(cv,0,0,snap.width,snap.height);const c0=col.map(c=>[...c]),old=L,D2=n=>String(n).padStart(2,'0'),n0=deep?deep.n:lv+1,c1=[l.c[0],l.c[1],l.c[2],l.c[3]||'#ff5468'].map(hex);
   const name=n=>(deep?'DEPTH_':'LEVEL_')+D2(n)+'.EXE';
-  Desk.begin({W:()=>W,H:()=>H,dpr:()=>Math.min(View.dpr,4),foot:sabOf,head:sabOf('--sat'),calm,say,seen:sv.desk||0,snap,old,maze:mazeOf(l),next:{c:l.c.map(v=>v),eye:!!l.eye},c0,rgb0:c0,rgb1:c1,was:name(n0),will:name(n0+1),mini,
+  Desk.begin({W:()=>W,H:()=>H,dpr:()=>Math.min(View.dpr,4),foot:sabOf,head:sabOf('--sat'),calm,say,seen:sv.desk||0,snap,from,at:()=>here,keep(v){away=!!v},old,maze:mazeOf(l),next:{c:l.c.map(v=>v),eye:!!l.eye},c0,rgb0:c0,rgb1:c1,was:name(n0),will:name(n0+1),mini,
     ac:()=>AC,boot:boot95,out:()=>Music.sfx||AC.destination,vol:()=>!AC||sv.set.mute?0:sv.set.vol,play:(k,v,r)=>{if(AC)play(k,v,r)},squish:(h,r,p,v,o)=>squish(h,r,p,v,o),chime,wake,earn(n){sv.coins=(sv.coins||0)+n;clearTimeout(saveT);saveT=setTimeout(save,500)},
     beat:()=>beatS.x*.08*sv.set.punch,view:()=>cv,bend(r,b){Music.bug.rate(r);if(!Shatter.bit(b))Music.bug.grit(b*.7)},
     bars:()=>Music.bars,slow:()=>sv.set.slow?.1:.4,pull:pullLen,ink:a=>css(c1[1],a),
     feel(real,X,Y,r,s){feel(FC,X,Y,r,real,{...s,awake:true,joy:0,mood:s.mood?{...MOOD[s.mood]}:null});stillPtr(real)},
-    ball(g,X,Y,r,ea,eb,ln){const m=x;x=g;try{if(ln){x.beginPath();x.arc(X,Y,r*1.13,0,TAU);x.fillStyle=css(c1[0],.35);x.fill()}soulBall(X,Y,r,ea,eb,0,performance.now()/1000,c1[2],c1[1])}finally{x=m}},
-    enter(){setup();theme(l.c);begin(l,'ready');col=tgt.map(c=>[...c]);$('hud').hidden=true},
-    done(){sv.desk=(sv.desk||0)+1;save();land();wave(0,0,8,320);shake=.5;if(AC)squish(900,26,0,1,{mat:'land'})},home(){home()}})}
+    ball(g,X,Y,r,ea,eb,ln,tone=1){const m=x,f={...fpos},tn=i=>c0[i].map((v,j)=>v+(c1[i][j]-v)*tone);x=g;try{if(ln){x.beginPath();x.arc(X,Y,r*1.13,0,TAU);x.fillStyle=css(c1[0],.35*ln);x.fill()}soulBall(X,Y,r,ea,eb,0,performance.now()/1000,tone<1?tn(2):c1[2],tone<1?tn(1):c1[1])}finally{x=m;if(Desk.open)Object.assign(fpos,f)}},
+    enter(){setup();theme(l.c);begin(l,'ready');col=tgt.map(c=>[...c]);$('hud').hidden=true;away=true},
+    done(){away=false;sv.desk=(sv.desk||0)+1;save();land();ripUI();wave(0,0,8,320);shake=.5;if(AC)squish(900,26,0,1,{mat:'land'})},home(){home()}})}
 const sabOf=(v='--sab')=>{const e=document.createElement('i');e.style.cssText='position:fixed;visibility:hidden;height:var('+v+')';document.body.append(e);const h=e.getBoundingClientRect().height;e.remove();return v==='--sat'?h:Math.min(h*.6,24)};
+/* what lies on the glass comes in torn, and falls into place row by row */
+function ripUI(){if(calm)return;hudFrame();const k=css(col[1]),f={v:.14};requestAnimationFrame(()=>{if($('hud').hidden)return;Rip.show([$('top'),$('hint')],{d:1.15,ink:[k,css(col[0]),css(col[2]),'#ffffff','#000000',k],sound:u=>{if(AC)Glitch.play(rnd()<.6?'chop':'blast',{d:.03+.05*rnd(),v:.2*(1-u*.7),r:.8+1.3*rnd()})}})})}
 function flyPos(t){const J=jr;if(J.road)return J.road.pos(t);t=clamp(t,0,FLY);let i=t<HOP[1]?0:t<HOP[2]?1:2;const u=(t-HOP[i])/(HOP[i+1]-HOP[i]),a=J.P[i],b=J.P[i+1],e=i<2?lerp(u,1-(1-u)**2,.45):1-(1-u)**3,dx=b[0]-a[0],dy=b[1]-a[1],k=(i%2?-1:1)*.16*Math.sin(Math.PI*e);return[a[0]+dx*e-dy*k,a[1]+dy*e+dx*k]}
 function flyCam(){
   const J=jr,t=J.t,p=flyPos(t),v=view(),out=sm01(sgm(t,.02,.72)),inn=io3(sgm(t,J.len-1.13,J.len)),far=out*(1-inn),s=Math.exp(lerp(Math.log(t<1?J.s0:v.s),Math.log(J.s1),t<1?out:1-inn));
