@@ -650,7 +650,7 @@ cv.addEventListener('pointerup',letGo);cv.addEventListener('pointercancel',letGo
 /* ---------- transitions ----------
    The next level's colour spills out of the tapped spot as a triangle that keeps gaining sides until it fills
    the screen. Going back runs it in reverse: it starts round and lands as a triangle. */
-const ov=$('ov'),o=ov.getContext('2d');let wiping=null,liqs=[];
+const ov=$('ov'),o=ov.getContext('2d');let wiping=null;
 function wipe(px,py,c,done,back){
   if(wiping)return;if(calm){done();return}
   const d=Math.min(View.dpr,1.5,Math.sqrt(1.6e6/(W*H)));ov.width=Math.ceil(W*d);ov.height=Math.ceil(H*d);ov.hidden=false;aim=null;
@@ -672,14 +672,11 @@ function drawWipe(now){
   blob(w,t,w.c[2],true);blob(w,t-.13,w.c[0]);
   if(t>=1.13){w.end=1;w.done();cam.s*=.6;col=tgt.map(q=>[...q])}
 }
-/* liquid lip on sheets: a slosh that settles flat */
-function slosh(id){const el=$(id).querySelector('.liq');liqs=liqs.filter(l=>l.el!==el);liqs.push({el,t0:performance.now()})}
-function drawLiq(now){
-  liqs=liqs.filter(l=>{const t=(now-l.t0)/1000,p=l.el.firstElementChild,w=l.el.clientWidth;if(!w)return true;const end=t>1.5||calm,A=end?0:Math.exp(-3.6*t)*30*Math.min(1,t*9);
-    const wave=u=>{const v=Math.sin(Math.PI*u)*Math.cos(t*13)*-.75+Math.sin(TAU*u+t*7)*.55*Math.sin(Math.PI*u)+Math.sin(TAU*2*u-t*10)*.22*Math.sin(Math.PI*u);return A*v},Y=(x,k)=>clamp(k+wave(x/w),-40,39).toFixed(1);
-    let s='M0 40';for(const [x,k] of Corner.lip)s+=`L${x.toFixed(1)} ${Y(x,k)}`;const x0=Corner.R,N=end?1:Math.min(200,w/4|0);for(let i=1;i<=N;i++){const x=x0+(w-2*x0)*i/N;s+=`L${x.toFixed(1)} ${Y(x,0)}`}
-    for(const [x,k] of [...Corner.lip].reverse())s+=`L${(w-x).toFixed(1)} ${Y(w-x,k)}`;p.setAttribute('d',s+`L${w} 40Z`);return !end});
-}
+/* the wet edge on top of the sheets (lip.js): it swells when the sheet comes up, when something on it is touched, and when the page is pulled past its end (stretch.js) */
+for(const i of['list','res','set','shop'])Lip.add(i);const slosh=id=>Lip.open(id);
+addEventListener('pointerdown',e=>{const q=e.target.closest?.('#list,#res,#set,#shop');if(!q||calm)return;const r=q.getBoundingClientRect(),d=Math.max(0,e.clientY-r.top);ptr.sx=(e.clientX-r.left)/r.width;Lip.hit(q.id,150*Math.exp(-d/190)+22,ptr.sx)},{passive:true});addEventListener('pointermove',e=>{if(ptr.down&&e.pointerType!=='mouse')ptr.sx=e.clientX/Math.max(1,innerWidth)},{passive:true});
+/* pulled down it sags where the finger is, pushed up it bulges. A page that runs into its end hits it from below */
+const wet=id=>{let was=0;return(x,v,side,blow)=>{if(calm)return;Lip.pull(id,x>0?Math.min(20,x*.2):Math.max(-22,x*.24),ptr.down?clamp(ptr.sx??.5,.1,.9):.5);if(blow)Lip.hit(id,clamp(blow*.34,-460,460),ptr.sx);else if(side&&was&&Math.sign(v)!==Math.sign(was)&&Math.abs(x)>9)Lip.hit(id,-Math.sign(x)*Math.min(130,Math.abs(x)*2.6));was=v}};
 const seg3=window.Intl&&Intl.Segmenter?new Intl.Segmenter('th',{granularity:'grapheme'}):null;
 function roll(id,t){const el=$(id);el.setAttribute('aria-label',t);if(calm){el.textContent=t;return}el.replaceChildren(...(seg3?[...seg3.segment(t)].map(q=>q.segment):[t]).map((c,i)=>{const e=document.createElement('span');e.className='ch';e.style.setProperty('--index',i);e.textContent=c;e.ariaHidden='true';return e}))}
 function bye(id){const e=$(id);if(e.hidden)return;if(!calm){const c=e.cloneNode(true);c.classList.add('bye');c.removeAttribute('aria-live');c.removeAttribute('id');c.id=id+'x';c.setAttribute('aria-hidden','true');c.inert=true;if((id==='shop'||id==='set')&&W>=900)c.style.display='none';e.after(c);setTimeout(()=>c.remove(),260)}e.hidden=true}
@@ -971,7 +968,7 @@ const pz=()=>{if(st==='win'||st==='lose'||st==='demo'||wiping)return;paused=!pau
 $('gear').onclick=$('gear2').onclick=()=>{wake();$('set').hidden?openSet():closeSet()};$('sc').onclick=closeSet;
 addEventListener('keydown',e=>{if(Book.on||Intro.on||Talk.on||Tale.on||Reel.on)return;if(Cine.on){if(!wiping)Cine.skip();return}if(wiping||jr||vx&&vx.fly||$('hud').hidden||e.target.getAttribute?.('role')||!$('set').hidden)return;if(e.code==='Space'&&!e.target.closest?.('button')){e.preventDefault();pz()}if(e.code==='KeyR')again();if(e.code==='Escape')pz();if(e.code==='KeyM'){sv.set.mute=!sv.set.mute;save()}});
 addEventListener('visibilitychange',()=>{Music.visible(!document.hidden);if(document.hidden&&st==='play'&&!paused)pz()});
-addEventListener('resize',()=>{size();Cine.resize(W,H);Tale.resize(W,H);Reel.resize();Intro.resize(W,H);Desk.resize();for(const i of['list','res','set','shop'])slosh(i)});
+addEventListener('resize',()=>{size();Cine.resize(W,H);Tale.resize(W,H);Reel.resize();Intro.resize(W,H);Desk.resize();for(const l of Lip.all.values())l.see=0});
 
 /* title scrambles in, like the clip */
 function scramble(){const t='Every Bounce Finds a Way',el=$('title'),ch='aBcdeHkPqSuWZ0123456789';el.setAttribute('aria-label',t);if(calm)return;let i=0;const f=setInterval(()=>{i+=.7;el.textContent=t.slice(0,i)+[...t.slice(i)].map(c=>c===' '?' ':ch[rnd(ch.length)|0]).join('');if(i>=t.length){clearInterval(f);el.textContent=t}},35)}
@@ -1008,16 +1005,16 @@ let rest=0,restT=0;
   flyStep(real);if(!paused&&!jr&&!Crash.on){Talk.step(real);if(Talk.on)restShape(real)}if(!paused&&!jr&&!(vx&&vx.fly)&&!Crash.on&&!Talk.on&&(st==='demo'?Pix.k<1:Pix.k<.12)){const slow=(aim&&!dead?(sv.set.slow?.1:.4):1)*(calm?1:Imps.slow*Star.slow);tick(real*slow,real);if((st==='win'||st==='lose')&&overT>0&&(overT-=real)<=0){if(deep&&st==='win'){deep.sum=(deep.sum||0)+runCoins;const l=Forge.get(deep.n);deep.next=l;fly(l,()=>{lv=-1;deep.next=null},()=>arriveAt(),()=>playDeep(1))}else if(st==='win'&&!deep&&lv===PART2-1&&!sv.tale)ending();else if(st==='win'&&!deep&&lv===PART3-1&&!sv.tale2)ending2();else if(st==='win'&&!deep&&lv===PART4-1&&!sv.tale3)ending3();else if(st==='win'&&!deep&&lv===LV.length-1&&!sv.tale4)ending4();else showRes()}}
   /* behind a menu the maze only needs to be looked at now and then */
   const veiled=!Talk.on&&!wiping&&!vx&&!jr&&!Crash.on&&(paused||st==='demo'&&(!$('shop').hidden||!$('set').hidden));Pix.step(real,veiled);const late3=veiled&&!Pix.moving&&++rest%6!==0;restT=late3?restT+real:0;
-  if(window.EB?.robot&&(st==='play'||st==='ready')&&!paused&&!jr)pilot.think();Stretch.step(real);feelMain(real);stillPtr(real);if(!late3){draw(paused?0:real);if(!Crash.on&&!jr&&!vx)Pix.draw(x,cv,W,H,D,css(col[0]))}drawWipe(now);drawLiq(now);Hover.frame(real);hudFrame();Star.frame();Star.page(real,Talk.cv);if(!calm&&!Crash.on)Coin.frame(real);stepKnobs(real);preview(real);if(!$("set").hidden)bluePreview(real);shopFrame(real);
+  if(window.EB?.robot&&(st==='play'||st==='ready')&&!paused&&!jr)pilot.think();Stretch.step(real);feelMain(real);stillPtr(real);if(!late3){draw(paused?0:real);if(!Crash.on&&!jr&&!vx)Pix.draw(x,cv,W,H,D,css(col[0]))}drawWipe(now);Lip.step(real,now/1000,Music.playing&&!sv.set.mute?Math.min(1,Music.env):0);Hover.frame(real);hudFrame();Star.frame();Star.page(real,Talk.cv);if(!calm&&!Crash.on)Coin.frame(real);stepKnobs(real);preview(real);if(!$("set").hidden)bluePreview(real);shopFrame(real);
 }
 $('fps').hidden=!sv.set.fps;
 /* rubber edges, everywhere something scrolls */
 Stretch.setMode(()=>sv.set.edge);
 const kids=(e,q)=>[...e.querySelectorAll(q)],LS=$('list'),wideUI=()=>W>=900;
-Stretch.area($('home'),{when:()=>!wideUI(),items:()=>[$('title'),$('go'),$('free'),$('gear'),LS,$('lh'),$('parts'),$('chs'),...kids($('grid'),'.tile'),$('films')],parent:e=>e!==LS&&LS.contains(e)?LS:null,still:e=>e===LS});
+Stretch.area($('home'),{when:()=>!wideUI(),items:()=>[$('title'),$('go'),$('free'),$('bk1'),$('gear'),LS,$('lh'),$('parts'),$('chs'),...kids($('grid'),'.tile'),$('films')],parent:e=>e!==LS&&LS.contains(e)?LS:null,still:e=>e===LS,feel:wet('list')});
 Stretch.area(LS,{when:wideUI,items:()=>[$('lh'),$('parts'),$('chs'),...kids($('grid'),'.tile'),$('films')]});
-setA=Stretch.area(setIn,{items:()=>kids(setIn,'h3,.seg,.sl,.sw,#pv,.rst').filter(e=>e.offsetWidth)});
-const shopIn=$('shg').parentElement;Stretch.area(shopIn,{items:()=>[...$('shg').children]});
+setA=Stretch.area(setIn,{items:()=>kids(setIn,'h3,.seg,.sl,.sw,#pv,.rst,#sdb,#svb,#svx,#bpb').filter(e=>e.offsetWidth&&(e.id==='bpb'||!e.closest('#bpb'))),feel:wet('set')});
+const shopIn=$('shg').parentElement;Stretch.area(shopIn,{items:()=>[...$('shg').children],feel:wet('shop')});
 const demoEdge=()=>{setA.settle();setA.kick(-1900,-1)}; // choosing a style shows it right away
 for(const f of['600 40px Fredoka','700 40px Fredoka'])document.fonts?.load(f,'A1');for(const f of['400 40px Mitr','600 40px Mitr'])document.fonts?.load(f,'ก');
 /* now playing: a small card slides in when the song changes */
