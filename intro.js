@@ -46,7 +46,7 @@ function cursor(){
   if(t>GO-.04){const e=t-GO+.04;x+=U*.62*e;y+=-U*.95*e+U*2.7*e*e;rot=e*e*7+e*2;z*=1+.25*Math.sin(cl(e/.5)*Math.PI)} // the spring sends the finger flying
   else if(t>.05)x+=Math.sin(t*95)*U*.004*sg(t,.05,.2);
   if(t>-.11){const k=sg(t,-.1,.3);if(k<1){disc(...tip(),U*(.02+.1*out(k)));o.strokeStyle=rgba('#ffffff',(1-k)*.8);o.lineWidth=U*.006*(1-k)+.5;o.stroke()}}
-  const[im,hx,hy]=hand?CUR.hand:CUR.arrow;if(!im.naturalWidth)return;o.save();o.translate(x,y);o.rotate(rot);o.scale(s*z,s*z);o.drawImage(im,-hx,-hy);o.restore()}
+  /* drawn by Nooby4, where it has arrived (cursor.js) */const since=t+.11;if(Cursor.draw(o,!hand?'idle':since>=0&&since<.16?'press':since>=.16&&since<.16+Cursor.long('release')?'release':'hover',since<.16?Math.max(0,since):since-.16,x,y,s*z*.86,{rot}))return;const[im,hx,hy]=hand?CUR.hand:CUR.arrow;if(!im.naturalWidth)return;o.save();o.translate(x,y);o.rotate(rot);o.scale(s*z,s*z);o.drawImage(im,-hx,-hy);o.restore()}
 /* ---- one circle ---- */
 function wait(dt){
   idle+=dt;o.fillStyle=COL[0][0];o.fillRect(0,0,W,H);const [,ink,ac]=COL[0],R=U*.1;
