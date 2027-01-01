@@ -77,6 +77,7 @@ const Hint=(()=>{
     },
     show(fresh){if(fresh||state!=='in')enter()},
     hide(){if(state!=='in')return;if(calm){state='off';el.style.visibility='hidden';return}state='out';t=0;start()},
+    /* no entrance: it lies there already */rest(){if(calm||state!=='in')return;measure();if(!W)return;t=1;y.x=y.t=y.v=0;w.x=w.t=W;h.x=h.t=H;for(const s of[w,h,top,side,press])s.v=0;top.x=top.t=side.x=side.t=press.x=press.t=0;newLines(0);for(const l of lines){l.a.x=l.a.t=1;l.a.v=0}paint()},
     get state(){return state}
   };
 })();

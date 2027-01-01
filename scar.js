@@ -26,7 +26,7 @@ function seat(n){n.sx=n.px;n.sy=n.py;if(Math.hypot(n.hx-n.px,n.hy-n.py)<88)for(c
 function desk(n){const s=h2(n.px|0,n.py|0,7),o=n.own||n.e,w=300,h=200;let best=null,bv=1e9;for(let a=0;a<20;a++)for(const r of[150,205,260]){const X=n.px+Math.cos(a*TAU/20)*r,Y=n.py+Math.sin(a*TAU/20)*r;let v=r/900;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(openAt(L,X+i*w/6,Y+j*h/6))v+=1/14;if(nests.some(q=>q.win&&Math.hypot(q.win.x-X,q.win.y-Y)<330))v+=9;if(v<bv){bv=v;best=[X,Y]}}
   const name=({sp:'SPIKES',saw:'SAWBLADE',press:'PRESS',beam:'LASER',spin:'LASER2',mine:'MINES',hole:'GRAVITY'}[o.k]||String(o.k).toUpperCase())+'.EXE';return{x:best[0],y:best[1],t:new Win.Trail(Win.error(name,s),s,340,bv>1.6?170:215)}}
 function begin(m,o){L=m;nests=[];stains=[];burns=[];bolts=[];chips=[];on=!!o.live;for(const e of m.ents){e.off=0;e.bug=0}if(!on)return;
-  for(const p of o.posts){const w=wallNear(p.x,p.y);if(!w)continue;const n={hx:p.x,hy:p.y,px:w.x,py:w.y,nx:w.nx,ny:w.ny,k:1,to:1,e:p,own:null};seat(n);n.pud=pool(n.sx+w.nx*8,n.sy+w.ny*8,52);n.pud.f=52;
+  for(const p of o.posts){const w=wallNear(p.x,p.y);if(!w)continue;const n={hx:p.x,hy:p.y,px:w.x,py:w.y,nx:w.nx,ny:w.ny,k:1,to:1,e:p,own:null};seat(n);n.pud=pool(n.sx+w.nx*8,n.sy+w.ny*8,52);n.pud.f=52;n.pud.own=n.eye;
     if(o.eye){n.quiet=1;nests.push(n);continue}
     let bd=430;for(const e of m.ents){if(!BREAK[e.k]||e.bug)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd&&o.clear(p.x,p.y,e.x+(e.sx||0)*20,e.y+(e.sy||0)*20)){bd=d;n.own=e}}
     if(n.own){n.own.bug=1;n.own.off=.001;n.own.bt=R(0,9)}nests.push(n);n.win=desk(n)}}
@@ -70,11 +70,13 @@ function hurt(x,cv,D,W,H,z,X,Y,r,k,S,cascade){
     for(const q of Tear.clump(Math.random()*1e9|0,0,0,1000,840,{cell:62,unit:7,fill:.3+.3*k,far:200*k}))A.push([q.x/1000,.08+q.y/1000,q.w/1000,q.h/1000,(q.x+q.dx)/1000,.08+(q.y+q.dy)/1000]);if(A.length>34)A.length=34;
     if(cascade&&Math.random()<.75){const w=R(.26,.38),h=R(.16,.26),u=R(.1,.6),v=R(.1,.6),dx=R(.028,.05)*(Math.random()<.5?-1:1),dy=R(.028,.05);for(let i=1;i<7;i++)A.push([u,v,w,h,u+dx*i,v+dy*i,1])}}
   stale(x,cv,D,z,x0,y0,s,k);
-  const p=(a)=>Math.round(a*s);for(const[u,v,w,h,a,c,f]of z.cut){const X1=x0+p(a),Y1=y0+p(c),w1=Math.max(2,p(w)),h1=Math.max(2,p(h));if(!Sight.all&&(X1+w1+9<0||Y1+h1+9<0||X1-9>cv.width||Y1-9>cv.height))continue;if(f){x.fillStyle='#050507';x.fillRect(X1-2*D,Y1-2*D,w1+4*D,h1+4*D)}x.drawImage(b.c,p(u),p(v),w1,h1,X1,Y1,w1,h1)}
-  const q=Math.max(3,Q*S*D|0);for(let i=0,n=5+k*12|0;i<n;i++){const j=tick>>1,a=h2(i,j,31)*TAU,d=h2(i,j,32)*s*.5;x.fillStyle=['#050507','#fff','#050507','#ff2850'][h2(i,j,33)*3.2|0];x.fillRect(x0+s/2+Math.round(Math.cos(a)*d/q)*q,y0+s/2+Math.round(Math.sin(a)*d/q)*q,q*(1+(h2(i,j,34)*4|0)),q)}}
+  const p=(a)=>Math.round(a*s);for(const[u,v,w,h,a,c]of z.cut){const X1=x0+p(a),Y1=y0+p(c),w1=Math.max(2,p(w)),h1=Math.max(2,p(h));if(!Sight.all&&(X1+w1+9<0||Y1+h1+9<0||X1-9>cv.width||Y1-9>cv.height))continue;x.drawImage(b.c,p(u),p(v),w1,h1,X1,Y1,w1,h1)}
+  const q=Math.max(3,Q*S*D|0);for(let i=0,n=5+k*12|0;i<n;i++){const j=tick>>1,a=h2(i,j,31)*TAU,d=h2(i,j,32)*s*.5,X1=x0+s/2+Math.round(Math.cos(a)*d/q)*q,Y1=y0+s/2+Math.round(Math.sin(a)*d/q)*q,w1=q*(1+(h2(i,j,34)*6|0));/* one column of the picture, read again and again */x.drawImage(b.c,cl(X1-x0-h2(i,j,33)*q*5,0,s-2)|0,cl(Y1-y0,0,s-q-1)|0,1,q,X1|0,Y1|0,w1,q)}}
 function draw(x,cv,D,W,H,pos,S,tear){
   if(!on||calm||!tear)return;x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;let n=0;
   for(const b of burns){if(n>2)break;const[X,Y]=pos(b.x,b.y);if(X<-80||Y<-80||X>W+80||Y>H+80)continue;n++;const k=cl(b.t/1.4,0,1);if(k>.5||h2(tick,b.x|0,5)<k*1.6)hurt(x,cv,D,W,H,b,X,Y,b.r*(.6+.4*k),k,S)}
   for(const q of nests){if(q.quiet||q.k<.06||n>2)continue;const[X,Y]=pos((q.hx+q.px)/2,(q.hy+q.py)/2);if(X<-130*S||Y<-130*S||X>W+130*S||Y>H+130*S)continue;n++;if(h2(tick>>2,q.hx|0,6)>.9)continue;hurt(x,cv,D,W,H,q,X,Y,118,q.k*.8,S,1)}x.restore()}
-return{begin,step,time,burn,zap,stain,near,front,windows,/* where the walls lose their texture: [x,y,radius,how much] */get src(){return on?nests.filter(n=>!n.quiet).map(n=>[n.px,n.py,n.e.gone?190:270,n.e.gone?.34:.6]):[]},sparks,draw,get dbg(){return{nests,stains,burns,bolts,chips}}};
+/* the slime that is in the picture, for rift.js */
+const pools=v=>on?stains.concat(nests.map(n=>n.pud)).filter(p=>!(p.x<v[0]-330||p.x>v[2]+330||p.y<v[1]-330||p.y>v[3]+330)&&p.k>=0).map(p=>({u:p.u,w:p.f0.w,h:p.f0.h,x0:p.f0.x0,y0:p.f0.y0,q:C8,c:p.c,a:0,b:0,aw:p.f0.w,ah:p.f0.h,eye:p.own?[p.own.x+p.own.gx,p.own.y+p.own.gy,62]:null})):[];
+return{begin,step,time,pools,burn,zap,stain,near,front,windows,/* where the walls lose their texture: [x,y,radius,how much] */get src(){return on?nests.filter(n=>!n.quiet).map(n=>[n.px,n.py,n.e.gone?190:270,n.e.gone?.34:.6]):[]},sparks,draw,get dbg(){return{nests,stains,burns,bolts,chips}}};
 })();

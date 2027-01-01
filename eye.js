@@ -72,7 +72,7 @@ function goo(x,vx0,vy0,vx1,vy1){
 function flood(u32,w,h,f,F,i0,j0,tick,amp,fd){let a0=w,b0=h,a1=-1,b1=-1;
   const t=tick/12,tk=tick>>1,K=0xff000000,far=calm?0:270,S1=new Float32Array(w);for(let i=0;i<w;i++)S1[i]=Math.sin((i+i0)*.23+t*1.7)*13;
   for(let j=0;j<h;j++){const J=j+j0,s2=Math.sin(J*.29-t*1.3)*12;for(let i=0;i<w;i++){const I=i+i0,g=fd?fd(f.x0+(I+.5)*Q,f.y0+(J+.5)*Q,f.G[J*f.w+I]-F):f.G[J*f.w+I]-F;let v=0;
-    if(g<far){if(g<-70)v=K;else{const n=(S1[i]+s2+Math.sin((I+J)*.11+t*2.3)*14+(h2(I>>1,J>>1,tk)-.5)*20)*amp;v=g+n<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-46&&a>.972)v=0}else if(a>1-.02*(1-g/far))v=K}}}u32[j*w+i]=v;if(v){if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;b1=j}}}return[a0,b0,a1,b1]}
+    if(g<far){if(g<-70)v=K;else{const n=(S1[i]+s2+Math.sin((I+J)*.11+t*2.3)*14+(h2(I>>1,J>>1,tk)-.5)*20)*amp;v=g+n<0?K:0;if(!calm){const a=h2((I+(J&1)*2)/4|0,J,tk+(J%3));if(v){if(g>-46&&a>.972)v=0}else if(g<96&&a>1-.016*(1-g/96))v=K}/* (drops only close by: further out they were lines in the picture, not slime) */}}u32[j*w+i]=v;if(v){if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;b1=j}}}return[a0,b0,a1,b1]}
 function lay(x,f,g){if(g.w<1)return;x.save();x.imageSmoothingEnabled=false;x.drawImage(gc,g.a,g.b,g.w,g.h,f.x0+(g.i0+g.a)*Q,f.y0+(g.j0+g.b)*Q,g.w*Q,g.h*Q);x.restore()}
 
 /* ---------- the eye, on its own small grid ---------- */
@@ -124,12 +124,12 @@ function plan(W,H,cx,cy,R){strips=[];const seed=()=>Math.random()*1e9|0,put=(x,y
   if(strips.length>240){const k=240/strips.length;strips=strips.filter(()=>Math.random()<k)}}
 /* reading the big canvas back is the dearest thing in the whole frame, so it is done only when the strips change (about twelve times a second)
    and only for the part they need. In between the strips hold their old picture, which is what a torn screen does anyway */
-function grab(cv,D){if(tc.width!==cv.width||tc.height!==cv.height){tc.width=cv.width;tc.height=cv.height}let a=1e9,b=1e9,c=0,d=0;for(const s of strips)if(s.k<=.93){a=Math.min(a,s.x);b=Math.min(b,s.y);c=Math.max(c,s.x+s.w);d=Math.max(d,s.y+s.h)}
+function grab(cv,D){if(tc.width!==cv.width||tc.height!==cv.height){tc.width=cv.width;tc.height=cv.height}let a=1e9,b=1e9,c=0,d=0;for(const s of strips){a=Math.min(a,s.x);b=Math.min(b,s.y);c=Math.max(c,s.x+s.w);d=Math.max(d,s.y+s.h)}
   a=cl(a*D|0,0,cv.width);b=cl(b*D|0,0,cv.height);c=cl(Math.ceil(c*D)+2,0,cv.width)-a;d=cl(Math.ceil(d*D)+2,0,cv.height)-b;if(c>0&&d>0)tx.drawImage(cv,a,b,c,d,a,b,c,d)}
 function tear(x,cv,D,W,H,cx,cy,R,real){
   full=Math.max(0,full-real*1.5);if(calm||!env.tear()||power<.07&&full<.03)return;hold-=real;if(hold<=0){hold=rnd(.045,Math.random()<.25?.24:.1);if(Math.random()<.2)strips=[];else{plan(W,H,cx,cy,R);grab(cv,D);if(full>.25||Math.random()<.2)Shatter.see('tear',Math.max(power*.7,full),hold+.08)}}if(!strips.length)return;
   x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;
-  for(const s of strips){const sx=cl(s.x*D|0,0,cv.width-2),sy=cl(s.y*D|0,0,cv.height-2),w=Math.min(cv.width-sx,Math.max(2,s.w*D|0)),h=Math.min(cv.height-sy,Math.max(2,s.h*D|0));if(s.k>.93){x.fillStyle=s.k>.975?'#fff':'#000';x.fillRect(sx,sy,w,Math.min(h,5*D))}else x.drawImage(tc,sx,sy,w,h,sx+s.dx*D|0,sy+s.dy*D|0,w,h)}
+  for(const s of strips){const sx=cl(s.x*D|0,0,cv.width-2),sy=cl(s.y*D|0,0,cv.height-2),w=Math.min(cv.width-sx,Math.max(2,s.w*D|0)),h=Math.min(cv.height-sy,Math.max(2,s.h*D|0));if(s.k>.93)/* one column, drawn out */x.drawImage(tc,sx,sy,1,h,sx,sy,w,h);else x.drawImage(tc,sx,sy,w,h,sx+s.dx*D|0,sy+s.dy*D|0,w,h)}
   x.restore()}
 
 /* ---------- sound: its own noises, and the song coming apart ---------- */
@@ -212,5 +212,5 @@ function rip(x,cv,D,W,H,cx,cy,R,real,p){power=p;if(Math.random()<real*p*2.4)burs
 /* what a deleted process costs it */
 function hurt(n){if(!on||end)return;stun=Math.max(stun,.7+.2*n);F-=60+20*Math.min(3,n);burst(.35);eye.gx=rnd(-26,26)}
 let hushed=false;
-return{lead(v){lead=v;if(!v)gaze=null},reveal(){seen=true;env.paint()},dist:(x,y)=>cell(L.F.D,x,y),jolt:v=>burst(v),lids,crisp,field,flood,still,mind,iris,look,hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p,d)=>sound.song(r,p,d),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
+return{lead(v){lead=v;if(!v)gaze=null},reveal(){seen=true;env.paint()},dist:(x,y)=>cell(L.F.D,x,y),jolt:v=>burst(v),lids,crisp,field,flood,still,mind,iris,look,hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p,d)=>sound.song(r,p,d),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,/* the slime as rift.js wants it */get slab(){const g=gt;return on&&g&&g.w>0&&u32?{u:u32,w:gc.width,h:gc.height,x0:g.f.x0+g.i0*Q,y0:g.f.y0+g.j0*Q,q:Q,c:gc,a:g.a,b:g.b,aw:g.w,ah:g.h,eye:[eye.x,eye.y,84*(eye.big||1)]}:null},get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
 })();
