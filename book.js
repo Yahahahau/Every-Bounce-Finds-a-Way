@@ -26,7 +26,7 @@ function html(i){const p=P[i],s=p.sec<0?{n:6,c:'#3a5fff',i:'#fff'}:SEC[p.sec],f=
   if(p.img)m=`<div class="im ${p.sq?'sq':''}"><div class="vin"><img src="${DIR}${p.img}.jpg" alt="" draggable="false"></div>${ringSvg}${p.hud?p.hud.map(([x,y],j)=>`<b style="left:${x}%;top:${y}%;--i:${j}">${j+1}</b>`).join(''):''}</div>`;
   /* a map that is being made: see world.js */
   if(p.map)m=`<div class="im"><div class="vin">${live('map:'+p.map,352,235)}</div>${ringSvg}</div>`;
-  if(p.themes)return H2+tx+`<div class="th12">${DEEP.map((d,j)=>{const c=PALS[d.ch][j%3];return`<div style="background:${c[0]};color:${c[1]};--a:${c[2]}"><i>${d.from+1}+</i><b>${L?d.e:d.n}</b></div>`}).join('')}</div>${f}`;
+  if(p.themes)return H2+tx+`<div class="th12${DEEP.length>12?' many':''}">${DEEP.map((d,j)=>{const c=PALS[d.ch][j%3];return`<div style="background:${c[0]};color:${c[1]};--a:${c[2]}"><i>${d.from+1}+</i><b>${L?d.e:d.n}</b></div>`}).join('')}</div>${f}`;
   if(p.rooms)return H2+tx+`<div class="ch6 rm">${p.rooms.map((v,j)=>`<button data-lv="${PART2+j}"><img src="${DIR}pz_${v}.jpg" alt="" draggable="false"><b>${PART2+j+1} ${env.say(ROOM_[j][0])}</b></button>`).join('')}</div>${f}`;
   if(p.tows)return H2+tx+`<div class="ch6 rm">${TOWN.map(([n],j)=>`<button data-lv="${PART3+j}"><img src="${DIR}tw_l${PART3+j+1}.jpg" alt="" draggable="false"><b>${PART3+j+1} ${env.say(n)}</b></button>`).join('')}</div>${f}`;
   if(p.dusks)return H2+tx+`<div class="ch6 rm">${DUSK.map(([n],j)=>`<button data-lv="${PART4+j}"><img src="${DIR}nk_l${PART4+j+1}.jpg" alt="" draggable="false"><b>${PART4+j+1} ${env.say(n)}</b></button>`).join('')}</div>${f}`;

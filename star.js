@@ -7,7 +7,7 @@
 const Star=(()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2,FULL=10,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),mix=(a,b,k)=>a+(b-a)*k,$=id=>document.getElementById(id);
 const CANDY=['#ffd23f','#ff5c8a','#3a5fff','#5cf0c4'],INK='#15152b';
-let L=null,env=null,live=false,it=null,t=0,grace=0,cool=0,now=0,stop=0,shards=[],ghosts=[],gt=0,fail=0,failAt=[0,0],combo=0,comboT=0,lastS=-1,pop=0;
+let full=FULL,L=null,env=null,live=false,it=null,t=0,grace=0,cool=0,now=0,stop=0,shards=[],ghosts=[],gt=0,fail=0,failAt=[0,0],combo=0,comboT=0,lastS=-1,pop=0;
 
 /* ---- the polygon and the ball that beats it into shape: one loop is three seconds ---- */
 const KEY=[[0,90,[91,50,91,50,29,86,30,86,30,86,30,86,30,14,30,14]],[.1425,90,[91,50,91,50,29,86,30,86,30,86,30,86,30,14,30,14]],[.285,135,[91,50,91,50,50,91,50,91,50,91,50,91,9,50,50,9]],[.4275,162,[63,11,91,50,63,89,63,89,63,89,63,89,16,74,16,26]],[.57,180,[29,14,71,14,91,50,91,50,71,86,71,86,30,86,9,50]],[.7125,245.5,[13,32,41,10,76,18,91,50,76,83,76,83,41,90,13,68]],[.8,336.5,[20,21,50,8,80,21,90,50,80,80,50,91,21,79,8,51]],[1,450,[91,50,91,50,29,86,30,86,30,86,30,86,30,14,30,14]]];
@@ -22,26 +22,23 @@ function plan(m){const line=[];let d=0;for(const g of m.segs)for(let u=0;u<g.L;u
 function begin(m,o){L=m;live=!!o.live;env=o.env||env;t=grace=cool=stop=fail=pop=0;shards=[];ghosts=[];combo=0;hud(true);for(const d of m.doors)d.smash=0;it=null;if(!live||!o.want)return;if(m.core===undefined)m.core=plan(m);if(m.core){it={...m.core,got:0,s:1};for(const c of m.coins)if(Math.hypot(c.x-it.x,c.y-it.y)<46)c.got=1}}
 
 /* ---- rules, on game time ---- */
-const TRAPS={sp:1,saw:1,press:1,beam:1,spin:1,mine:1,hole:1};
+const TRAPS={sp:1,saw:1,press:1,beam:1,spin:1,mine:1,hole:1,pend:1,aimer:1,arc:1,echo:1,mimic:1};
 function step(dt,b){if(!live)return;cool-=dt;comboT-=dt;if(comboT<0)combo=0;
   if(it&&!it.got&&Math.hypot(b.x-it.x,b.y-it.y)<b.r+30){it.got=1;env.found(on)}
   if(grace>0)grace-=dt;if(t<=0)return;
   smash(b,b.r+9);gt-=dt;if(gt<0&&!calm){gt=.045;if(Math.hypot(b.vx,b.vy)>160)ghosts.push({x:b.x,y:b.y,t:1,i:ghosts.n=(ghosts.n||0)+1,s:now})}
   t-=dt;const s=Math.ceil(t);if(s!==lastS){lastS=s;pop=1;if(s>0&&s<=3)env.snd('low')}if(t<=0)over(b)}
-function on(){t=FULL;lastS=-1;grace=0;fail=0;pop=1;env.start();hud()}
+function on(){t=full=L.coreT||FULL;lastS=-1;grace=0;fail=0;pop=1;env.start();hud()}
 function over(b){t=0;grace=.9;smash(b,46);env.end();env.snd('end');for(let i=0;i<20;i++)bit(b.x,b.y,CANDY[i%4],rnd(5,12),3+i%4,300);hud()}
 /* STATIC got in: the shield does not end, it crashes */
 function broke(b){if(t<=0)return;t=0;grace=1.4;fail=1.5;failAt=[b.x,b.y];smash(b,40);env.end();env.crash();hud()}
-function smash(b,r){for(const e of L.ents){if(!TRAPS[e.k]||e.off||Math.abs(e.x-b.x)>420||Math.abs(e.y-b.y)>420||dread(e,b.x,b.y,env.time())>=r)continue;e.off=1;const at=e.k==='saw'?sawAt(e,env.time()):e.k==='mine'?mineAt(e,env.time()):e.k==='beam'||e.k==='spin'||e.k==='press'?[b.x,b.y]:[e.x+(e.sx||0)*20,e.y+(e.sy||0)*20];boom(e,at[0],at[1],b)}
-  for(const d of L.doors)if(!d.smash&&d.open<.75&&Math.abs(d.x-b.x)<d.hw+r&&Math.abs(d.y-b.y)<d.hh+r){d.smash=1;d.want=1;d.open=1;d.t=0;boom({k:'door',len:Math.max(d.hw,d.hh)*2,dx:d.hw>d.hh?1:0,dy:d.hw>d.hh?0:1,x:d.x,y:d.y},d.x,d.y,b)}}
+/* a trap breaks when it would have killed, and also when one runs into the thing itself while it sleeps */
+function smash(b,r){const T_=env.time();for(const e of L.ents){if(!TRAPS[e.k]||e.off||Math.abs(e.x-b.x)>420||Math.abs(e.y-b.y)>420||Math.min(dread(e,b.x,b.y,T_),Fresh.K[e.k]?Math.max(0,Fresh.body(e,b.x,b.y,T_)):1e9)>=r)continue;fell(e,b)}
+  for(const d of L.doors)if(!d.smash&&d.open<.75&&Math.abs(d.x-b.x)<d.hw+r&&Math.abs(d.y-b.y)<d.hh+r){d.smash=1;d.want=1;d.open=1;d.t=0;const X=cl(b.x,d.x-d.hw,d.x+d.hw),Y=cl(b.y,d.y-d.hh,d.y+d.hh);boom({k:d.glass?'glass':'door',hw:d.hw,hh:d.hh,len:Math.max(d.hw,d.hh)*2,dx:d.hw>d.hh?1:0,dy:d.hw>d.hh?0:1,x:d.x,y:d.y},X,Y,b)}}
+function fell(e,b){const T_=env.time();e.off=1;e.smashed=1;const at=e.k==='saw'?sawAt(e,T_):e.k==='mine'?mineAt(e,T_):e.k==='pend'?Fresh.bob(e,T_):e.k==='hole'||e.k==='mimic'?[e.x,e.y]:[b.x,b.y];boom(e,at[0],at[1],b)}
 function bit(x,y,c,r,n,v,a=rnd(0,TAU),w=0){if(calm)return;const s=v*rnd(.25,1);shards.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:rnd(.6,1.15),r,n,c,a:rnd(0,6),w:rnd(-9,9),l:w})}
-/* what is left of a trap still looks like the trap */
-function boom(e,X,Y,b){combo++;comboT=1.2;stop=calm?0:.05;env.hit(combo,X,Y,e.k);const c=e.k==='door'?'acc':'hz',A=Math.atan2(b.vy,b.vx),toss=(x,y,r,n,w)=>bit(x,y,c,r,n,520,A+rnd(-1.1,1.1),w);
-  if(e.k==='sp'){const n=Math.round(e.len/22);for(let i=0;i<n;i++){const a=-e.len/2+(i+.5)*e.len/n;toss(e.x+e.dx*a+e.sx*14,e.y+e.dy*a+e.sy*14,rnd(9,16),3)}}
-  else if(e.k==='door'){const n=Math.round(e.len/24);for(let i=0;i<n;i++){const a=-e.len/2+(i+.5)*e.len/n;toss(e.x+e.dx*a,e.y+e.dy*a,rnd(9,14),4)}}
-  else if(e.k==='beam'){for(let a=-e.half;a<=e.half;a+=20)toss(e.x+e.nx*a,e.y+e.ny*a,rnd(5,9),4,1)}
-  else if(e.k==='spin'){for(let i=0;i<e.arms;i++){const q=env.time()/e.per*TAU+i*TAU/e.arms;for(let d=20;d<e.len;d+=26)toss(e.x+Math.cos(q)*d,e.y+Math.sin(q)*d,rnd(5,9),4,1)}for(let i=0;i<7;i++)toss(e.x,e.y,rnd(9,15),5)}
-  else for(let i=0;i<13;i++)toss(X+rnd(-16,16),Y+rnd(-16,16),rnd(6,15),3+i%3)}
+/* how each of them comes apart: breaks.js */
+function boom(e,X,Y,b){combo++;comboT=1.2;stop=calm?0:.05;env.hit(combo,X,Y,e.k);Break.go(e,X,Y,b,env.time())}
 /* true: whatever is wrong here, it does not count now */
 function safe(b){if(t<=0&&grace<=0)return false;if(L.eye&&cool<=0&&env.touch(b))cool=.8;return true}
 
@@ -54,7 +51,7 @@ function draw(x,b,real,c){if(!live)return;now+=real;stop=Math.max(0,stop-real);p
   x.restore()}
 /* the shield: a shell that keeps changing its shape, with four colours that run out */
 function shell(x,b,real,c){if(!live)return;
-  if(t>0){const low=t<3,k=t/FULL,r=b.r*(1.95+.22*Math.sin(now*5)+pop*.5);x.save();x.lineJoin=x.lineCap='round';if(low&&(t*2.5%1)<.32&&!calm)x.globalAlpha=.35;shape(x,b.x,b.y,r,now*1.6);x.strokeStyle=c.ink;x.lineWidth=11;x.stroke();x.strokeStyle=c.bg;x.lineWidth=6;x.stroke();const n=low?1:4;for(let i=0;i<4;i++){const a0=i/4;if(a0>=k)break;x.save();x.beginPath();x.moveTo(b.x,b.y);x.arc(b.x,b.y,r*2,now*2.4+a0*TAU,now*2.4+Math.min(k,a0+.25)*TAU);x.closePath();x.clip();shape(x,b.x,b.y,r,now*1.6);x.strokeStyle=low?CANDY[1]:CANDY[i];x.lineWidth=6;x.stroke();x.restore()}x.restore()}
+  if(t>0){const low=t<3,k=t/full,r=b.r*(1.95+.22*Math.sin(now*5)+pop*.5);x.save();x.lineJoin=x.lineCap='round';if(low&&(t*2.5%1)<.32&&!calm)x.globalAlpha=.35;shape(x,b.x,b.y,r,now*1.6);x.strokeStyle=c.ink;x.lineWidth=11;x.stroke();x.strokeStyle=c.bg;x.lineWidth=6;x.stroke();const n=low?1:4;for(let i=0;i<4;i++){const a0=i/4;if(a0>=k)break;x.save();x.beginPath();x.moveTo(b.x,b.y);x.arc(b.x,b.y,r*2,now*2.4+a0*TAU,now*2.4+Math.min(k,a0+.25)*TAU);x.closePath();x.clip();shape(x,b.x,b.y,r,now*1.6);x.strokeStyle=low?CANDY[1]:CANDY[i];x.lineWidth=6;x.stroke();x.restore()}x.restore()}
   if(fail>0){fail-=real;const u=1.5-fail,n=9,R=b.r*2.6;x.save();x.translate(b.x,b.y);const f=Math.floor(now*14);for(let i=0;i<n;i++){const a=(Math.sin(f*7.1+i*31.7)*43758)%1,y=(i-n/2)*R*2/n,w=Math.sqrt(Math.max(0,R*R-y*y))*2;if(a>.55-u*.25)continue;x.fillStyle=['#000','#fff',CANDY[1],CANDY[2]][(i+f)%4];x.globalAlpha=cl(fail*1.6,0,1);x.fillRect(-w/2+a*46*(1+u),y,w,R*2/n-3)}x.restore()}}
 
 function windows(x,b){if(!live||fail<=0)return;const u=1.5-fail,R=b.r*2.6;const d=Win.dialog({title:'SHIELD.EXE',icon:'x',text:'SHIELD.EXE has stopped working.',buttons:['Close']}),z=Win.unit(x);for(let i=0;i<Math.min(7,u*12|0);i++)Win.put(x,d,b.x+(i-3)*7*z,b.y-R-80*z+i*7*z,Math.min(1,fail*4));}
@@ -68,7 +65,7 @@ function leave(){if(t<=0&&fail<=0&&pw.hidden)return;if(t>0){t=0;grace=.9;env.end
   for(const q of pw.children)q.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.3)'}],{duration:190,fill:'forwards',easing:'ease-in'}).onfinish=e=>setTimeout(()=>e.target.cancel(),760);
   const cut=(w)=>`inset(0 ${Math.max(0,r.width/2-w)}px round ${h}px)`;
   pw.animate([{clipPath:cut(r.width/2),transform:'none'},{clipPath:cut(r.width/2),transform:'scale(1.08,.86)',offset:.14},{clipPath:cut(h),transform:'scale(.9,1.12)',offset:.4,easing:'cubic-bezier(.5,-.5,.9,.6)'},{clipPath:cut(h),transform:`translate(${dx*.1}px,${-26}px) scale(1.05,.95)`,offset:.58,easing:'cubic-bezier(.6,0,.9,.5)'},{clipPath:cut(h),transform:`translate(${dx}px,${dy}px) scale(.05)`}],{duration:720,fill:'forwards'}).onfinish=e=>{go();e.target.cancel()}}
-function frame(){if(state!=='on')return;run.style.strokeDasharray=(t/FULL*100).toFixed(1)+' 100';const s=Math.ceil(t);if(s!==shown){shown=s;num.textContent=s;pw.classList.toggle('low',s<=3);if(!calm&&num.animate)num.animate([{transform:'scale(1.55,.7)'},{transform:'scale(.86,1.2)',offset:.4},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.9,.3,1)'})}pg.clearRect(0,0,80,80);const c=getComputedStyle(pw).color;pg.fillStyle=c;shape(pg,40,50,25,now*1.4);pg.fill();const[h]=hop(now*1.4);pg.beginPath();pg.arc(40,18-h*9,7,0,TAU);pg.fill()}
+function frame(){if(state!=='on')return;run.style.strokeDasharray=(t/full*100).toFixed(1)+' 100';const s=Math.ceil(t);if(s!==shown){shown=s;num.textContent=s;pw.classList.toggle('low',s<=3);if(!calm&&num.animate)num.animate([{transform:'scale(1.55,.7)'},{transform:'scale(.86,1.2)',offset:.4},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.9,.3,1)'})}pg.clearRect(0,0,80,80);const c=getComputedStyle(pw).color;pg.fillStyle=c;shape(pg,40,50,25,now*1.4);pg.fill();const[h]=hop(now*1.4);pg.beginPath();pg.arc(40,18-h*9,7,0,TAU);pg.fill()}
 
 /* ---- the card Blue holds up ---- */
 const card=document.createElement('section');card.id='core';card.hidden=true;card.setAttribute('role','dialog');
@@ -89,5 +86,5 @@ function page(real,blue){if(card.hidden)return;ct+=real;const d=Math.min(View.dp
     else{const e=mob[i-1];e.lx=Math.sin(ct*1.7+i);e.ly=.3;const z=3.4,G=Imps.sprite(e,0),j=i===2&&!calm?Math.round(Math.sin(ct*31)*2):0,gone=i===1&&ct%3>2.1;for(let a=0;a<30;a++)for(let b=0;b<30;b++){const v=G[a*30+b];if(!v)continue;const sx=gone?((a*7+b*13)%11-5)*(ct%3-2.1)*34:0,sy=gone?((a*3+b*5)%9-3)*(ct%3-2.1)*40:0;g.fillStyle=['','#000','#fff','#ff2850'][v];g.fillRect(9+b*z+sx+(i===2&&(a>>2)%3===((ct*9|0)%3)?j*3:j),9+a*z+sy,z+.3,z+.3)}}});
   /* Blue looks over the edge, with room for both of his hands, and with or without pixels like everywhere else */{const g=bl.getContext('2d'),k=6;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,336,186);(rg=rg||Rig.make()).draw(g,28*k,35*k,9*k,Rig.play('cheer',ct),{slot:'core'})}}
 let rg=null;
-return{begin,leave,step,safe,draw,shell,windows,frame,open,page,broke,shape,hop,on,FULL,get god(){return live&&t>0},get slow(){return stop>0?.12:1},get left(){return t},get reading(){return!card.hidden},get item(){return it},get dbg(){return{t,grace,fail,it,shards:shards.length,combo}},set left(v){t=v}};
+return{begin,leave,step,fell(e){if(t>0||grace>0||L.harmless)fell(e,{x:e.x,y:e.y,vx:0,vy:0})},safe,draw,shell,windows,frame,open,page,broke,shape,hop,on,FULL,get god(){return live&&t>0},get slow(){return stop>0?.12:1},get left(){return t},get reading(){return!card.hidden},get item(){return it},get dbg(){return{t,grace,fail,it,shards:shards.length,combo}},set left(v){t=v}};
 })();

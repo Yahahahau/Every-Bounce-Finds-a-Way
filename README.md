@@ -12,6 +12,7 @@ Hold anywhere to aim (time slows down), pull back, let go. Short pulls go gently
 - Chapter 2, "Riddle of the Keys": five kinds of puzzle door, stone dice, mirrors and light, floating moulds. No traps, no dying
 - Chapter 3, "Behind the Smile": a town where everybody has to smile. Yellow walls are solid while **smiley** faces you, purple ones when it turns its back. Cameras, masks, laughter, a looking glass, a chase, a throat and a boss. What smiley says depends on the skin you wear
 - Chapter 4, "Where There Is No Light": twelve levels in the dark. Blue lends a hand that carries a lantern, and the lantern swings from real forces. Aiming draws the light together into a beam. Shadows are cast by walls, blades and spikes; some of them are alive, and one of them is yours. The songs play slower and lower down there
+- The endless dive: sixteen themes, and every third floor is an odd one: rooms of puzzling doors, a cell with a clock, two roads, or a hall where everything may be broken
 - Coins, skins and trails
 - **Blue**, a small pixel friend who helps when a trap keeps beating you
 - **EyE**, who owns the last level of every zone in chapter 1 and sometimes turns up elsewhere. Do not leave the results screen open too long.
@@ -66,6 +67,10 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `sheet.js` | The physics of a turning page: 289 points with weight, stiffness and air, held by one hand. `leaf.js` gives it its picture, light and shadow |
 | `soundcare.js` | Listens whether the game can be heard. If the phone takes the sound away it wakes the audio engine or builds a new one, and the song goes on where it was. Also the sound card in the settings |
 | `lip.js` | The wet top edge of the sheets: a row of points that pull on each other, so waves run, come back from the corners and cross |
+| `odd.js` | The odd floors of the endless mode: puzzling doors (six tricks), the cell, two roads, the smash hall |
+| `fresh.js` | Six traps of the endless mode: pendulum, watching eye, lightning, echo, glass, false coin |
+| `breaks.js` | What every kind of trap does when it is broken: each comes apart in its own way |
+| `hue.js` | Ground colours that change along an endless floor |
 | `hold.js` | Keeps the system from answering a long press: no selection frame, magnifier, picture menu or dragged ghost, on the whole page. Text fields stay selectable |
 | `cursor.js`, `cursor/` | The animated cursor, drawn by Nooby4 and read straight from an Adobe Animate texture atlas (`Animation.json`, `spritemap1.json`, `spritemap1.png`). `cursor/points.json` holds the exact point that clicks, for every pose |
 | `silk.js` | Blue without pixels: the same poses drawn as smooth shapes and moved in every frame, with weight, overlap and squash and stretch. Switched on by turning the pixel filter off in the settings |

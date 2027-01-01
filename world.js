@@ -12,7 +12,8 @@ function tryGrow(sp,seed){
   const free=(x0,y0,x1,y1)=>{for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)if(isOpen(x,y))return false;return true};
   let d=sp.d,cx=0,cy=0,dx=1,dy=0,ph=2;carve(-2,-2,2,2);const flip=V&&r()<.5?-1:1,WAY=V&&SHAPE[V.shape];
   /* 1. the zigzag */
-  if(V){/* endless floors: a way with a character of its own, and halls where it turns */
+  const F=sp.odd&&Odd.way(sp,r);/* two roads (odd.js): drawn up, not grown */
+  if(F){for(const s of F){const X=(u,v)=>[s.x+s.dx*u-s.dy*v,s.y+s.dy*u+s.dx*v];carve(...X(0,-s.h),...X(s.L,s.h));const z=s.end;carve(s.x+s.dx*s.L-z,s.y+s.dy*s.L-z,s.x+s.dx*s.L+z,s.y+s.dy*s.L+z);segs.push(s);cx=s.x+s.dx*s.L;cy=s.y+s.dy*s.L}}else if(V){/* endless floors: a way with a character of its own, and halls where it turns */
     for(let i=0;i<sp.n;i++){let done=false;for(let k=0;k<30&&!done;k++){let nx,ny;const q0=WAY.side.length?WAY.side[i%WAY.side.length]*flip:0,sd=q0&&k<14?q0:r()<.5?1:-1;
       if(i===0){[nx,ny]=pick([[1,0],[1,0],[0,-1],[0,1]])}else if(r()<WAY.turn||k>20){nx=-dy*sd;ny=dx*sd}else{nx=dx;ny=dy}
       const h=r()<WAY.thin+(d>.6?.12:0)?1:2,H=i>0&&i<sp.n-1&&k<16&&r()<V.room?3:0,[l0,l1]=WAY.L[i%WAY.L.length],L=ri(l0,l1)+(H?2:0)+(ph>2?1:0),m=Math.max(h,ph),q=h+2,a=m+2,b=L+q+1,X=(u,v)=>[cx+nx*u-ny*v,cy+ny*u+nx*v];
@@ -50,6 +51,8 @@ function tryGrow(sp,seed){
   /* only below, in the endless maze: a comb of spikes with a winding gap, and a row of small saws that runs like a wave */
   GAD.comb=(s,a,b)=>{const p=r()*6,W_=half(s)*2,gap=2.5-.5*d;if(s.h===1)return GAD.spikes(s,a,b);for(let u=a+.4;u<=b;u+=1.15){const c=Math.sin(u*.75+p)*(W_-gap)/2,up=W_/2+c-gap/2,dn=W_/2-c-gap/2;if(up>.45)spikes(s,u,-1,1,{h:up*T});if(dn>.45)spikes(s,u,1,1,{h:dn*T})}};
   GAD.sweep=(s,a,b)=>{const n=Math.max(2,Math.min(5,Math.round((b-a)/1.6))),p=per(3.4,2.3),v=half(s)*.8;for(let i=0;i<n;i++)add('saw',s,a+(b-a)*(i+.5)/n,0,{r:T*(s.h===1?.34:.42),ax:-s.dy*v*T,ay:s.dx*v*T,per:p,ph:i*.13})};
+  const panes=[],mkPane=(s,u,v,hl,across)=>{const[x,y]=W(s,u,v),q=Math.sign(v),o=(half(s)-Math.abs(v))*T;panes.push({x,y,hw:s.dx?hl*T:5,hh:s.dx?5:hl*T,...(across?{hw:s.dx?5:hl*T,hh:s.dx?hl*T:5}:{}),glass:1,float:!across,to:[-s.dy*q*o,s.dx*q*o],open:0,want:0,t:0,shake:0,dir:s.dx+s.dy})};
+  Object.assign(GAD,Fresh.gens({add,spikes,half,r,ri,pick,lvl:()=>d,W,per,panes,mkPane,GAD}));
   /* what the corridor itself does, before anything is put into it */
   const cell=(s,u,v)=>key(s.x+s.dx*u-s.dy*v+2048,s.y+s.dy*u+s.dx*v+2048),FORM={
     islands(s,a,b){let q=r()<.5?1:-1;for(let u=Math.ceil(a+.6);u<=b-.4;u+=3){const v=r()<.45?0:q;q=-q;open.delete(cell(s,u,v));if(r()<.4&&u+1<=b)open.delete(cell(s,u+1,v))}},
@@ -61,17 +64,19 @@ function tryGrow(sp,seed){
   let was='',form0='';const plan=(s,i,a,b)=>{/* rises to two thirds of the way, breathes at the checkpoints, never the same twice running */
     const u=i/(sp.n-1||1),top=1-Math.abs(u-.68)/.68;d=Math.max(.03,Math.min(1,sp.d*(.6+.55*Math.max(0,top))-(sinceCp===0&&i?.12:0)));const long=b-a>=4.6;let f='';if(i>0&&long&&r()<V.form){const c=(s.h===2?['islands','slalom','neck','bulge','islands']:['bulge']).filter(q=>q!==form0);if(c.length)f=pick(c)}form0=f;
     if(f&&FORM[f](s,a,b)===0)f='';s.form=f;const fits=f?FITS[f].filter(q=>V.all.includes(q)):V.all;let c=(r()<.62?V.main:V.all).filter(q=>fits.includes(q)&&q!==was);if(!c.length)c=fits.filter(q=>q!==was);if(!c.length)c=f==='slalom'?['']:fits.length?fits:['spikes'];return was=pick(c)};
-  segs.forEach((s,i)=>{s.legs=[];const a=s.ph+1.2,b=s.L-(s.end||s.h)-1.2-(i===sp.n-1?1:0);let g;
-    if(i>0&&puzzles.length&&++since>=every&&s.L>=9){g=puzzles.shift();since=0;was=g}else g=V?plan(s,i,a,b):i===0?sp.g[0]:next();s.g=g;if(b-a>=1.5&&g)GAD[g](s,a,b);if(s.hall&&!s.pil&&d>.12&&V.all.some(q=>/saw|rail|orbit|sweep/.test(q))){const n=d>.55?3:2,p=per(5.4,3.8)*(r()<.5?1:-1);for(let j=0;j<n;j++)add('saw',s,s.L,0,{r:T*.4,orb:T*2.45,per:p,ph:j/n,cw:1})}
-    route.push(...s.legs,{x:(s.x+s.dx*s.L)*T,y:(s.y+s.dy*s.L)*T,joint:1});
-    if(++sinceCp>=(d<.4?3:4)&&i<sp.n-1){sinceCp=0;cps.push({x:(s.x+s.dx*s.L)*T,y:(s.y+s.dy*s.L)*T,on:0})}});
+  const risky=[];segs.forEach((s,i)=>{s.legs=[];const a=s.ph+1.2,b=s.L-(s.end||s.h)-1.2-(i===sp.n-1?1:0);let g;
+    if(i>0&&puzzles.length&&++since>=every&&s.L>=9){g=puzzles.shift();since=0;was=g}else g=V?plan(s,i,a,b):i===0?sp.g[0]:next();s.g=g;
+    if(F){d=s.d;/* room for what is written at the fork */const fork=s.road==='risk'||s.road==='safe'&&segs[i+1].road==='safe'&&segs[i+1].dx,a=s.ph+1.2+(fork?1.7:0),Q=s.road==='risk'?Math.max(2,Math.round((b-a)/5.5)):1,w=(b-a)/Q;let last='';if(s.road||i)for(let j=0;j<Q;j++){const c=(s.road==='risk'?sp.risk:sp.g).filter(q=>q!==last),k=pick(c);last=k;GAD[k](s,a+w*j+(j?.45:0),a+w*(j+1)-(j<Q-1?.45:0))}}
+    else if(b-a>=1.5&&g)GAD[g](s,a,b);if(s.hall&&!s.pil&&d>.12&&V.all.some(q=>/saw|rail|orbit|sweep/.test(q))){const n=d>.55?3:2,p=per(5.4,3.8)*(r()<.5?1:-1);for(let j=0;j<n;j++)add('saw',s,s.L,0,{r:T*.4,orb:T*2.45,per:p,ph:j/n,cw:1})}
+    const J=[...s.legs,{x:(s.x+s.dx*s.L)*T,y:(s.y+s.dy*s.L)*T,joint:1}];if(s.road!=='risk')route.push(...J);if(s.road!=='safe')risky.push(...J);
+    if(F?s.cp:++sinceCp>=(d<.4?3:4)&&i<sp.n-1){sinceCp=0;cps.push({x:(s.x+s.dx*s.L)*T,y:(s.y+s.dy*s.L)*T,on:0})}});
   /* 3. three gems, off the beaten track */
   const cand=segs.map((s,i)=>i).filter(i=>i>0);for(let i=cand.length;i-->1;){const j=ri(0,i);[cand[i],cand[j]]=[cand[j],cand[i]]}
   for(const want of[1,0])for(const i of cand){if(gems.length>=3)break;const s=segs[i];if(s.gem)continue;if(want){if(/door|timer|warp|spin|photo|smile|bare|laugh|fear|anger|both/.test(s.g)||s.form==='neck')continue;const u=Math.round(s.L*.5),o=alcove(s,u,r()<.5?1:-1,3)||alcove(s,u,1,3)||alcove(s,u,-1,3);if(!o)continue;s.gem=1;for(let k=ents.length;k--;){const e=ents[k];if(e.k==='sp'&&Math.hypot(e.x-o.mouth[0]*T,e.y-o.mouth[1]*T)<e.len/2+T*1.7)ents.splice(k,1);else if(e.k==='press'&&Math.hypot(e.x-o.mouth[0]*T,e.y-o.mouth[1]*T)<T*2.4)ents.splice(k,1);else if(e.k==='beam'&&Math.abs((e.x-o.x)*s.dx+(e.y-o.y)*s.dy)<T*1.7)ents.splice(k,1)}gems.push({x:o.x,y:o.y,got:0})}else{const[x,y]=W(s,s.L,0);s.gem=1;if(cps.some(c=>c.x===x&&c.y===y))continue;gems.push({x:x+(r()<.5?1:-1)*T*.6,y:y+(r()<.5?1:-1)*T*.6,got:0})}}
   if(gems.length<3)return null;
   for(const g of gems)for(const e of ents)if(e.k==='saw'&&Math.hypot(e.x-g.x,e.y-g.y)<T*1.2)return null;
-  route.at(-1).exit=1;if(V){const air=(x,y)=>isOpen(Math.round(x/T),Math.round(y/T));/* nothing may sit in the rock, or run through it */for(let k=ents.length;k--;){const e=ents[k];if(e.k==='sp'||e.k==='sw'||e.k==='gate'||e.k==='flow'||e.k==='press')continue;let ok=air(e.x,e.y);if(ok&&e.k==='saw'&&!e.orb)for(let q=-1;q<=1&&ok;q+=.125)ok=air(e.x+e.ax*q*.92,e.y+e.ay*q*.92);if(ok&&e.k==='mine')ok=['1,0','-1,0','0,1','0,-1'].every(p=>{const[a,b]=p.split(',');return air(e.x+a*e.r,e.y+b*e.r)});if(!ok&&e.k!=='spin')ents.splice(k,1)}}
-  const L={sp,open,isOpen,segs,ents,doors,route,cps,gems,exit,start:{x:0,y:0},water:!!sp.water,chase:sp.chase||0};fitTraps(L);clearSpots(L);if(!sealDoors(L))return null;outline(L);distances(L);strew(L,seed);return L;
+  route.at(-1).exit=1;risky.at(-1).exit=1;if(V){const air=(x,y)=>isOpen(Math.round(x/T),Math.round(y/T));/* nothing may sit in the rock, or run through it */for(let k=ents.length;k--;){const e=ents[k];if(e.k==='sp'||e.k==='sw'||e.k==='gate'||e.k==='flow'||e.k==='press'||Fresh.K[e.k])continue;let ok=air(e.x,e.y);if(ok&&e.k==='saw'&&!e.orb)for(let q=-1;q<=1&&ok;q+=.125)ok=air(e.x+e.ax*q*.92,e.y+e.ay*q*.92);if(ok&&e.k==='mine')ok=['1,0','-1,0','0,1','0,-1'].every(p=>{const[a,b]=p.split(',');return air(e.x+a*e.r,e.y+b*e.r)});if(!ok&&e.k!=='spin')ents.splice(k,1)}}
+  const L={sp,open,isOpen,segs,ents,doors,route,cps,gems,exit,start:{x:0,y:0},water:!!sp.water,chase:sp.chase||0};fitTraps(L);clearSpots(L);if(!sealDoors(L))return null;if(panes.length)setPanes(L,panes);if(F)L.roads=[route,risky];if(sp.odd)L.odd=sp.odd;outline(L);distances(L);strew(L,seed);if(V)Fresh.disguise(L);if(F)Odd.roads(L);return L;
 }
 /* ---------- what an endless floor can look like ---------- */
 /* side: which way it turns, over and over ([]: as it likes). L: how long the straights are, in turn. thin: how often it is narrow */
@@ -79,6 +84,7 @@ const SHAPE={free:{side:[],turn:.86,L:[[8,12]],thin:.4},stairs:{side:[1,-1],turn
 const PILLARS=[[],[],[[2,2],[-2,2],[2,-2],[-2,-2]],[[2,0],[-2,0],[0,2],[0,-2]],[[2,2],[1,2],[2,1],[-2,-2],[-1,-2],[-2,-1]],[[2,2],[2,1],[-2,2],[-2,1],[2,-2],[2,-1],[-2,-2],[-2,-1]],[[2,2],[-2,-2]]];
 /* what goes with a corridor that is not just straight */
 const FITS={islands:['pops','spikes','laser','mines','flow','press'],slalom:['laser','flow','mines'],neck:['press','laser','spikes','pops','flow','mines'],bulge:['mines','hole','saw','laser','orbit','sweep']};
+for(const[k,v]of Object.entries({islands:['arc','mimic','aimer'],slalom:['aimer'],neck:['arc','aimer'],bulge:['aimer','echo','pend']}))FITS[k].push(...v);
 /* from: the first depth it can turn up at. main: what it is about. also: what else is found there. shapes, ch: whose colours and sounds */
 const DEEP=[
  {id:'thorns',n:'สวนหนาม',e:'Thorn garden',from:0,ch:0,main:['spikes','comb'],also:['pops'],shapes:['free','stairs','hook'],room:.3,form:.5},
@@ -92,7 +98,13 @@ const DEEP=[
  {id:'clock',n:'หอนาฬิกา',e:'Clock tower',from:4,ch:3,main:['orbit','spin','sweep'],also:['laser','saw'],shapes:['stairs','free'],room:.55,form:.15,puz:['timer']},
  {id:'flood',n:'หนีน้ำแดง',e:'Red tide',from:4,ch:5,main:['spikes','saw','comb'],also:['pops'],shapes:['stairs','long','hook'],room:.15,form:.3,chase:1.7},
  {id:'core',n:'เตาหลอม',e:'The furnace',from:5,ch:5,main:['press','spin','rail'],also:['comb','orbit','laser'],shapes:['tight','snake','free'],room:.4,form:.35},
- {id:'rift',n:'มิติซ้อน',e:'Folded space',from:6,ch:4,main:['warp','laser','sweep'],also:['hole','pops'],shapes:['free','tight','hook'],room:.4,form:.35}];
+ {id:'rift',n:'มิติซ้อน',e:'Folded space',from:6,ch:4,main:['warp','laser','sweep'],also:['hole','pops'],shapes:['free','tight','hook'],room:.4,form:.35},
+ {id:'bells',n:'หอลูกตุ้ม',e:'Hall of pendulums',from:1,ch:1,main:['pend','pend','arc'],also:['spikes','sweep'],shapes:['long','snake','hook'],room:.3,form:.2},
+ {id:'storm',n:'ห้องสายฟ้า',e:'Storm room',from:2,ch:3,main:['arc','laser'],also:['pend','mines'],shapes:['stairs','free','long'],room:.35,form:.3},
+ {id:'watch',n:'ทางที่ถูกมอง',e:'The watched way',from:3,ch:0,main:['aimer','glass'],also:['spikes','pops'],shapes:['long','free','hook'],room:.35,form:.35},
+ {id:'mirror',n:'โถงเงาตัวเอง',e:'Hall of echoes',from:4,ch:4,main:['echo','mimic','glass'],also:['arc','spikes'],shapes:['long','snake'],room:.35,form:.2}];
+/* the new ones turn up in older places too, now and then */
+for(const[id,k]of[['mill','pend'],['signal','arc'],['clock','pend'],['core','aimer'],['rift','mimic'],['void','echo'],['pillars','aimer'],['thorns','glass']])DEEP.find(t=>t.id===id).also.push(k);
 /* how good a floor is, before anybody has walked it. Too plain, too much of the same, or half empty: below zero */
 function gradeFloor(L){/* a pillar must never wall anything in */if([...L.gems,...L.cps,L.exit,...L.ents.filter(e=>e.k==='sw')].some(p=>distAt(L,p.x,p.y)===undefined))return-1;const S=L.segs,near=(s,e)=>{const u=(e.x/T-s.x)*s.dx+(e.y/T-s.y)*s.dy,v=(e.x/T-s.x)*-s.dy+(e.y/T-s.y)*s.dx;return u>s.ph&&u<s.L+1&&Math.abs(v)<s.h+3};let full=0,gap=0,run=0;const kinds=new Set(),forms=new Set();
   for(const s of S){const E=L.ents.filter(e=>e.k!=='sw'&&near(s,e));for(const e of E)kinds.add(e.k==='sp'?e.per?'pop':'sp':e.k==='saw'?e.orb?'orb':'saw':e.k);if(s.form)forms.add(s.form);if(s.hall)forms.add('hall'+s.pil);if(E.length||s.form){full++;run=0}else gap=Math.max(gap,++run)}
@@ -103,8 +115,11 @@ const openAt=(L,x,y)=>L.isOpen(Math.round(x/T),Math.round(y/T));
 const reach=(L,x,y,ux,uy,max=720)=>{let d=2;while(d<max&&openAt(L,x+ux*d,y+uy*d))d+=2;return d}; // free way ahead
 const rooted=(L,e,a,sx,sy)=>{const x=e.x+e.dx*a,y=e.y+e.dy*a;return!openAt(L,x-sx*12,y-sy*12)&&openAt(L,x+sx*12,y+sy*12)}; // rock behind, air in front
 function spikeRun(L,e,lo,hi,rim){let best=null,from=null;for(let a=lo;a<=hi+3.9;a+=4){const q=Math.min(a,hi),ok=rooted(L,e,q,e.sx,e.sy)&&rooted(L,e,q-rim,e.sx,e.sy)&&rooted(L,e,q+rim,e.sx,e.sy);if(ok){if(from===null)from=q;if(!best||q-from>best[1]-best[0])best=[from,q]}else from=null}return best}
+/* glass is put in last. One that reaches right across has to fit from rock to rock */
+function setPanes(L,A){for(const d of A){if(!openAt(L,d.x,d.y)){d.want=d.gone=1;continue}if(!d.float){const up=d.hh>d.hw,ux=up?0:1,uy=up?1:0,lo=reach(L,d.x,d.y,-ux,-uy,500),hi=reach(L,d.x,d.y,ux,uy,500);if(lo+hi>T*5.6){d.want=d.gone=1;continue}d.x+=ux*(hi-lo)/2;d.y+=uy*(hi-lo)/2;if(up)d.hh=(lo+hi)/2+3;else d.hw=(lo+hi)/2+3}
+  if(spotsOf(L).some(([p])=>Math.abs(p.x-d.x)<d.hw+BR+8&&Math.abs(p.y-d.y)<d.hh+BR+8)){d.want=d.gone=1;continue}L.doors.push(d)}}
 function fitTraps(L){
-  const keep=[];for(const e of L.ents){
+  const keep=[];for(const e of L.ents){if(Fresh.K[e.k]){if(Fresh.fit(L,e))keep.push(e);continue}
     if(e.k==='sp'){
       const run=spikeRun(L,e,-e.len/2,e.len/2,20);if(!run||run[1]-run[0]<36)continue;const m=(run[0]+run[1])/2;e.x+=e.dx*m;e.y+=e.dy*m;e.len=run[1]-run[0];
       let room=1e9;for(const a of[-e.len/2+4,-e.len/4,0,e.len/4,e.len/2-4])room=Math.min(room,reach(L,e.x+e.dx*a,e.y+e.dy*a,e.sx,e.sy));e.h=Math.min(e.h,room-BR*2-12,e.len*2.1)
@@ -170,9 +185,9 @@ const distAt=(L,x,y)=>L.dist.get(key(Math.round(x/T)+2048,Math.round(y/T)+2048))
 
 /* ---------- where each trap is at world time t ---------- */
 const frac=x=>x-Math.floor(x),smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-const popOut=(e,t)=>{if(!e.per)return 1;const q=frac(t/e.per+e.ph);return q<.42?0:q<.52?.12:q<.58?.12+.88*smooth((q-.52)/.06):q<.84?1:1-smooth((q-.84)/.12)}; // rest, warn, shoot out, stay, draw back
+const popOut=(e,t)=>{if(!e.per||e.hold)return 1;const q=frac(t/e.per+e.ph);return q<.42?0:q<.52?.12:q<.58?.12+.88*smooth((q-.52)/.06):q<.84?1:1-smooth((q-.84)/.12)}; // rest, warn, shoot out, stay, draw back
 const pressOut=(e,t)=>{const q=frac(t/e.per+e.ph);return q<.45?.1:q<.55?.1+.05*Math.sin((q-.45)*180)+.05:q<.61?.15+.85*smooth((q-.55)/.06)**2:q<.72?1:1-.9*smooth((q-.72)/.28)};
-const beamOn=(e,t)=>{const q=frac(t/e.per+e.ph);return q<.44?0:q<.56?-(q-.44)/.12:q<.97?1:0}; // negative = charging
+const beamOn=(e,t)=>{if(e.hold)return 1;const q=frac(t/e.per+e.ph);return q<.44?0:q<.56?-(q-.44)/.12:q<.97?1:0}; // negative = charging
 const sawAt=(e,t)=>{const q=(t/e.per+e.ph)*TAU2;return e.orb?[e.x+Math.cos(q)*e.orb,e.y+Math.sin(q)*e.orb]:[e.x+e.ax*Math.sin(q),e.y+e.ay*Math.sin(q)]};
 const mineAt=(e,t)=>[e.x+e.nx*Math.sin(t*1.6+e.ph*9)*e.bob,e.y+e.ny*Math.sin(t*1.6+e.ph*9)*e.bob];
 const boxD=(px,py,x0,y0,x1,y1)=>Math.hypot(Math.max(x0-px,0,px-x1),Math.max(y0-py,0,py-y1));
@@ -186,10 +201,11 @@ function dread(e,x,y,t){if(e.off)return 1e9;switch(e.k){
   case'press':{const o=pressOut(e,t)*e.full;const a=(x-e.x)*e.dx+(y-e.y)*e.dy,b=((x-e.x)*e.nx+(y-e.y)*e.ny)*-e.side;return Math.hypot(Math.max(0,Math.abs(a)-e.w/2+3),Math.max(0,b-o+3))}
   case'beam':return beamOn(e,t)>0?Math.max(0,segD(x,y,e.x-e.nx*e.half,e.y-e.ny*e.half,e.x+e.nx*e.half,e.y+e.ny*e.half)-3):1e9;
   case'spin':{let m=Math.hypot(x-e.x,y-e.y)-16;for(let i=0;i<e.arms;i++){const q=t/e.per*TAU2+i*TAU2/e.arms;m=Math.min(m,segD(x,y,e.x,e.y,e.x+Math.cos(q)*e.len,e.y+Math.sin(q)*e.len)-4)}return Math.max(0,m)}
-  case'bite':case'maw':case'boss':return Grin.dread(e,x,y,t)}
+  case'bite':case'maw':case'boss':return Grin.dread(e,x,y,t);
+  case'pend':case'aimer':case'arc':case'echo':case'mimic':return Fresh.dread(e,x,y,t)}
   return 1e9}
 const dreadAll=dread,still=e=>e.k==='sp'&&!e.per||e.k==='hole';
-function deadly(L,x,y,t,r,front){for(const e of L.ents){if(Math.abs(e.x-x)>420||Math.abs(e.y-y)>420)continue;if(dread(e,x,y,t)<r)return e}if(front>0){const d=distAt(L,x,y);if(d!==undefined&&d<front)return{k:'flood'}}return null}
+function deadly(L,x,y,t,r,front){if(L.harmless)return null;for(const e of L.ents){const m=e.range||420;if(Math.abs(e.x-x)>m||Math.abs(e.y-y)>m)continue;if(dread(e,x,y,t)<r)return e}if(front>0){const d=distAt(L,x,y);if(d!==undefined&&d<front)return{k:'flood'}}return null}
 /* push a circle out of the walls and closed doors; returns the contact normal */
 const HIT={x:0,y:0,nx:0,ny:0,door:null,pz:null};
 function solid(L,x,y,r,bare){
@@ -250,6 +266,6 @@ const PART4=60,DUSK=[
 DUSK.forEach(([name,how],i)=>{const ch=10+(i/6|0);LV.push({id:`c${ch}l${i%6}`,ch,name,how,c:PALS[ch][i%3],lit:LIT[ch-10][i%3],nid:i})});
 const mazeOf=l=>l.maze||(l.maze=l.nid!==undefined?Night.level(l.nid):l.gid!==undefined?Grin.level(l.gid):l.rid!==undefined?Riddle.level(l.rid):growLevel(l.spec));
 /* endless: every depth has a theme, never one of the last few, and grows longer and meaner */
-const deepSpec=(n,seed,last=[])=>{const r=rngOf(seed),pk=a=>a[r()*a.length|0],D=n-1;let c=DEEP.filter(t=>t.from<=D&&!last.includes(t.id));if(!c.length)c=DEEP.filter(t=>t.from<=D);/* what has just become possible comes up more often */const t=pk(c.concat(c.filter(q=>q.from>=D-1&&D>0))),P=t.puz||['door','lock','timer'],sh=pk(t.shapes),d=Math.min(1,.08+D*.068),m=Math.min(18,Math.round(7+D*.85)*(sh==='long'?.85:1)|0);
+const deepSpec=(n,seed,last=[])=>{const r=rngOf(seed),pk=a=>a[r()*a.length|0],D=n-1;/* two ordinary floors, then one of another kind (odd.js) */if(D%3===2)return Odd.spec(n,seed,last);let c=DEEP.filter(t=>t.from<=D&&!last.includes(t.id));if(!c.length)c=DEEP.filter(t=>t.from<=D);/* what has just become possible comes up more often */const t=pk(c.concat(c.filter(q=>q.from>=D-1&&D>0))),P=t.puz||['door','lock','timer'],sh=pk(t.shapes),d=Math.min(1,.08+D*.068),m=Math.min(18,Math.round(7+D*.85)*(sh==='long'?.85:1)|0);
   return{seed,ch:t.ch,n:m,d,g:t.main,p:t.chase||n<2?[]:n>6&&m>11?[pk(P),pk(['door','lock','timer'])]:[pk(P)],water:!!t.water,chase:t.chase?t.chase+Math.min(.5,D*.04):0,theme:t.id,v:{shape:sh,main:t.main,all:[...t.main,...t.also],room:t.room,form:Math.min(.75,t.form+D*.02)}}};
-const deepTheme=l=>l&&l.spec&&DEEP.find(t=>t.id===l.spec.theme);
+const deepTheme=l=>l&&l.spec&&(l.spec.odd?Odd.KINDS[l.spec.odd]:DEEP.find(t=>t.id===l.spec.theme));
