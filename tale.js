@@ -227,7 +227,7 @@ let want=1;const talk={len:.6,in(){sh.ok=.97;want=.97;sh.next=.8;G.soft=1;G.li=0
     {p:'look',m:'awe',b:'ball',f:'smug',s:'วงนี้คืออาณาเขตของฉัน บั๊กทุกชนิดเข้ามาไม่ได้'},
     {p:'look',m:'curious',b:'tilt',near:1,s:'นายหายใจก่อนก็ได้ ถามมาเลย',ask:['มันจะอยู่ได้นานแค่ไหน','นายทำแบบนี้ได้ยังไง'],re:['ถ้ามันหยุดทุบ ก็อีกนานเลย แต่ดูท่ามันจะไม่หยุดนะ','อยู่ในกำแพงมานาน ก๊อป วาง ย้อนกลับ ฉันทำได้หมดแหละ'],m2:['worry','awe']},
     {p:'scared',m:'fear',b:'eye',s:'อึก... มันเริ่มแกะโค้ดของวงนี้ออกแล้ว',fx(){want=.62;fly('glass',{v:.8});Glitch.any();quake(.9);lash(-2.3,.8);lash(-1.4,1)}},
-    {w:'eye',p:'scared',m:'terror',b:'eye',s:'ไ ฟ ล์  นี้  เ ป็ น  ข อ ง  ข้ า',fx(){want=.5;fly('horror',{v:.7,r:.9});quake(1);EyE.jolt(.5);lash(-2.7,.7);lash(-1.6,.8);lash(-1.3,.9)}},
+    {w:'eye',p:'scared',m:'terror',b:'eye',s:typeof Kin!=='undefined'&&Kin.on?'อี ก  ด ว ง  นั้ น  เ ป็ น  ข อ ง  ข้ า':'ไ ฟ ล์  นี้  เ ป็ น  ข อ ง  ข้ า',fx(){want=.5;fly('horror',{v:.7,r:.9});quake(1);EyE.jolt(.5);lash(-2.7,.7);lash(-1.6,.8);lash(-1.3,.9)}},
     {p:'point',m:'curious',holo:1,b:'holo',s:'ฟังนะ ข้างหน้ามีที่ที่มันตามเข้าไปไม่ได้ ชื่อว่า ปริศนาของกุญแจ',fx(){want=.48;fly('magic',{v:.6,r:1.2})}},
     {p:'fight',m:'worry',b:'ball',f:'sad',s:'ฉันจะถ่วงมันไว้ตรงนี้ นายต้องไปคนเดียว',fx(){want=.38;fly('glass',{v:.6,r:.85});lash(-2,.8)}},
     {p:'wave',m:'worry',b:'brave',near:1,s:'ไม่ต้องทำหน้าแบบนั้น ฉันไม่ได้ลบกันง่าย ๆ หรอก'}]]]};

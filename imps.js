@@ -30,6 +30,7 @@ function step(dt,b){
   if(!on)return null;const v=Math.hypot(b.vx,b.vy),god=!!(env.god&&env.god()),armed=env.pow()&&v>FAST;let bad=null;grace-=dt;
   for(const e of list){if(e.gone)continue;const X=b.x-e.x,Y=b.y-e.y,d=Math.hypot(X,Y)||1;e.t+=dt;if(d<900){e.lx+=(X/d-e.lx)*Math.min(1,dt*9);e.ly+=(Y/d-e.ly)*Math.min(1,dt*9)}
     const see=d<(e.k==='spit'?540:e.k==='static'||e.k==='leak'?430:360)&&(e.sc=(e.sc||0)-dt)<0?(e.sc=.08,e.sv=env.clear(e.x,e.y,b.x,b.y)):d<540&&e.sv;
+    if(see&&e.s==='idle'&&e.k!=='lag'&&!(e.met>=1)&&env.kin&&env.kin()){if(!e.met)env.snd('huh');e.met=(e.met||0)+dt/1.2;e.t=Math.min(e.t,0)}
     if(e.k==='blink'){
       if(e.s==='idle'){if(see&&d<360&&e.t>.3){e.s='wake';e.t=0;env.snd('wake')}else{const hx=e.hx-e.x,hy=e.hy-e.y,h=Math.hypot(hx,hy);if(h>4){e.x+=hx/h*95*dt;e.y+=hy/h*95*dt}}}
       else if(e.s==='wake'){if(e.t<lerp(.62,.46)){e.ux=X/d;e.uy=Y/d}if(e.t>lerp(.92,.68)){e.s='dash';e.t=0;env.snd('dash')}}

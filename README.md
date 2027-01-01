@@ -43,6 +43,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `dye.js` | The colour wheel in the shop (new colour 10 coins, recent colour 5) |
 | `pix.js` | The picture behind a menu going dark and falling apart into big pixels, and coming back together |
 | `scar.js` | Damaged places: EyE's own slime and broken traps where its processes live, sparks and glitches where shots hit |
+| `kin.js` | The EyE skin, EyE's good half: a ball of square blocks that keeps every block square and the same size however it is stretched, the pictures it leaves behind, the glitch where it hits, and how EyE and its processes react to it |
 | `rift.js` | Everything that is broken: the damaged window, traps with corrupted data, the picture around EyE's slime. Mixes sixteen kinds of picture damage at random angles; every wrong pixel is a copy from the same picture |
 | `rip.js` | Page elements that arrive in square blocks, sixteen to one, with short circuits in between: `Rip.show([elements])` |
 | `sight.js` | What the camera can see: every part of the maze asks here before it is drawn, and details fall away when they are too small |

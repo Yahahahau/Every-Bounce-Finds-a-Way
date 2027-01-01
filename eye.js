@@ -4,6 +4,7 @@
 const EyE=(()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,Q=8,P=3,TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sg=(t,a,b)=>cl((t-a)/(b-a),0,1),sm=u=>u*u*(3-2*u),mix=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a);
 const h2=(x,y,z)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+/* it meets its other half (kin.js): kt is how long it has been staring at it */let kt=9;const kin=()=>typeof Kin!=='undefined'&&Kin.on;
 let L=null,on=false,env=null,F=0,stun=0,gaze=null,gcd=6,now=0,tick=0,acc=0,scene=null,end=null,seen=false,quiet=false;
 const eye={x:0,y:0,lx:0,ly:0,open:1,blink:0,nb:2,big:1,gx:0,gy:0};
 
@@ -38,11 +39,12 @@ function place(d){const l=L.F.line;if(d<=l[0][2])return[l[0][0]+L.F.dx*(d-l[0][2
 
 /* ---------- the chase (runs on game time, so slow motion slows it too) ---------- */
 const START=-10;
-function begin(m,e,live){L=m&&m.eye?m:null;on=!!L;env=e;F=START;stun=0;gaze=null;gcd=7;jam=[];nextJam=rnd(7,12);Crash.stop();end=null;scene=null;seen=false;quiet=!live;if(L){const p=place(F-20);eye.x=p[0];eye.y=p[1];eye.open=1;eye.big=1;eye.lx=eye.ly=0}else sound.off()}
+function begin(m,e,live){L=m&&m.eye?m:null;on=!!L;env=e;F=START;stun=0;gaze=null;gcd=7;jam=[];nextJam=rnd(7,12);Crash.stop();end=null;scene=null;seen=false;quiet=!live;kt=0;if(L){const p=place(F-20);eye.x=p[0];eye.y=p[1];eye.open=1;eye.big=1;eye.lx=eye.ly=0}else sound.off()}
 function step(dt,b,st,ch){
   if(!on||scene||end||st==='win'||lead)return;const d=distOf(b);if(d>1e5)return;const ahead=d-F,v0=116+ch*10.5;
   if(stun>0)stun-=dt;else if(st==='ready'){if(ahead>158)F+=dt*22}
-  else F+=dt*(gaze&&gaze.t>.55?.35:1)*v0*(ahead<250?cl(.56+ch*.035,.5,.74):ahead<620?1:ahead<1200?cl(1.45+ch*.1,1.3,1.95):cl(2.5+ch*.18,2.2,3.4));
+  /* it cannot believe what it sees, and forgets to move. Later it wants it back all the more */else if(kin()&&kt<1.9&&!quiet){kt+=dt;eye.open=Math.max(eye.open,1.12);if(kt-dt<=0)sound.look()}
+  else F+=dt*(gaze&&gaze.t>.55?.35:1)*(kin()&&!quiet&&d>L.F.line.at(-1)[2]*.6?1.07:1)*v0*(ahead<250?cl(.56+ch*.035,.5,.74):ahead<620?1:ahead<1200?cl(1.45+ch*.1,1.3,1.95):cl(2.5+ch*.18,2.2,3.4));
   /* it looks, it aims, and where it looks the picture breaks */
   const X=b.x-eye.x,Y=b.y-eye.y,l=Math.hypot(X,Y)||1;
   if(gaze){gaze.t+=dt;if(gaze.t<.6){gaze.ux=X/l;gaze.uy=Y/l}else if(!gaze.len){gaze.len=far(eye.x,eye.y,gaze.ux,gaze.uy);sound.charge()}if(gaze.t>1.15&&!gaze.shot){gaze.shot=1;sound.ray()}if(gaze.t>1.6)gaze=null}
@@ -53,6 +55,8 @@ const onRay=(x,y,r)=>gaze&&gaze.len&&segD(x,y,eye.x,eye.y,eye.x+gaze.ux*gaze.len
 function hit(b){if(!on||end||scene||lead)return null;if(cell(L.F.G,b.x,b.y)<F+3||Math.hypot(b.x-eye.x,b.y-eye.y)<52)return{k:'eye'};if(gaze&&gaze.t>1.15&&gaze.t<1.5&&onRay(b.x,b.y,24))return{k:'gaze'};return null}
 const risk=(x,y,t)=>cell(L.F.G,x,y)<F+30+t*150||!!(gaze&&gaze.len&&onRay(x,y,34));
 function flash(c){if(!on)return;stun=2.8;F-=150;gaze=null;gcd=Math.max(gcd,3);sound.flash();burst(.5);white=1;wx=c.x;wy=c.y}
+/* its own stare comes back to it */
+function mirror(){if(!on)return;stun=2.3;F-=70;gaze=null;gcd=Math.max(gcd,7);sound.flash();burst(.9);white=.45;wx=eye.x;wy=eye.y;eye.big=1.35}
 function back(c){if(on)F=Math.min(F,cell(L.F.D,c.x,c.y)-430);gaze=null}
 /* a film leads it: {F, x, y, open, big, sy, power, red, wide, gaze, field(x,y,distance), keep} */
 let lead=null;
@@ -105,10 +109,10 @@ const PUP=[[0,0],...Array.from({length:8},(_,i)=>[Math.cos(i*TAU/8),Math.sin(i*T
 function look(o,d,c){const k=o+'|'+d+c;if(bank[k])return bank[k];const n=34,q=document.createElement('canvas');q.width=q.height=n;const g=q.getContext('2d',{willReadFrequently:true});lids(g,n/2,n/2,16,LID[o],PUP[d][0]*1.15,PUP[d][1]*1.5,'#000','#fff');const im=g.getImageData(0,0,n,n),a=im.data,C=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));for(let p=0;p<n*n;p++){const X=p%n-n/2+.5,Y=(p/n|0)-n/2+.5,r=Math.hypot(X,Y),w=r<14.2&&a[p*4]>120;a[p*4+3]=r<16?255:0;for(let m=0;m<3;m++)a[p*4+m]=w?C[m]:0}g.putImageData(im,0,0);return bank[k]=q}
 /* three depths: [cell, size, how much it moves with the camera, colour] */
 const DEEP=[[92,58,.1,'#3c3c42'],[150,104,.22,'#8c8c94'],[262,190,.42,'#ffffff']];
-function rear(x,W,H,cx,cy,bx,by){if(!on||!seen)return false;x.save();x.fillStyle='#000';x.fillRect(0,0,W,H);x.imageSmoothingEnabled=false;const gz=Math.max(.62,Math.min(1.25,Math.sqrt(W*H)/900)),wide=stun>0;
+function rear(x,W,H,cx,cy,bx,by){if(!on||!seen)return false;x.save();x.fillStyle='#000';x.fillRect(0,0,W,H);x.imageSmoothingEnabled=false;const gz=Math.max(.62,Math.min(1.25,Math.sqrt(W*H)/900)),wide=stun>0,wink=kin()&&Kin.shut;
   DEEP.forEach(([cell,size,par,col],l)=>{const c=cell*gz,ox=cx*par,oy=cy*par,i0=Math.floor(ox/c)-1,j0=Math.floor(oy/c)-1;for(let j=j0;j*c<oy+H+c;j++)for(let i=i0;i*c<ox+W+c;i++){const a=h2(i,j,l*7+1);if(l===2&&a>.74||l===1&&a>.93)continue;const s=size*gz*(.62+.5*h2(i,j,l*7+2)),X=(i+.5+(h2(i,j,l*7+3)-.5)*.7)*c-ox+(j&1?c*.3:0),Y=(j+.5+(h2(i,j,l*7+4)-.5)*.7)*c-oy;if(X<-s||Y<-s||X>W+s||Y>H+s)continue;
     /* each has its own rhythm: long open, a quick blink, sometimes gone for a while */
-    const T=calm?1:now*(.16+.12*h2(i,j,l*7+5))+h2(i,j,l*7+6)*9,f=T%1,cyc=h2(i+(T|0)*31,j,l+40),bl=f<.012||f>.985?0:f<.026||f>.97?1:f<.04||f>.955?2:3;let o=cyc>.86?0:bl;if(!calm&&h2(i*3+(now*5|0),j,l)>.994)o=1;if(wide)o=h2(i,j,tick>>1)>.5?0:1;
+    const T=calm?1:now*(.16+.12*h2(i,j,l*7+5))+h2(i,j,l*7+6)*9,f=T%1,cyc=h2(i+(T|0)*31,j,l+40),bl=f<.012||f>.985?0:f<.026||f>.97?1:f<.04||f>.955?2:3;let o=cyc>.86?0:bl;if(!calm&&h2(i*3+(now*5|0),j,l)>.994)o=1;if(wide)o=h2(i,j,tick>>1)>.5?0:1;/* all of them shut with the one that is their kin */if(wink)o=0;
     const dx=bx-X,dy=by-Y,d=Math.hypot(dx,dy);let g=0;if(d>s*.35){const q=Math.atan2(dy,dx)+(h2(i,j,(now*.7|0)+l)>.93?2:0);g=1+((Math.round(q/TAU*8)%8)+8)%8}if(o===0&&l<2)continue;
     const j1=!calm&&h2(i,tick>>1,j+l*50)>.975?Math.round((h2(i,tick,j)-.5)*6)*4:0;x.drawImage(look(o,g,gaze&&l===2&&h2(i,j,77)>.7||lead&&lead.red&&h2(i,j,78)<lead.red?'#ff2850':col),Math.round((X-s/2)/2)*2+j1,Math.round((Y-s/2)/2)*2,Math.round(s/2)*2,Math.round(s/2)*2)}});
   x.fillStyle='#fff';if(!calm)for(let i=0;i<26;i++){const k=(tick>>2)+i*7;x.globalAlpha=.35;x.fillRect(Math.round(h2(i,k,21)*W/6)*6,Math.round(h2(i,k,22)*H/6)*6,6*(1+(h2(i,k,23)*4|0)),4)}x.restore();return true}
@@ -212,5 +216,5 @@ function rip(x,cv,D,W,H,cx,cy,R,real,p){power=p;if(Math.random()<real*p*2.4)burs
 /* what a deleted process costs it */
 function hurt(n){if(!on||end)return;stun=Math.max(stun,.7+.2*n);F-=60+20*Math.min(3,n);burst(.35);eye.gx=rnd(-26,26)}
 let hushed=false;
-return{lead(v){lead=v;if(!v)gaze=null},reveal(){seen=true;env.paint()},dist:(x,y)=>cell(L.F.D,x,y),jolt:v=>burst(v),lids,crisp,field,flood,still,mind,iris,look,hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p,d)=>sound.song(r,p,d),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,/* the slime as rift.js wants it */get slab(){const g=gt;return on&&g&&g.w>0&&u32?{u:u32,w:gc.width,h:gc.height,x0:g.f.x0+g.i0*Q,y0:g.f.y0+g.j0*Q,q:Q,c:gc,a:g.a,b:g.b,aw:g.w,ah:g.h,eye:[eye.x,eye.y,84*(eye.big||1)]}:null},get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
+return{lead(v){lead=v;if(!v)gaze=null},reveal(){seen=true;env.paint()},dist:(x,y)=>cell(L.F.D,x,y),jolt:v=>burst(v),lids,crisp,field,flood,still,mind,iris,look,hurt,hush(v){hushed=v;if(!v)eye.nb=2},roar(){burst(1);sound.slam();eye.big=1.5},eaten,rip,song:(r,p,d)=>sound.song(r,p,d),hang:d=>sound.hang(d,1),level,begin,step,hit,risk,flash,mirror,back,goo,body,spike,mine,lamp,rear,tear,over,frame,start,skip,cam,caught,corpse,get on(){return on},get busy(){return!!(scene||end)},get lost(){return end},get filming(){return!!scene},get clock(){return scene?scene.t:-1},CUT,/* the slime as rift.js wants it */get slab(){const g=gt;return on&&g&&g.w>0&&u32?{u:u32,w:gc.width,h:gc.height,x0:g.f.x0+g.i0*Q,y0:g.f.y0+g.j0*Q,q:Q,c:gc,a:g.a,b:g.b,aw:g.w,ah:g.h,eye:[eye.x,eye.y,84*(eye.big||1)]}:null},get at(){return eye},get ate(){return on&&seen},SEEDS,get dbg(){return{F,stun,gaze,power,scene,end,seen}}};
 })();

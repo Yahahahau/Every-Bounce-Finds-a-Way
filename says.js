@@ -3,7 +3,7 @@
    Both languages stand side by side; say() finds the English by the Thai */
 const Says=(()=>{
 const _=(th,en)=>{EN[th]=en;return th},sm=(th,en,o)=>({w:'smiley',s:_(th,en),...o}),bl=(th,en,o)=>({w:'blue',p:'look',s:_(th,en),...o});
-const skin=()=>Says.skin(),kin=()=>skin()==='smile',bare=()=>!['smile','cat','eye'].includes(skin());
+const skin=()=>Says.skin(),kin=()=>skin()==='smile',bare=()=>!['smile','cat','eye','glitch'].includes(skin());
 /* ---------- the first look ---------- */
 const LOOK={
  ball:[sm('เอ๊ะ นายไม่มีหน้านี่นา','Oh. You have no face.',{m:'curious'}),sm('ไม่มีตา ไม่มีปาก แล้วคนอื่นจะรู้ได้ยังไงว่านายมีความสุข','No eyes, no mouth. How would anybody know that you are happy?',{m:'worry'})],
@@ -19,7 +19,7 @@ const LOOK={
  lava:[sm('ร้อน ๆ ๆ! นายร้อนมาก','Hot, hot, hot! You are so hot.',{m:'joy'}),sm('แถวนี้เคยมีคนร้อนแบบนายเยอะ ตอนนี้เย็นกันหมดแล้ว','There used to be many hot ones like you. They have all cooled down now.',{m:'fear'})],
  disco:[sm('โอ้ ในตัวนายมีฉันเป็นร้อยเลย','Oh, there are a hundred of me in you.',{m:'joy'}),sm('อยู่ตรงนี้แหละ อย่าหันไปไหน ฉันยังดูไม่ครบ','Stay right there. Do not turn. I have not seen them all yet.',{m:'worry'})],
  rainbow:[sm('ครบเจ็ดสีเลย แต่ที่นี่เราใช้แค่สีเดียวนะ','Seven colours! We only use one here.',{m:'curious'}),sm('เดี๋ยวก็ชิน ทุกคนก็ชินกันหมด','You will get used to it. Everybody did.',{m:'worry'})],
- glitch:[sm('ภาพนายสั่น ๆ นะ ไปโดนเจ้าตานั่นมาใช่ไหม','You are flickering. Did you run into that eye?',{m:'worry'}),sm('อยู่กับฉันสิ ที่นี่ไม่มีอะไรสั่น ไม่มีอะไรเปลี่ยน','Stay with me. Nothing flickers here. Nothing changes.',{m:'curious'})],
+ glitch:[sm('…ตาอีกดวง','…The other eye.',{face:'flat',m:'shock'}),sm('ฉันไล่ออกไปพร้อมกันสองดวงนี่ ดวงนั้นหิว ส่วนนาย… ยังมองข้างหลังฉันอยู่อีก','I threw both of you out together. That one got hungry. And you… are still looking at the back of my head.',{face:'flat',m:'sad_'}),bl('สองดวงเห็นข้างหลังมัน แล้วก็โดนทิ้งทั้งคู่ … นายจำได้ไหมว่าเห็นอะไร','You both saw the back of it, and you were both thrown out… Do you remember what it was?',{p:'point2',f:'doubt',m:'worry'})],
  galaxy:[sm('ข้างในนายมีดาวเต็มไปหมด','You are full of stars.',{m:'awe'}),sm('ตอนอยู่คนเดียว ฉันนับดาวจนหมดฟ้าไปแล้วรอบหนึ่ง แล้วก็เริ่มนับวันแทน','When I was alone I counted every star there is. Then I started on the days.',{m:'worry'})],
  gold:[sm('ทองแท้ทั้งลูก! รวยน่าดู','Solid gold! You must be rich.',{m:'joy'}),sm('แต่ที่นี่ของแพงที่สุดคือรอยยิ้ม แล้วฉันก็แจกฟรีด้วย','But the dearest thing here is a smile, and I give them away.',{m:'curious'})]};
 const meet=()=>{const hi=sm('ยินดีต้อนรับ! ที่นี่ทุกคนยิ้มนะ','Welcome! Everybody smiles here.',{m:'joy'});
@@ -43,7 +43,8 @@ const why=()=>kin()?[sm('ทำไมไม่ยิ้มล่ะ','Why are yo
 const why2=()=>[sm('หน้าโกรธนี่ก็ไม่ต้องใช้เหมือนกัน','You will not need the angry one, either.',{m:'firm',fx:'take'})];
 const why3=()=>[{w:'smiley',face:'grin',s:_('ยิ้ม ให้ กว้าง กว่า นี้','Smile. Wider. Than. That.'),m:'terror'}];
 /* ---------- the boss ---------- */
-const boss=()=>kin()?[sm('น้องรัก มาถึงจนได้','There you are, little one.',{m:'firm'}),sm('ฉันเตรียมที่ข้าง ๆ ไว้ให้แล้ว พอให้ยืนได้สองลูกพอดี','I have kept the place beside me. Just enough room for two.',{m:'worry'}),bl('อย่าหลงกลนะ ดูข้างหลังมันไว้','Do not fall for it. Watch its back.',{p:'fight',f:'firm',m:'brave'}),sm('ข้างหลัง? ไม่มีอะไรอยู่ข้างหลังทั้งนั้นแหละ','My back? There is nothing at my back.',{face:'flat',m:'firm'})]
+const boss=()=>skin()==='glitch'?[sm('ตาดวงที่ไม่ยอมหิว กลับมาทำไม','The eye that would not get hungry. Why did you come back?',{m:'firm'}),sm('ฉันให้พวกนายเฝ้าเมือง ไม่ได้ให้เฝ้าฉัน','I told you two to watch the town. Not to watch me.',{face:'flat',m:'sad_'}),bl('นายเห็นมันมาก่อนใคร มองข้างหลังมันอีกครั้งเถอะ','You saw it before anybody did. Look at its back once more.',{p:'fight',f:'firm',m:'brave'}),sm('ข้างหลัง? ไม่มีอะไรอยู่ข้างหลังทั้งนั้นแหละ','My back? There is nothing at my back.',{face:'flat',m:'firm'})]
+ :kin()?[sm('น้องรัก มาถึงจนได้','There you are, little one.',{m:'firm'}),sm('ฉันเตรียมที่ข้าง ๆ ไว้ให้แล้ว พอให้ยืนได้สองลูกพอดี','I have kept the place beside me. Just enough room for two.',{m:'worry'}),bl('อย่าหลงกลนะ ดูข้างหลังมันไว้','Do not fall for it. Watch its back.',{p:'fight',f:'firm',m:'brave'}),sm('ข้างหลัง? ไม่มีอะไรอยู่ข้างหลังทั้งนั้นแหละ','My back? There is nothing at my back.',{face:'flat',m:'firm'})]
  :[sm('นายเดินมาไกลมากเลย เหนื่อยไหม','You have come such a long way. Are you tired?',{m:'firm'}),sm('พักสิ ยิ้มไว้ แล้วก็อยู่ตรงนี้ตลอดไป','Rest. Keep smiling, and stay here for ever.',{m:'worry'}),bl('อย่าไปฟัง ดูข้างหลังมันไว้','Do not listen. Watch its back.',{p:'fight',f:'firm',m:'brave'}),sm('ข้างหลัง? ไม่มีอะไรอยู่ข้างหลังทั้งนั้นแหละ','My back? There is nothing at my back.',{face:'flat',m:'firm'})];
 const boss2=()=>kin()?sm('กลับมาหาพี่แล้วเหรอ','Back to me already, little one?',{}):sm('กลับมาแล้วเหรอ ฉันรออยู่','You are back. I waited.',{});
 /* ---------- the end ---------- */
