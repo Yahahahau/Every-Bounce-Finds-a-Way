@@ -17,6 +17,8 @@ Hold anywhere to aim (time slows down), pull back, let go. Short pulls go gently
 - **EyE**, who owns the last level of every zone in chapter 1 and sometimes turns up elsewhere. Do not leave the results screen open too long.
 - **BLINK, STATIC and SPIT**, its minions. After Blue gives you his power, hit them hard to delete them; three in a row clears the screen.
 
+The resolution of the picture, and of light and shadow in Chapter 4, can be set in Settings → Picture.
+
 The EyE scenes flash and tear the picture. Turn that off in Settings → Picture, or use your system's reduced motion setting.
 
 ## Run it locally
@@ -56,8 +58,8 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `plan.js` | The level architect: write down what should happen in a level (or let it write that itself) and it lays out the way, the traps, the side rooms, the coins and the houses so that nothing overlaps, then measures everything again. How to use it is written at the top of the file |
 | `townkit.js` | The town of Chapter 3 as a kit: houses, shops, trees, lamps, statues and hedges, each with a painted front and a wooden back. One call, `TownKit.draw`, puts any of them anywhere |
 | `grin.js`, `grinview.js` | Part three: the rules, the twelve levels and the boss, and how the town looks from both sides |
-| `lamp.js` | The lantern of Chapter 4: a small rope and rigid body simulation at 240 steps a second (chain, glass and brass, air drag, wind, walls), its pixel drawing, Blue's hand, and the outline of nobody |
-| `dark.js` | 2D light and shadow: visibility polygons from every lamp, soft edges, beams, and one picture of darkness laid over the game |
+| `lamp.js` | The lantern of Chapter 4: a small rope and rigid body simulation at 240 steps a second (chain, glass and brass, air drag, wind, walls), its golden six-sided drawing that turns with the chain, the lamp posts, Blue's hand, and the outline of nobody |
+| `dark.js` | 2D light and shadow: visibility polygons from every lamp along the true rounded walls, crisp edges, beams, and one picture of darkness laid over the game. Its resolution can be set |
 | `night.js` | Part four: the twelve levels, the creatures of shadow, mirrors, wind and the last hall |
 | `says.js`, `reel.js` | Part three: everything that is said, in two languages and for each skin, and its seven films |
 | `rig.js` | Blue as a reusable pixel-perfect puppet: poses, clips, looks. How to use it is written at the top of the file |
