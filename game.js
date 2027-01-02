@@ -250,7 +250,7 @@ function view(){ // centre of the picture on screen, and how big the world is: o
   if(!$('set').hidden)return wide?{x:(W-380)/2,y:H*.46,s:base*.85}:{x:W/2,y:H*.16,s:base*.55};
   if(!$('res').hidden)return{x:W/2,y:H*.34,s:base*.9};
   return{x:W/2,y:H*.52,s:base}}
-let hueK=0,sunk=1,beatS={x:0,v:0},camInit=false,aim=null,scr={x:0,y:0},hot=[];
+let bound=null,hueK=0,sunk=1,beatS={x:0,v:0},camInit=false,aim=null,scr={x:0,y:0},hot=[];
 const PATHS=new WeakMap();
 function wallPath(m){let p=PATHS.get(m);if(p)return p;p=new Path2D();const R=23,K=5;for(const c of m.loops){const n=c.length;for(let i=0;i<n;i++){const z=c[(i+n-1)%n],a=c[i],b=c[(i+1)%n],d=Math.hypot(a[0]-z[0],a[1]-z[1]),e=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(a[0]-z[0])/d,uy=(a[1]-z[1])/d,vx=(b[0]-a[0])/e,vy=(b[1]-a[1])/e;p[i?'lineTo':'moveTo'](a[0]-ux*R,a[1]-uy*R);p.bezierCurveTo(a[0]-ux*K,a[1]-uy*K,a[0]+vx*K,a[1]+vy*K,a[0]+vx*R,a[1]+vy*R)}p.closePath()}PATHS.set(m,p);return p}
 /* the same walls in pieces, each side and each corner for itself. A side that was cut short starts a whole number of slabs further on, so no joint moves when the cut does */
@@ -542,6 +542,7 @@ function soulBall(X,Y,r,ea,eb,an,now,ac,ink){fpos.x=X;fpos.y=Y;fpos.r=Math.max(8
    frame of the flight is the first frame of the level. The ball bounces off two shapes in the open sky on its way. */
 let jr=null;const HOP=[0,.62,1.2,2.25],FLY=2.25,lerp=(a,b,u)=>a+(b-a)*u,sm01=u=>u*u*(3-2*u);
 function fly(l,setup,land,then){
+  bound=!l.spec&&l.ch>=10;
   if(calm||!vx||!vx.snap||wiping||vx.fly){wipe(scr.x,scr.y,l.c,then);return}
   mazeOf(l);bye('res');vx.fly=1;vx.go=0;if(!window.EB?.robot&&Desk.pick(!sv.desk&&(deep?deep.n>0:lv>0),true)){vx.launch=()=>desktop(l,setup,land);return}const id=Roads.pick(l);vx.launch=()=>{
     const c0=col.map(c=>[...c]),old=L,sn=document.createElement('canvas');sn.width=cv.width;sn.height=cv.height;const sg_=sn.getContext('2d');sg_.drawImage(cv,0,0);const sx=scr.x,sy=scr.y;/* the ball leaves the picture it was in */{const z=fpos.r*2.1;sg_.setTransform(D,0,0,D,0,0);for(let i=5;i>0;i--){sg_.beginPath();for(let k=0;k<3+i;k++){const a=i*.7+k/(3+i)*TAU;sg_.lineTo(fpos.x+Math.cos(a)*z*i/5,fpos.y+Math.sin(a)*z*i/5)}sg_.closePath();sg_.fillStyle=blendc(c0[0],i%2?c0[1]:c0[2],.1+.03*i);sg_.fill()}}
@@ -695,7 +696,7 @@ const cineFace=(o,X,Y,r,trace,ea,eb,v)=>{const q=Skins.of(Skins.S,sv.skin);if(!q
   /* a feeling lasts a moment, even if the ball has turned round meanwhile */const w=v.m||(v.fly>.55?'terror':v.fly>.2?'shock':v.up>.2?'joy':'curious');if(w!==cfM&&(cfH<=0||w==='terror')){cfM=w;cfH=.22}
   feel(CF,X,Y,r,dt,{vx:0,vy:0,awake:1,hit:v.hit>.12&&v.fly>.3?.8:0,mood:{...MOOD[cfM],x:v.lk?v.lk[0]:v.x,y:v.lk?v.lk[1]:v.y,rot:v.m?.07*Math.sin(n*2.1):v.x*.3,...(v.up>.2?{happy:0}:{})}});Skins.paint(o,sv.skin,X,Y,r,trace,ea,eb,{t:n%50,look:[CF.x,CF.y],aim:false,beat:0,spin:0,face:CF},'rgba(20,16,36,.9)')};cineA.face=cineFace;
 const film=(ch,e,b,then)=>ch>9?toTown(7,e,b,()=>playLevel(PART4)):ch>7?toTown(0,e,b,()=>playLevel(PART3)):ch>5?toDoor(e,b):wipe(...from(e,b),Cine.colors(ch),()=>{sv.seen={...sv.seen,[ch]:1};save();Cine.start(ch,{W,H,...cineA,calm,F:sv.set,name:say(CH[ch]),next:say(LV[ch*6].name)},(px,py)=>then(px,py))});
-const goLevel=(i,e,b)=>{const rl=REELS[i];if(rl!==undefined&&!(sv.reel||{})[rl])return toTown(rl,e,b,()=>playLevel(i));const ch=LV[i].ch,go=(px,py)=>wipe(px,py,LV[i].c,()=>{Cine.stop();playLevel(i)});if(i%6===0&&ch<7&&(lv===i-1&&lv>=0&&ch<6||!sv.seen?.[ch]))film(ch,e,b,go);else wipe(...from(e,b),LV[i].c,()=>playLevel(i))},goHome=()=>{const l=LV[at(sv.last)];wipe(scr.x,scr.y,l.c,home,true)};
+const goLevel=(i,e,b)=>{bound=LV[i].ch>=10;const rl=REELS[i];if(rl!==undefined&&!(sv.reel||{})[rl])return toTown(rl,e,b,()=>playLevel(i));const ch=LV[i].ch,go=(px,py)=>wipe(px,py,LV[i].c,()=>{Cine.stop();playLevel(i)});if(i%6===0&&ch<7&&(lv===i-1&&lv>=0&&ch<6||!sv.seen?.[ch]))film(ch,e,b,go);else wipe(...from(e,b),LV[i].c,()=>playLevel(i))},goHome=()=>{const l=LV[at(sv.last)];bound=partOf(sv.ch)===3;wipe(scr.x,scr.y,l.c,home,true)};
 /* every press throws a few shapes out of the spot that was touched */
 const GON=n=>`polygon(${Array.from({length:n},(_,i)=>`${(50+50*Math.cos(i*TAU/n-1.57)).toFixed(1)}% ${(50+50*Math.sin(i*TAU/n-1.57)).toFixed(1)}%`).join()})`,GONS=[3,4,5,6].map(GON);
 document.addEventListener('click',e=>{if(calm||!sv.set.hov||!e.detail||!e.target.closest?.('button'))return;for(let i=0;i<7;i++){const s=document.createElement('i'),a=i/7*TAU+rnd(.8),d=rnd(34,74),z=rnd(7,15);s.className='spk';s.style.cssText=`left:${e.clientX-z/2}px;top:${e.clientY-z/2}px;width:${z}px;height:${z}px;clip-path:${GONS[i%4]}`;document.body.append(s);const w=s.animate([{transform:'scale(1.2)'},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${rnd(90,300)}deg) scale(0)`}],{duration:rnd(380,620),easing:'cubic-bezier(.12,.8,.3,1)'});w.onfinish=()=>s.remove()}},{passive:true});
@@ -971,7 +972,7 @@ $('chs').onclick=e=>{const b=e.target.closest('button');if(b){sv.ch=+b.dataset.c
 /* a chapter opens on the zone you were last in, or else the first one with something left to do */
 $('parts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=+b.dataset.p,P=PARTS[p];if(p===partOf(sv.ch))return;(sv.zone=sv.zone||[])[partOf(sv.ch)]=sv.ch;let c=sv.zone[p];if(c==null){c=P.from;while(c<P.to-1&&chDone(c)>=6)c++}sv.ch=c;save();grid();play('spring',.22,p?1.25:1)};
 $('grid').onclick=e=>{const b=e.target.closest('.tile');if(b){wake();goLevel(+b.dataset.i,e,b)}};
-const goFree=(e,b)=>{const l=Forge.get(0);deep={n:0,lives:3,next:l};wipe(...from(e,b),l.c,()=>playDeep(1))};
+const goFree=(e,b)=>{bound=false;const l=Forge.get(0);deep={n:0,lives:3,next:l};wipe(...from(e,b),l.c,()=>playDeep(1))};
 $('go').onclick=e=>{wake();goLevel(at(sv.last),e)};$('free').onclick=e=>{wake();goFree(e)};
 /* the handbook, from the menu and from the pause screen */
 const openBook=(e,page)=>{if(wiping||Book.on)return;wake();const h=$('home').hidden,hands=new Image();hands.src='cursor/hand.png';Book.open({from:from(e),audio:()=>AC,out:()=>Music.mix,sfx:()=>Music.sfx,vol:()=>sv.set.mute?0:sv.set.mus*sv.set.mus*1.45,fx:()=>sv.set.mute?0:sv.set.vol,play,lang:()=>LANG,say,chapters:CH,coin:COIN,pow:()=>!!sv.pow,
@@ -1017,7 +1018,7 @@ function clock(now){
 let rest=0,restT=0;
 /* loop */function loop(now){
   requestAnimationFrame(loop);const real=clock(now);
-  Care.frame();place95();Music.muffle(paused&&$('set').hidden&&!Cine.on||Grin.back&&st!=='win'&&!Reel.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Book.on||Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark||Desk.quiet||Reel.on&&!Reel.leaving);Shatter.need(!!cfg.eye||Desk.wild||Tale.on||Cine.on||!!Rot.dark);Music.cave.set(!!(L&&L.nt)&&!Desk.on&&!Book.on&&!Reel.on&&!Cine.on&&!Tale.on&&!Intro.on,Night.bright);Music.frame(real);if(Book.on){Book.frame(real);if(!calm)Coin.frame(real);return}if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
+  Care.frame();place95();Music.muffle(paused&&$('set').hidden&&!Cine.on||Grin.back&&st!=='win'&&!Reel.on||st==='lose'&&!$('res').hidden||Tale.on&&Tale.soft);Music.hush(Book.on||Cine.on&&!Cine.leaving||Tale.on&&Tale.quiet||Rot.dark||Desk.quiet||Reel.on&&!Reel.leaving);Shatter.need(!!cfg.eye||Desk.wild||Tale.on||Cine.on||!!Rot.dark);{const mv=!!wiping||!!jr||!!(vx&&vx.fly);if(!mv)bound=null;/* slow only where it is dark: on the menu that is the chapter one looks at, in a level the level, and on the way the place one is going to */const d=mv&&bound!==null?bound:st==='demo'?partOf(sv.ch)===3:!!(L&&L.nt);Music.cave.set(d&&!Desk.on&&!Book.on&&!Reel.on&&!Cine.on&&!Tale.on&&!Intro.on,st==='demo'?0:Night.bright,mv||st!=='demo')}Music.frame(real);if(Book.on){Book.frame(real);if(!calm)Coin.frame(real);return}if(Rot.step(real,{res:!$('res').hidden&&st==='win'&&!!cfg.eye&&!deep&&!wiping&&!(vx&&vx.fly),eye:!!cfg.eye,tear:sv.set.tear,W,H}))return;
   /* the camera follows the song, never its accidents: no kick on a frame that came late, and never more than a full one */if(Music.hit&&real<.039)beatS.v=Math.min(16,beatS.v+(5.5+9*Music.hit)*Music.flow);for(let q=real;q>0;q-=1/240){const h=Math.min(q,1/240);beatS.v+=(620*(Music.env*.22-beatS.x)-25*beatS.v)*h;beatS.x+=beatS.v*h}if(!(Math.abs(beatS.x)<.55)){beatS.x=clamp(beatS.x||0,-.55,.55);beatS.v=0}
   if(st==='demo'&&!calm)$('title').style.transform=`scale(${(1+beatS.x*.055*sv.set.punch).toFixed(4)})`;
   if(Intro.on){Intro.frame(real);if(!Intro.open)return}
