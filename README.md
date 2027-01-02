@@ -80,9 +80,7 @@ GitHub Pages serves the `main` branch as it is. Push a change and the site follo
 | `bounce.js`, `bouncesounds.js` | The voice of the ball: one recording split into tap, body and thud, mixed again for every hit by speed, angle, material and space |
 | `hole.js` | Black holes: the lens that bends the picture, the tide on the ball, the spiral in and the rebirth |
 | `music.js`, `songs.js`, `songs2.js` | Beat follower and mixer, and the two song lists (files in `music/` and `music2/`). A song whose file is missing is skipped |
-| `book.js`, `bookdata.js`, `book.css`, `book/` | The handbook: page turning, its words in two languages, and films made from the scenes in `clips.js` |
-| `studio0.js`, `studio.js`, `clips.js`, `mp4.js` | The cutting room: open the game with `#studio` at the end of the address. Every film of the handbook is a replay there, played by the running game. Ball, tail, colours, cursor, level and length can be exchanged, you can play a scene yourself, and the result is written out as an MP4. Nothing in it touches a player's save. `mp4.js` is mp4-muxer 5.2.2 by Vanilagy (MIT) |
-| `tools/render_book.py` | Draws all films of the handbook anew: `python3 tools/render_book.py all`. Takes the file saved in the cutting room with `--edits` |
+| `book.js`, `bookdata.js`, `book.css`, `book/` | The handbook: page turning, its words in two languages, and films made from the game |
 | `glitch.js`, `glitch-sound.js` | Glitch sound engine and its recording |
 | `chapters.js`, `intro.js` | Chapter films and the opening |
 | `tools/make_glitch.py` | Makes the glitch sound |
