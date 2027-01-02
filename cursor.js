@@ -42,16 +42,17 @@ const M={x:-99,y:-99,on:false,touch:false,down:false,from:'',el:null,a:0,vx:0,vy
 const kind=q=>{if(!q||!q.closest)return'idle';if(q.closest(NO))return'no';if(q.id==='c')return env.stage();if(q.closest('#dsk'))return env.desk(M.x,M.y);if(q.closest('#tap'))return q.closest('.on')?'hover':'idle';if(q.closest(HOLD)&&!q.closest('.kn-sw'))return'grab';return q.closest(PUSH)?'hover':'idle'};
 const pop=v=>{if(!env.calm())M.zv+=v};
 function deny(){if(noT<long('deny')*.8)return;noT=0}
-function make(){el=document.createElement('canvas');el.id='cur';el.setAttribute('aria-hidden','true');el.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000;will-change:transform;opacity:0';document.documentElement.append(el);g=el.getContext('2d')}
+function make(){el=document.createElement('canvas');el.id='cur';el.setAttribute('aria-hidden','true');el.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000;will-change:transform;opacity:0';(window.CLIP?document.body:document.documentElement).append(el);g=el.getContext('2d')}
 const on=()=>ready()&&env&&env.set.cur;
 /* the place follows the hand at once, without waiting for the next picture */let G=null;const place=()=>{if(!el)return;let x=M.x,y=M.y;if(G&&G.c){x=Math.floor(x/G.c)*G.c;y=Math.floor(y/G.c)*G.c}el.style.transform=`translate3d(${x-SIZE/2}px,${y-SIZE/2}px,0)`};
-function seen(e){if(!env)return;M.touch=e.pointerType==='touch';if(M.touch&&!env.set.curt)return;M.x=e.clientX;M.y=e.clientY;if(!M.on){M.lx=M.x;M.on=true}look=0;place();if(!raf)raf=requestAnimationFrame(frame)}
+function seen(e){if(!env||window.CLIP&&!CLIP.hands)return;M.touch=e.pointerType==='touch';if(M.touch&&!env.set.curt)return;M.x=e.clientX;M.y=e.clientY;if(!M.on){M.lx=M.x;M.on=true}look=0;place();if(!raf)raf=requestAnimationFrame(frame)}
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&!M.down)return;seen(e)},{capture:true,passive:true});
-addEventListener('pointerdown',e=>{if(!e.isPrimary)return;seen(e);if(!M.on)return;M.down=true;const k=kind(document.elementFromPoint(M.x,M.y));M.from=k;rel=opn=9;if(k==='no')deny();name='';pop(-3)},{capture:true,passive:true});
-const up=e=>{if(!M.down||e.isPrimary===false)return;M.down=false;if(M.from!=='grab')rel=0;else opn=0;pop(4);if(M.touch)M.on=false;look=0};for(const k of['pointerup','pointercancel'])addEventListener(k,up,{capture:true,passive:true});
+addEventListener('pointerdown',e=>{if(!e.isPrimary||window.CLIP&&!CLIP.hands)return;seen(e);if(!M.on)return;M.down=true;const k=kind(document.elementFromPoint(M.x,M.y));M.from=k;rel=opn=9;if(k==='no')deny();name='';pop(-3)},{capture:true,passive:true});
+const up=e=>{if(!M.down||e.isPrimary===false||window.CLIP&&!CLIP.hands)return;M.down=false;if(M.from!=='grab')rel=0;else opn=0;pop(4);if(M.touch)M.on=false;look=0};for(const k of['pointerup','pointercancel'])addEventListener(k,up,{capture:true,passive:true});
 document.documentElement.addEventListener('pointerleave',()=>{if(!M.down)M.on=false});addEventListener('blur',()=>{M.down=false});
 let last=0,lastKey='';
-function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||.016);last=now;const use=on()&&(!M.touch||env.set.curt);if(!el&&use)make();
+/* somebody else moves it: x, y, down, on, kind (what it would stand on), k (how large) */let doll=null;
+function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||.016);last=now;if(doll){const D=doll;if(!M.on)M.lx=D.x;M.on=D.on;M.touch=false;M.x=D.x;M.y=D.y;M.el=D.kind;look=1;if(D.down!==M.down){M.down=D.down;if(D.down){M.from=D.kind;name='';rel=opn=9;pop(-3)}else{if(M.from==='grab')opn=0;else rel=0;pop(4)}}}const use=on()&&(!M.touch||env.set.curt);if(!el&&use)make();
   const sys=!!use&&!M.touch;if(sys!==hid){hid=sys;document.documentElement.classList.toggle('cur',sys)}if(!el)return;
   const show=use&&M.on&&!env.hide();M.a+=((show?1:0)-M.a)*(1-Math.exp(-dt*(show?40:M.touch?9:22)));if(!use)M.a=0;
   if((look-=dt)<=0&&M.on){look=.12;M.el=kind(document.elementFromPoint(M.x,M.y))}
@@ -61,9 +62,11 @@ function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||.016);last=now;
   if(n!==name){const o=name;name=n;t=0;if(o&&n!=='release'&&n!=='press')pop(n==='idle'?1.2:2.4)}
   const calm=env.calm(),v=(M.x-M.lx)/Math.max(dt,.004);M.lx=M.x;M.vx+=(v-M.vx)*(1-Math.exp(-dt*16));M.zv+=(-520*(M.z-1)-21*M.zv)*dt;M.z+=M.zv*dt;M.z=Math.max(.7,Math.min(1.35,M.z));
   const pw=pulling?env.power():0,lean=calm?0:Math.max(-.3,Math.min(.3,M.vx*.00016)),jit=pw>.5&&!calm?(pw-.5)*3.2:0;M.rot+=(lean-M.rot)*(1-Math.exp(-dt*18));
-  const q=Math.min(3,devicePixelRatio||1);if(q!==dpr){dpr=q;el.width=el.height=Math.round(SIZE*q);el.style.width=el.style.height=SIZE+'px';lastKey=''}
+  const q=window.CLIP?CLIP.dpr:Math.min(3,devicePixelRatio||1);if(q!==dpr){dpr=q;el.width=el.height=Math.round(SIZE*q);el.style.width=el.style.height=SIZE+'px';lastKey=''}
   G=env.grain();const old=!!(G&&G.c);el.style.opacity=M.a<.01?0:M.a.toFixed(3);place();
-  /* an old machine does not know about springs: there it changes at once */const s=(M.touch?.48:.41)*(old?1:M.z)*(1-pw*.1),/* the hand closes and opens by way of the pictures between. It is already seen open, so closing begins with the first one that differs */shut=n==='grabbing'&&t+SKIP<long(SHUT),pose=shut?SHUT:n==='grab'&&opn<long(OPEN)?OPEN:n,at0=shut?t+SKIP:pose===OPEN?opn:t,f=at(has(pose)?pose:'hover',at0),rot=old||n==='idle'||n==='wait'?0:M.rot,jx=jit*(Math.random()-.5),jy=jit*(Math.random()-.5),key=[f.id,s.toFixed(3),rot.toFixed(3),jx.toFixed(1),old?G.c+'/'+(G.am>.5?G.tick+'/'+G.am.toFixed():'')+G.tone.toFixed(1):''].join();
+  /* an old machine does not know about springs: there it changes at once */const s=(M.touch?.48:.41)*(doll?doll.k||1:1)*(old?1:M.z)*(1-pw*.1),/* the hand closes and opens by way of the pictures between. It is already seen open, so closing begins with the first one that differs */shut=n==='grabbing'&&t+SKIP<long(SHUT),pose=shut?SHUT:n==='grab'&&opn<long(OPEN)?OPEN:n,at0=shut?t+SKIP:pose===OPEN?opn:t,f=at(has(pose)?pose:'hover',at0),rot=old||n==='idle'||n==='wait'?0:M.rot,jx=jit*(Math.random()-.5),jy=jit*(Math.random()-.5),key=[f.id,s.toFixed(3),rot.toFixed(3),jx.toFixed(1),old?G.c+'/'+(G.am>.5?G.tick+'/'+G.am.toFixed():'')+G.tone.toFixed(1):''].join();
   posed=pose;if(key!==lastKey&&M.a>.01){lastKey=key;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,el.width,el.height);g.setTransform(dpr,0,0,dpr,0,0);const paint=(c,x,y)=>draw(c,pose,at0,x+jx,y+jy,s,{rot});if(old)blocks(g,G,c=>paint(c,0,0));else paint(g,SIZE/2,SIZE/2)}
-  if(M.on||M.a>.01||M.down)raf=requestAnimationFrame(frame)}
-return{setup(e){env=e},draw,deny,long,refresh(){lastKey='';if(!raf)raf=requestAnimationFrame(frame)},get ready(){return ready()},/* does it stand in for the system's pointer now? */get on(){return hid},get name(){return name},get pose(){return posed},get tip(){return[M.x,M.y]}}})();
+  if(M.on||M.a>.01||M.down||doll)raf=requestAnimationFrame(frame)}
+/* other drawings in place of these: the same three files and a picture */
+const dress=(A,S,P,src)=>new Promise((ok,no)=>{let f;try{f=unpack(A,S,P||{})}catch(e){return no(e)}if(!f.idle||!f.hover)return no(Error('no poses'));const p=new Image();p.onload=()=>{F=f;img.onload=()=>{lastKey='';ok(Object.keys(f))};img.src=src};p.onerror=()=>no(Error('no picture'));p.src=src});
+return{setup(e){env=e},puppet(d){doll=d;if(!raf)raf=requestAnimationFrame(frame)},dress,draw,deny,long,refresh(){lastKey='';if(!raf)raf=requestAnimationFrame(frame)},get ready(){return ready()},/* does it stand in for the system's pointer now? */get on(){return hid},get name(){return name},get pose(){return posed},get tip(){return[M.x,M.y]}}})();

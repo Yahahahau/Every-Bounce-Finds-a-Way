@@ -16,7 +16,7 @@ let kept=true;const save=()=>{sv.t=Date.now();try{localStorage.setItem('zz.v1',J
 /* ---------- sound: samples only, pitched along a pentatonic scale ---------- */
 let AC,buf={},lastPing=0;
 const engine=()=>{/* a few hundredths of a second in hand, so that a busy moment does not tear a hole in the song; more where that has happened before (music.js, guard) */let hint='balanced';try{if(localStorage.getItem('zz.snd'))hint='playback'}catch{}const A_=window.AudioContext||window.webkitAudioContext;let a;try{a=new A_({latencyHint:hint})}catch{a=new A_()}a.onerror=()=>{if(AC===a)revive()};return a};
-function wake(){
+function wake(){if(window.CLIP)return;
   if(!AC){try{AC=engine()}catch{return}
     for(const k in window.SND||{}){const b=atob(SND[k]),u=Uint8Array.from(b,x=>x.charCodeAt(0));AC.decodeAudioData(u.buffer,d=>buf[k]=d,()=>{})}
     Glitch.init(AC);Bounce.init(AC);if(window.START95){fetch(START95).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b,d=>buf.start95=d,()=>{})).catch(()=>{});setTimeout(()=>Music.ready('win95'),9000)}}
@@ -130,7 +130,7 @@ function tick(dt,real){
   if(dead){if(!sim&&Hole.advance(dt,ball)){const e=Hole.sw.e;wave(e.x,e.y,32,e.R);wave(e.x,e.y,32,e.R*.55);shake=1}dead-=real;if(st==='lose')dead=Math.max(dead,.62);/* the last life: what died stays dead */else if(dead<=0){dead=0;respawn()}}
   else{ball.tr.push(...seat(ball),wt);while(ball.tr.length>6&&wt-ball.tr[2]>.34)ball.tr.splice(0,3)}
   if(st==='play')time+=real;
-  if(st==='demo')Bot.step(real);
+  if(st==='demo')Bot.step(real);if(window.CLIP&&!sim&&st==='play')CLIP.drive(real);
 }
 /* ---------- the pilot: plays the demo on the menu, and proves every maze can be finished ---------- */
 const pilot={path:null,leg:0,wait:0,go:null,
@@ -168,7 +168,7 @@ let PL=112;const B0=11,TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a),G=()=>(Math.
 const img=new Image();img.src='cursor/hand.png';
 let s='look',t=0,wait=.7,plan=null,T1=0,T2=0,D1=[0,0],D2=[0,0],arc=0,hold=0,go=null,idle=0,stuck=0,best=0,locks=0,nap=0;
 const H={x:46,y:52,fx:46,fy:52,gx:46,gy:52,u:1,T:.3,o:[46,52],down:0,a:0,rip:[]};
-const slowK=()=>sv.set.slow?.1:.4,reach=(x,y,T)=>{H.fx=H.x;H.fy=H.y;H.gx=x;H.gy=y;H.u=0;H.T=T},spot=()=>W>=900?[R(26,58),R(30,64)]:[R(24,50),R(8,26)];
+const slowK=()=>sv.set.slow?.1:.4,reach=(x,y,T)=>{H.fx=H.x;H.fy=H.y;H.gx=x;H.gy=y;H.u=0;H.T=T},spot=()=>window.CLIP?[R(50,68),R(46,62)]:W>=900?[R(26,58),R(30,64)]:[R(24,50),R(8,26)];
 function reset(){PL=W>=900?112:76;s='look';t=0;wait=R(.55,.95);plan=go=null;stuck=best=locks=0;H.down=0;const q=spot();reach(q[0],q[1],.4)}
 /* would a shot of speed v be safe all the way, and for a moment after it stops? */
 function safe(x0,y0,x1,y1,t0,stay,v){const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/12));for(let i=1;i<=n;i++){const q=i/n;if(pilot.risk(x0+(x1-x0)*q,y0+(y1-y0)*q,t0+d*q/v))return false}for(let k=0;k<=stay;k+=.06)if(pilot.risk(x1,y1,t0+d/v+k))return false;return true}
@@ -213,7 +213,7 @@ function step(real){
   const b=ball;t+=real;nap+=real;if(H.u<1){H.u=Math.min(1,H.u+real/H.T);const k=jerk(H.u),w=Math.sin(H.u*Math.PI)*9;H.x=H.fx+(H.gx-H.fx)*k+w;H.y=H.fy+(H.gy-H.fy)*k-w}
   if(dead){if(s!=='dead'){s='dead';aim=null;lift()}return}if(s==='dead'){reset();pilot.path=null;return}
   if(!aim&&(s==='press'||s==='drag'))s='look'; // something else took the finger away
-  stuck+=real;if(stuck>26){begin(cfg,'demo');return}
+  stuck+=real;if(stuck>(window.CLIP?1e9:26)){begin(cfg,'demo');return}
   if(s==='look'){ // watching the traps, waiting for the gap
     if(t<wait||H.u<1)return;const Ta=.85*slowK(),q=choose(Ta);if(q||Math.hypot(b.vx,b.vy)>40)press();else{t=0;wait=.07}return}
   if(s==='press'){if(t<wait)return;const q=choose(.62*slowK());if(q)drag(q);else if(t>wait+.12)release();return}
@@ -232,8 +232,12 @@ function draw(x,real,ink,ac){
   const v=view(),bx=v.x,by=v.y,hx=bx+H.x,hy=by+H.y;x.save();x.globalAlpha=H.a;x.lineCap='round';
   if(aim&&H.down){const ox=bx+H.o[0],oy=by+H.o[1];x.strokeStyle=css(ink,.55);x.lineWidth=2;x.setLineDash([4,5]);x.beginPath();x.arc(ox,oy,B0,0,TAU);x.stroke();x.setLineDash([]);const l=Math.hypot(H.x-H.o[0],H.y-H.o[1]);if(aim.p){const ux=(H.x-H.o[0])/l,uy=(H.y-H.o[1])/l;for(let i=1;i<=8;i++){const d=B0+(PL-B0)*i/8,k=d<=l;x.fillStyle=css(k?ac:ink,k?1:.3);x.beginPath();x.arc(ox+ux*d,oy+uy*d,k?3.2:1.9,0,TAU);x.fill()}}}
   for(const q of H.rip){q.t+=real*2.4;const k=1-(1-Math.min(1,q.t))**3;x.strokeStyle=css(ac,1-q.t<0?0:1-q.t);x.lineWidth=3*(1-Math.min(1,q.t))+.4;x.beginPath();x.arc(bx+q.x,by+q.y,8+k*26,0,TAU);x.stroke()}H.rip=H.rip.filter(q=>q.t<1);
+  if(window.CLIP){CLIP.hand={x:hx,y:hy,on:on&&H.a>.3,down:!!H.down};x.restore();return}
   if(img.naturalWidth){H.z=(H.z??1)+((H.down?.86:1)-(H.z??1))*(1-Math.exp(-real*24));const z=52/128*H.z,dn=H.down?1:0;if(dn!==H.was){H.was=dn;H.ct=0}H.ct=(H.ct||0)+real;if(!Cursor.draw(x,dn?'press':H.ct<Cursor.long('release')&&H.z<1.2?'release':'hover',H.ct,hx,hy,z*.9,{rot:(H.x-46)*.0016})){x.translate(hx,hy);x.rotate((H.x-46)*.0016);x.scale(z,z);x.drawImage(img,-26,0)}}x.restore()}
-return{reset,step,draw,get dbg(){return{s,t,leg:pilot.leg,stuck}}};
+/* a hand for somebody else's throws (studio.js): it takes hold where it is and lies where the aim says it must have been pulled to */
+function follow(real,poke){if(H.u<1){H.u=Math.min(1,H.u+real/H.T);const k=jerk(H.u),w=Math.sin(H.u*Math.PI)*9;H.x=H.fx+(H.gx-H.fx)*k+w;H.y=H.fy+(H.gy-H.fy)*k-w}const a=aim;
+  if(a||poke){if(!H.down){H.down=1;H.o=[H.x,H.y];H.u=1;H.rip.push({x:H.x,y:H.y,t:0})}const l=a&&a.p>.05?B0+(PL-B0)*a.f:0,n=a?Math.hypot(a.dx,a.dy)||1:1,k=1-Math.exp(-real*42);H.x+=(H.o[0]-(l?a.dx/n*l:0)-H.x)*k;H.y+=(H.o[1]-(l?a.dy/n*l:0)-H.y)*k}else if(H.down)lift()}
+return{reset,step,draw,follow,H,get dbg(){return{s,t,leg:pilot.leg,stuck}}};
 })();
 /* ---------- drawing ---------- */
 const cv=$('c');let x=cv.getContext('2d',{alpha:false}),glass=null;let W=1,H=1,D=1,cam={x:0,y:0,s:1},look={x:0,y:0},col=[[29,20,54],[246,239,255],[255,210,63],[255,84,104]],tgt=col;
@@ -393,7 +397,7 @@ function draw(real){
   if(night)Night.over(x,{D,W,H,ox,oy,S,b,pn:calm?0:1});
   for(const p of pops){p.t-=real*1.2;if(p.t<=0)continue;x.fillStyle=css(ac,Math.min(1,p.t*1.6));x.font='700 34px Fredoka,Mitr,sans-serif';Txt(x,p.s,p.x,p.y,(.8+.45*Math.max(0,p.t-.7))*(1+.5*Math.max(0,bump)))}pops=pops.filter(p=>p.t>0).slice(-12);
   if(!dead&&!jr&&!EyE.busy&&!Talk.on)drawAim(b,ac,ink,hz);
-  x.setTransform(D,0,0,D,0,0);if(jr)drawFly(real,ox,oy,S);else if(!home)drawHand(real);if(L.tw&&!jr&&!home&&!vx)GrinView.over(x,W,H,paused?0:real,b,col,hudH());if(home){ // keep the title and buttons readable over the maze
+  x.setTransform(D,0,0,D,0,0);if(jr)drawFly(real,ox,oy,S);else if(!home){drawHand(real);if(window.CLIP)Bot.draw(x,real,ink,ac)}if(L.tw&&!jr&&!home&&!vx)GrinView.over(x,W,H,paused?0:real,b,col,hudH());if(home){ // keep the title and buttons readable over the maze
     const w=W>=900?W/2:W,h=W>=900?H:Math.max(330,H*.48),y0=W>=900?0:-$('home').scrollTop;for(const[a,z,c]of[[y0,y0+h*.36,1],[y0+h*.76,y0+h,0]]){const g=x.createLinearGradient(0,a,0,z);g.addColorStop(c?.45:0,css(bg,c?.94:0));g.addColorStop(c?1:.6,css(bg,c?0:.94));x.fillStyle=g;x.fillRect(0,a,w,z-a+(c?0:60))}if(!calm)Bot.draw(x,real,ink,ac)}
   if(vx&&!vx.snap){const k=Math.min(1,Math.sqrt(1.5e6/(cv.width*cv.height)));vx.snap=document.createElement('canvas');vx.snap.width=cv.width*k|0;vx.snap.height=cv.height*k|0;vx.snap.getContext('2d').drawImage(cv,0,0,vx.snap.width,vx.snap.height);vx.gl=Warp.load(vx.snap);vx.x=(ox+(L.exit.x)*S);vx.y=(oy+(L.exit.y)*S);vx.s=S}
   if(Tale.on&&!home&&!jr)Tale.clean(x,cv,D,S,(a,c)=>[ox+a*S,oy+c*S]);
@@ -651,7 +655,7 @@ const pull=e=>{const dx=start0[0]-e.clientX,dy=start0[1]-e.clientY,l=Math.hypot(
   const n=p?1+Math.floor(f*10):0;if(n!==notch){notch=n;if(AC)play('tick',.13,.6+n*.07)}};
 cv.addEventListener('pointerdown',e=>{wake();if(jr){jr.fast=1;return}if(EyE.skip())return;if(L&&L.pz&&(Riddle.busy||Riddle.arriving))return;if(Talk.on){Talk.tap();return}if(aim||wiping||st==='demo'||st==='win'||st==='lose'||paused||dead)return;pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}start0=[e.clientX,e.clientY];notch=0;aim={dx:0,dy:0,p:0,f:0,X:e.clientX,Y:e.clientY}});
 cv.addEventListener('pointermove',e=>{if(aim&&e.pointerId===pid)pull(e)});
-const letGo=e=>{if(!aim||e.pointerId!==pid)return;if(e.type!=='pointercancel')pull(e);const a=aim;aim=null;if(e.type==='pointercancel'||dead)return;if(a.p>.06)shoot(a.dx,a.dy,a.v);else brake()};
+const letGo=e=>{if(!aim||e.pointerId!==pid)return;if(e.type!=='pointercancel')pull(e);const a=aim;aim=null;if(window.CLIP)CLIP.letGo?.(e.type==='pointercancel'?null:a);if(e.type==='pointercancel'||dead)return;if(a.p>.06)shoot(a.dx,a.dy,a.v);else brake()};
 cv.addEventListener('pointerup',letGo);cv.addEventListener('pointercancel',letGo);
 
 /* ---------- transitions ----------
@@ -1102,5 +1106,7 @@ Cloud.setup({get:()=>sv,clean,put(d,first){
   if(first&&more)tell(inClaude?'โหลดเซฟจากบัญชีแล้ว':'โหลดเซฟจากคลาวด์แล้ว')
 }},draw)}
 
+/* the way into the cutting room (studio.js): a button for the one who makes the game, in the copy inside Claude. Elsewhere the address with #studio at the end */$('cutr').hidden=!window.claude;$('cutr').onclick=()=>{save();try{sessionStorage.setItem('zz.studio','1')}catch{location.hash='studio'}location.reload()};
+/* the cutting room works on the running game itself (clips.js) */if(window.CLIP)CLIP.link({get L(){return L},set L(v){L=v},get cfg(){return cfg},set cfg(v){cfg=v},get lv(){return lv},set lv(v){lv=v},get st(){return st},set st(v){st=v},get ball(){return ball},set ball(v){ball=v},get wt(){return wt},set wt(v){wt=v},get paused(){return paused},set paused(v){paused=v},get deaths(){return deaths},set deaths(v){deaths=v},get front(){return front},set front(v){front=v},get dead(){return dead},set dead(v){dead=v},get cp(){return cp},set cp(v){cp=v},get moved(){return moved},set moved(v){moved=v},get aim(){return aim},set aim(v){aim=v},get cam(){return cam},set cam(v){cam=v},get col(){return col},set col(v){col=v},get tgt(){return tgt},set tgt(v){tgt=v},get sim(){return sim},set sim(v){sim=v},get vx(){return vx},set vx(v){vx=v},get jr(){return jr},set jr(v){jr=v},get pops(){return pops},set pops(v){pops=v},get gemsGot(){return gemsGot},set gemsGot(v){gemsGot=v},get time(){return time},set time(v){time=v},get deep(){return deep},set deep(v){deep=v},get kick(){return kick},set kick(v){kick=v},get hueK(){return hueK},set hueK(v){hueK=v},get overT(){return overT},set overT(v){overT=v},get wiping(){return wiping},set wiping(v){wiping=v},get bits(){return bits},set bits(v){bits=v},get waves(){return waves},set waves(v){waves=v},get runCoins(){return runCoins},set runCoins(v){runCoins=v},get sv(){return sv},get fate(){return fate},get W(){return W},get H(){return H},get D(){return D},get x(){return x},get cv(){return cv},get pilot(){return pilot},get Bot(){return Bot},get dust(){return dust},get playLevel(){return playLevel},get playDeep(){return playDeep},get begin(){return begin},get theme(){return theme},get home(){return home},get goHome(){return goHome},get kill(){return kill},get respawn(){return respawn},get openDoor(){return openDoor},get clearLine(){return clearLine},get view(){return view},get size(){return size},get css(){return css},get hex(){return hex},get blendc(){return blendc},get arriveAt(){return arriveAt},get hud(){return hud},get hudText(){return hudText},get impBox(){return impBox},get starBox(){return starBox},get eyeBox(){return eyeBox},get taleEnv(){return taleEnv},get toTown(){return toTown},get inside(){return inside},get showRes(){return showRes},get wave(){return wave},get burst(){return burst},get wipe(){return wipe},get fly(){return fly},get desktop(){return desktop},get mkBall(){return mkBall},get Forge(){return Forge},get FX(){return FX},get SD(){return SD},get calm(){return calm},get LANG(){return LANG},get fpos(){return fpos},shoot,brake,step1:step});
 window.EB={book:at=>openBook({currentTarget:$('bk1')},at),core(){const i=Star.item;if(i){ball.x=i.x;ball.y=i.y;ball.vx=ball.vy=0}return i},faceNow:()=>({...FC}),eye(i,seed){fate[i]=EyE.level(LV[i],i,seed);playLevel(i)},prove(i,seed,lag=0,max=14000){const l=EyE.level(LV[i],i,seed);sim=true;const S=FX;FX=SD;let f=0,wait=0;try{lv=i;begin(l,'play');pilot.stuck=pilot.fail=0;pilot.go=null;for(;f<max&&st==='play'&&!pilot.stuck;f++){const go=pilot.go;tick(1/60,1/60);if(wait>0){wait-=1/60;ball.vx=ball.vy=0}else{pilot.think();if(go&&pilot.go!==go){wait=lag*(.5+Math.random());if(wait){pilot.go=null;ball.vx=ball.vy=0}}}}}catch(e){console.log(e.stack)}FX=S;sim=false;const r=[st,deaths,Math.round(f/60),lastHit,Math.round(EyE.dbg.F),L.F.line.at(-1)[2]|0];return r},LV,playLevel,playDeep,film:c=>{Cine.start(c,{W,H,...cineA,calm,F:sv.set,name:say(CH[c]),next:say(LV[c*6].name)},()=>Cine.stop())},dbg:()=>({ball,L,st,deaths,gemsGot,front,leg:pilot.leg,cam,deep,time}),auto(on){EB.robot=on;pilot.go=null;pilot.path=null;pilot.leg=0},set(k,v){if(k==='ball')Object.assign(ball,v);else sv[k]=v},go:l=>{begin(l||cfg,'play')},shop:openShop,fpos,home,stop:()=>Cine.stop(),mood:null};
 }

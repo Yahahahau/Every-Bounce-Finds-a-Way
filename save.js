@@ -34,7 +34,7 @@ async function push(){
 let tries=0;
 let stop=null;
 async function setup(e,onPaint){
-  env=e;paint=onPaint;paint();if(!window.claude||!claude.use)return CloudSave.usable&&CloudSave.key?join():0;set('link');const slow=setTimeout(()=>{if(state==='link')set('wait')},10000);
+  env=e;paint=onPaint;paint();if(window.CLIP)return;if(!window.claude||!claude.use)return CloudSave.usable&&CloudSave.key?join():0;set('link');const slow=setTimeout(()=>{if(state==='link')set('wait')},10000);
   try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);uid=db&&user?await user.id():null;if(!uid){clearTimeout(slow);set('local');return}
     watch(db.doc('data/users/'+uid+'/save'),slow)}
   catch{clearTimeout(slow);doc=null;set('local')}}
